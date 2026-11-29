@@ -22,9 +22,14 @@ import { SmoothScroll } from "./SmoothScroll";
  * terracotta accent — no gradients, no serif, nothing borrowed from Luxe
  * (dark espresso/gold editorial) or Heavenly Massage (warm spa neutrals).
  *
- * The owner's main colour drives the accent and the dark band (booking,
- * footer); their accent colour tints the cream ground. Owners who haven't
- * picked colours get the Salon palette.
+ * Ink doubles as the page's second deep tone: services and reviews sit on
+ * dark ink bands so the page has real light/dark rhythm instead of one long
+ * cream scroll, and no two sections share the same layout shape (asymmetric
+ * about, a staggered team grid, a tiled gallery, a split FAQ).
+ *
+ * The owner's main colour drives the accent and the dark bands; their accent
+ * colour tints the cream ground. Owners who haven't picked colours get the
+ * Salon palette.
  */
 
 const SALON = {
@@ -40,11 +45,13 @@ const sectionPad = "py-20 md:py-[112px]";
 const h2 = "font-[family-name:var(--sl-heading)] text-[2rem] font-semibold leading-[1.15] tracking-[-0.01em] md:text-[2.5rem]";
 const h3 = "font-[family-name:var(--sl-heading)] text-xl font-semibold leading-7";
 
-function Tag({ children }: { children: React.ReactNode }) {
+/** A thin rule and a label, not a badge — reads as editorial, not a SaaS pill. */
+function Eyebrow({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
   return (
-    <p className="mb-3 inline-flex items-center rounded-full bg-[var(--sl-accent-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--sl-accent-ink)]">
-      {children}
-    </p>
+    <div className="mb-4 flex items-center gap-3">
+      <span className={`h-px w-8 ${onDark ? "bg-white/30" : "bg-[var(--sl-ink)]/25"}`} />
+      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--sl-accent)]">{children}</span>
+    </div>
   );
 }
 
@@ -318,25 +325,28 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         ) : null}
 
         {showAbout ? (
-          <section id="about" className={`${sectionPad} scroll-mt-20`}>
+          <section id="about" className={`${sectionPad} scroll-mt-20 overflow-hidden`}>
             <div
               className={`${container} grid items-center gap-10 ${
-                aboutImage ? "md:grid-cols-[1.1fr_1fr] md:gap-16 lg:gap-24" : ""
+                aboutImage ? "md:grid-cols-[1fr_1fr] md:gap-20 lg:gap-28" : ""
               }`}
             >
               {aboutImage ? (
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
-                  <Image
-                    src={aboutImage}
-                    alt=""
-                    fill
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition duration-500 hover:scale-[1.03]"
-                  />
+                <div className="relative mx-auto max-w-md md:mx-0 md:max-w-none">
+                  <div aria-hidden className="absolute -bottom-5 -right-5 h-full w-full rounded-2xl bg-[var(--sl-accent)]" />
+                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
+                    <Image
+                      src={aboutImage}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 45vw, 100vw"
+                      className="object-cover transition duration-500 hover:scale-[1.03]"
+                    />
+                  </div>
                 </div>
               ) : null}
               <div className={aboutImage ? "max-w-xl" : "max-w-2xl"}>
-                <Tag>About us</Tag>
+                <Eyebrow>About us</Eyebrow>
                 <h2 className={h2}>{sectionText(content, "about", "heading", "About us")}</h2>
                 {aboutBody ? <p className="mt-6 whitespace-pre-line text-[var(--sl-muted)]">{aboutBody}</p> : null}
                 {showPrices ? <OutlineButton href="#prices">View our services</OutlineButton> : null}
@@ -346,12 +356,12 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         ) : null}
 
         {showPrices ? (
-          <section id="prices" className={`${sectionPad} scroll-mt-20 bg-[var(--sl-card)]`}>
+          <section id="prices" className={`${sectionPad} scroll-mt-20 bg-[var(--sl-ink)] text-[#faf6ef]`}>
             <div className={container}>
-              <Tag>Services</Tag>
+              <Eyebrow onDark>Services</Eyebrow>
               <h2 className={h2}>{sectionText(content, "services", "heading", "Services & prices")}</h2>
               {sectionText(content, "services", "intro") ? (
-                <p className="mt-4 max-w-xl text-[var(--sl-muted)]">{sectionText(content, "services", "intro")}</p>
+                <p className="mt-4 max-w-xl text-white/70">{sectionText(content, "services", "intro")}</p>
               ) : null}
               <PriceList groups={priceGroups} />
             </div>
@@ -361,49 +371,61 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         {showTeam ? (
           <section id="team" className={`${sectionPad} scroll-mt-20`}>
             <div className={container}>
-              <Tag>The team</Tag>
+              <Eyebrow>Our people</Eyebrow>
               <h2 className={h2}>{sectionText(content, "team", "heading", "Meet the team")}</h2>
               {sectionText(content, "team", "intro") ? (
                 <p className="mt-4 max-w-xl text-[var(--sl-muted)]">{sectionText(content, "team", "intro")}</p>
               ) : null}
-              <div className="mt-10">
-                <Rail label="Team members">
-                  {staff.map((person) => (
-                    <li
-                      key={person.id}
-                      className="w-[62%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]"
-                    >
+              <ul className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+                {staff.map((person, index) => (
+                  <li key={person.id} className={index % 2 === 1 ? "sm:mt-14" : ""}>
+                    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl">
                       {person.photoUrl ? (
-                        <div className="relative aspect-square w-full overflow-hidden rounded-full">
+                        <>
                           <Image
                             src={person.photoUrl}
                             alt={person.name}
                             fill
-                            sizes="(min-width: 1024px) 24vw, (min-width: 640px) 50vw, 62vw"
+                            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
                             className="object-cover transition duration-500 hover:scale-[1.03]"
                           />
-                        </div>
+                          <div
+                            aria-hidden
+                            className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,8,6,0.85)_0%,rgba(10,8,6,0)_55%)]"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 p-5">
+                            <h3 className="font-[family-name:var(--sl-heading)] text-xl font-semibold text-white">
+                              {person.name}
+                            </h3>
+                            {person.role ? (
+                              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-white/80">
+                                {person.role}
+                              </p>
+                            ) : null}
+                          </div>
+                        </>
                       ) : (
-                        <div
-                          aria-hidden
-                          className="flex aspect-square w-full items-center justify-center rounded-full bg-[var(--sl-accent-soft)] font-[family-name:var(--sl-heading)] text-5xl font-semibold text-[var(--sl-accent-ink)]"
-                        >
-                          {person.name.charAt(0)}
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--sl-accent-soft)] p-6 text-center">
+                          <span className="font-[family-name:var(--sl-heading)] text-6xl font-semibold text-[var(--sl-accent-ink)]">
+                            {person.name.charAt(0)}
+                          </span>
+                          <div>
+                            <h3 className={h3}>{person.name}</h3>
+                            {person.role ? (
+                              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
+                                {person.role}
+                              </p>
+                            ) : null}
+                          </div>
                         </div>
                       )}
-                      <h3 className={`${h3} mt-5 text-center`}>{person.name}</h3>
-                      {person.role ? (
-                        <p className="mt-1 text-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                          {person.role}
-                        </p>
-                      ) : null}
-                      {person.bio ? (
-                        <p className="mt-3 text-center text-sm leading-[22px] text-[var(--sl-muted)]">{person.bio}</p>
-                      ) : null}
-                    </li>
-                  ))}
-                </Rail>
-              </div>
+                    </div>
+                    {person.bio ? (
+                      <p className="mt-4 text-sm leading-[22px] text-[var(--sl-muted)]">{person.bio}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
         ) : null}
@@ -411,7 +433,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         {showGallery ? (
           <section id="gallery" className={`${sectionPad} scroll-mt-20 bg-[var(--sl-card)]`}>
             <div className={container}>
-              <Tag>Gallery</Tag>
+              <Eyebrow>Gallery</Eyebrow>
               <h2 className={h2}>{sectionText(content, "gallery", "heading", "Our work")}</h2>
               <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 {galleryImages.map((item, index) => (
@@ -438,9 +460,9 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         ) : null}
 
         {showReviews ? (
-          <section className={sectionPad}>
+          <section className={`${sectionPad} bg-[var(--sl-ink)] text-[#faf6ef]`}>
             <div className={container}>
-              <Tag>Kind words</Tag>
+              <Eyebrow onDark>Kind words</Eyebrow>
               <h2 className={h2}>{sectionText(content, "reviews", "heading", "What clients say")}</h2>
               <div className="mt-10">
                 <Rail label="Client reviews">
@@ -449,7 +471,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
                     return (
                       <li
                         key={index}
-                        className="flex w-[82%] shrink-0 snap-start flex-col rounded-2xl bg-[var(--sl-card)] p-7 shadow-[0_1px_2px_rgba(23,20,15,0.06)] transition hover:-translate-y-0.5 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+                        className="flex w-[82%] shrink-0 snap-start flex-col rounded-2xl bg-[var(--sl-card)] p-7 text-[var(--sl-ink)] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.4)] transition hover:-translate-y-0.5 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
                       >
                         {rating ? <Stars rating={rating} /> : null}
                         <blockquote className="mt-4 flex-1 leading-relaxed">&ldquo;{item.quote}&rdquo;</blockquote>
@@ -470,10 +492,12 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
 
         {showFaqs ? (
           <section className={`${sectionPad} bg-[var(--sl-card)]`}>
-            <div className={`${container} max-w-[900px]`}>
-              <Tag>FAQs</Tag>
-              <h2 className={h2}>{sectionText(content, "faqs", "heading", "Good to know")}</h2>
-              <div className="mt-10 border-t border-[var(--sl-line)]">
+            <div className={`${container} grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16`}>
+              <div>
+                <Eyebrow>FAQs</Eyebrow>
+                <h2 className={h2}>{sectionText(content, "faqs", "heading", "Good to know")}</h2>
+              </div>
+              <div className="border-t border-[var(--sl-line)]">
                 {faqs.map((item, index) => (
                   <details key={index} className="group border-b border-[var(--sl-line)]">
                     <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 font-medium [&::-webkit-details-marker]:hidden">
@@ -491,7 +515,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         {showContact || showVisit ? (
           <section id="contact" className={`${sectionPad} scroll-mt-20`}>
             <div className={container}>
-              <Tag>Contact &amp; visit</Tag>
+              <Eyebrow>Contact &amp; visit</Eyebrow>
               <h2 className={h2}>{sectionText(content, "contact", "heading", "Get in touch")}</h2>
               {showContact && sectionText(content, "contact", "intro") ? (
                 <p className="mt-4 max-w-xl text-[var(--sl-muted)]">{sectionText(content, "contact", "intro")}</p>

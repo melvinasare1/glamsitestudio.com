@@ -16,7 +16,7 @@ export function PriceList({ groups }: { groups: PriceGroup[] }) {
   const tabs = [{ id: "all", name: "All services" }, ...groups.map(({ id, name }) => ({ id, name }))];
 
   return (
-    <div className="mt-10 rounded-2xl border border-[var(--sl-line)] bg-white p-3 md:p-4">
+    <div className="mt-10 rounded-2xl border border-[var(--sl-line)] bg-white p-3 text-[var(--sl-ink)] md:p-4">
       {showTabs ? (
         <div
           role="group"
