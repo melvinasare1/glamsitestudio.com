@@ -45,13 +45,44 @@ const sectionPad = "py-20 md:py-[112px]";
 const h2 = "font-[family-name:var(--sl-heading)] text-[2rem] font-semibold leading-[1.15] tracking-[-0.01em] md:text-[2.5rem]";
 const h3 = "font-[family-name:var(--sl-heading)] text-xl font-semibold leading-7";
 
-/** A thin rule and a label, not a badge — reads as editorial, not a SaaS pill. */
+/**
+ * A thin rule and a label — used sparingly (About, Services, Contact only;
+ * other sections get a background numeral or no marker at all, so the page
+ * doesn't repeat one "kicker" molecule in front of every heading). Label
+ * colour is tone-based (ink/cream), never the owner's raw accent colour,
+ * since that accent has to work as this label's text on both the cream and
+ * ink backgrounds — a bar an arbitrary picked colour can't be relied on to
+ * clear on both. The accent only tints the rule, a non-text mark.
+ */
 function Eyebrow({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
   return (
     <div className="mb-4 flex items-center gap-3">
-      <span className={`h-px w-8 ${onDark ? "bg-white/30" : "bg-[var(--sl-ink)]/25"}`} />
-      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--sl-accent)]">{children}</span>
+      <span className={`h-px w-8 ${onDark ? "bg-[var(--sl-accent)]/70" : "bg-[var(--sl-accent)]/60"}`} />
+      <span
+        className={`text-xs font-semibold uppercase tracking-[0.2em] ${
+          onDark ? "text-white/70" : "text-[var(--sl-muted)]"
+        }`}
+      >
+        {children}
+      </span>
     </div>
+  );
+}
+
+/**
+ * A large, faint background numeral — the page's one recurring signature
+ * mark (echoing the no-photo hero's oversized initial), used only on Team
+ * and Gallery so it reads as a deliberate motif rather than another copy of
+ * the eyebrow label repeated on every section.
+ */
+function SectionNumber({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute -right-4 -top-10 select-none font-[family-name:var(--sl-heading)] text-[10rem] font-bold leading-none text-[var(--sl-accent-soft)] md:-top-14 md:text-[14rem]"
+    >
+      {children}
+    </span>
   );
 }
 
@@ -369,9 +400,9 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         ) : null}
 
         {showTeam ? (
-          <section id="team" className={`${sectionPad} scroll-mt-20`}>
-            <div className={container}>
-              <Eyebrow>Our people</Eyebrow>
+          <section id="team" className={`${sectionPad} relative scroll-mt-20 overflow-hidden`}>
+            <SectionNumber>02</SectionNumber>
+            <div className={`${container} relative`}>
               <h2 className={h2}>{sectionText(content, "team", "heading", "Meet the team")}</h2>
               {sectionText(content, "team", "intro") ? (
                 <p className="mt-4 max-w-xl text-[var(--sl-muted)]">{sectionText(content, "team", "intro")}</p>
@@ -431,9 +462,9 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         ) : null}
 
         {showGallery ? (
-          <section id="gallery" className={`${sectionPad} scroll-mt-20 bg-[var(--sl-card)]`}>
-            <div className={container}>
-              <Eyebrow>Gallery</Eyebrow>
+          <section id="gallery" className={`${sectionPad} relative scroll-mt-20 overflow-hidden bg-[var(--sl-card)]`}>
+            <SectionNumber>03</SectionNumber>
+            <div className={`${container} relative`}>
               <h2 className={h2}>{sectionText(content, "gallery", "heading", "Our work")}</h2>
               <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 {galleryImages.map((item, index) => (
@@ -462,8 +493,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
         {showReviews ? (
           <section className={`${sectionPad} bg-[var(--sl-ink)] text-[#faf6ef]`}>
             <div className={container}>
-              <Eyebrow onDark>Kind words</Eyebrow>
-              <h2 className={h2}>{sectionText(content, "reviews", "heading", "What clients say")}</h2>
+              <h2 className={`${h2} max-w-xl`}>{sectionText(content, "reviews", "heading", "What clients say")}</h2>
               <div className="mt-10">
                 <Rail label="Client reviews">
                   {reviews.map((item, index) => {
@@ -494,7 +524,6 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
           <section className={`${sectionPad} bg-[var(--sl-card)]`}>
             <div className={`${container} grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16`}>
               <div>
-                <Eyebrow>FAQs</Eyebrow>
                 <h2 className={h2}>{sectionText(content, "faqs", "heading", "Good to know")}</h2>
               </div>
               <div className="border-t border-[var(--sl-line)]">

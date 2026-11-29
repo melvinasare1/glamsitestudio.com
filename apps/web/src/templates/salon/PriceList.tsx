@@ -21,7 +21,7 @@ export function PriceList({ groups }: { groups: PriceGroup[] }) {
         <div
           role="group"
           aria-label="Filter services"
-          className="flex gap-1 overflow-x-auto rounded-full bg-[var(--sl-cream)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex flex-wrap gap-1 rounded-2xl bg-[var(--sl-cream)] p-1 md:flex-nowrap md:rounded-full"
         >
           {tabs.map((tab) => {
             const selected = tab.id === active;
@@ -31,7 +31,7 @@ export function PriceList({ groups }: { groups: PriceGroup[] }) {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setActive(tab.id)}
-                className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition md:flex-1 ${
+                className={`rounded-full px-2.5 py-2 text-xs font-medium transition md:flex-1 md:shrink-0 md:px-4 md:text-[13px] ${
                   selected ? "bg-[var(--sl-ink)] text-white" : "text-[var(--sl-muted)] hover:bg-white"
                 }`}
               >
@@ -54,7 +54,7 @@ export function PriceList({ groups }: { groups: PriceGroup[] }) {
             <p className="col-start-1 row-start-2 text-sm text-[var(--sl-muted)] md:col-start-2 md:row-start-1">
               {row.duration}
             </p>
-            <p className="col-start-2 row-start-1 text-right font-semibold text-[var(--sl-accent-ink)] md:col-start-3">
+            <p className="col-start-2 row-start-1 text-right font-semibold text-[var(--sl-ink)] md:col-start-3">
               {row.price}
             </p>
           </li>
