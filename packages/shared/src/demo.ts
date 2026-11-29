@@ -205,7 +205,7 @@ function luxeDemo(): SiteData {
 
 function salonDemo(): SiteData {
   const content: SiteContent = {
-    brand: { primaryColor: "#3d2b24", accentColor: "#f4ece6", font: "elegant" },
+    brand: { primaryColor: "#17140f", accentColor: "#c1502e", font: "modern" },
     hero: {
       headline: "Healthy hair, beautifully done",
       subheadline: "Colour, cuts and silk presses in the heart of Crouch End.",
