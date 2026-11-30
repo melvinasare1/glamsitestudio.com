@@ -33,6 +33,10 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
   // drives soft backgrounds (sand by default). Falls back to the template's
   // own palette until the owner picks their own in Business details.
   const colors = brandColors(business, { primary: HEAVENLY.olive, accent: HEAVENLY.sand });
+  // Its own colour, independent of Main colour, so the footer doesn't have to
+  // match the buttons.
+  const footerColorRaw = sectionText(content, "brand", "footerColor");
+  const footerColor = /^#[0-9a-f]{6}$/i.test(footerColorRaw) ? footerColorRaw : HEAVENLY.olive;
   const style = {
     "--hm-cream": HEAVENLY.cream,
     "--hm-paper": HEAVENLY.paper,
@@ -40,6 +44,12 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
     "--hm-olive": colors.primary,
     "--hm-olive-dark": `color-mix(in srgb, ${colors.primary} 82%, black)`,
     "--hm-olive-ink": inkOn(colors.primary, HEAVENLY.ink, "#ffffff"),
+    "--hm-footer": footerColor,
+    "--hm-footer-ink": inkOn(footerColor, HEAVENLY.ink, "#ffffff"),
+    "--hm-footer-ink-85": `color-mix(in srgb, ${inkOn(footerColor, HEAVENLY.ink, "#ffffff")} 85%, transparent)`,
+    "--hm-footer-ink-75": `color-mix(in srgb, ${inkOn(footerColor, HEAVENLY.ink, "#ffffff")} 75%, transparent)`,
+    "--hm-footer-ink-65": `color-mix(in srgb, ${inkOn(footerColor, HEAVENLY.ink, "#ffffff")} 65%, transparent)`,
+    "--hm-footer-line": `color-mix(in srgb, ${inkOn(footerColor, HEAVENLY.ink, "#ffffff")} 20%, transparent)`,
     "--hm-ink": HEAVENLY.ink,
     "--hm-muted": HEAVENLY.muted,
     "--hm-line": HEAVENLY.line,

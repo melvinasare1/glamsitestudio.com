@@ -133,6 +133,13 @@ export const SITE_SECTIONS: SectionDefinition[] = [
         options: FONT_OPTIONS,
         defaultValue: "elegant",
       },
+      {
+        key: "footerColor",
+        label: "Footer colour",
+        type: "color",
+        description: "The footer at the bottom of your site. Set on its own so it doesn't have to match your main colour.",
+        defaultValue: "#304321",
+      },
     ],
   },
   {
