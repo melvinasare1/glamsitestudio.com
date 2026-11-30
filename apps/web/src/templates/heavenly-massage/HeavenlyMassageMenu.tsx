@@ -11,6 +11,11 @@ export function HeavenlyMassageMenu({ categories, services, bookingHref, currenc
   const [selected, setSelected] = useState<Service|null>(null);
   const items = services.filter(s=>s.isVisible && s.isBookable && s.categoryId===activeCategory).sort((a,b)=>a.position-b.position);
   const formatPrice = (s:Service) => formatServicePrice(s, currency);
+  // Only our own booking page understands ?service=; an external partner
+  // link or the "#contact" fallback gets left alone.
+  const continueHref = selected && bookingHref.includes("/book")
+    ? `${bookingHref}${bookingHref.includes("?") ? "&" : "?"}service=${selected.id}`
+    : bookingHref;
   return (
     <section id="treatment-menu" className="bg-[var(--hm-cream)] px-5 py-12 md:px-8 md:py-16 lg:px-12">
       <div className="mx-auto max-w-[1440px]">
@@ -43,7 +48,7 @@ export function HeavenlyMassageMenu({ categories, services, bookingHref, currenc
           <div className="mt-5 rounded-2xl bg-[var(--hm-sand)] p-4 text-sm"><div className="flex justify-between gap-3"><span>{selected.durationMinutes} minutes</span><span className="font-medium">{formatPrice(selected)}</span></div></div>
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button type="button" onClick={()=>setSelected(null)} className="rounded-full border border-[var(--hm-line)] px-6 py-3 text-sm font-medium">Not now</button>
-            <a href={bookingHref} className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--hm-olive)] px-6 py-3 text-sm font-medium text-white transition hover:bg-[var(--hm-olive-dark)]">Continue <ArrowRight className="size-4"/></a>
+            <a href={continueHref} className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--hm-olive)] px-6 py-3 text-sm font-medium text-white transition hover:bg-[var(--hm-olive-dark)]">Continue <ArrowRight className="size-4"/></a>
           </div>
         </div>
       </div>:null}
