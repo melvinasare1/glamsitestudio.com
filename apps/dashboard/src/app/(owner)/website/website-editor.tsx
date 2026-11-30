@@ -69,6 +69,18 @@ export function WebsiteEditor({ business, demoBaseUrl }: { business: Business; d
 
   return (
     <div className="grid gap-6">
+      <p className="rounded-lg bg-mist px-4 py-3 text-sm text-muted-foreground">
+        Want something changed on your site? Edit it yourself below, or ask your{" "}
+        <Link href="/" className="font-medium text-brand underline-offset-4 hover:underline">
+          account manager
+        </Link>{" "}
+        to make the change for you. Need something this dashboard can&apos;t do at all?{" "}
+        <Link href="/support" className="font-medium text-brand underline-offset-4 hover:underline">
+          Contact support
+        </Link>
+        .
+      </p>
+
       <Panel title="Template" description="Your design. Your text, photos, services and team stay as they are.">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="w-full max-w-56 overflow-hidden rounded-xl border border-black/5 sm:w-56">
