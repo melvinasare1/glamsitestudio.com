@@ -67,7 +67,7 @@ export function HeavenlyMassageHero({
           <a
             href={bookingHref}
             {...external}
-            className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full border border-white/80 bg-[var(--hm-olive)] px-6 text-sm font-medium text-white shadow-md transition hover:bg-[var(--hm-olive-dark)] md:px-7"
+            className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full border border-white/80 bg-[var(--hm-olive)] px-6 text-sm font-medium text-[var(--hm-olive-ink)] shadow-md transition hover:bg-[var(--hm-olive-dark)] md:px-7"
           >
             <CalendarDays className="size-[17px]" aria-hidden />
             {bookingLabel}

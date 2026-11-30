@@ -21,7 +21,7 @@ export function HeavenlyMassageMenu({ categories, services, bookingHref, currenc
       <div className="mx-auto max-w-[1440px]">
         <h2 className="mb-6 font-[family-name:var(--hm-heading)] text-3xl tracking-[-0.04em] sm:text-4xl">Treatment Menu</h2>
         <div role="tablist" aria-label="Treatment categories" className="mb-0 flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {visibleCategories.map(c=><button key={c.id} type="button" role="tab" aria-selected={activeCategory===c.id} onClick={()=>setActiveCategory(c.id)} className={`shrink-0 rounded-t-xl px-5 py-3 text-sm font-medium transition-colors sm:px-7 ${activeCategory===c.id ? "bg-[var(--hm-olive)] text-white":"bg-[#eee2d8] text-[var(--hm-ink)] hover:bg-[#e5d7ca]"}`}>{c.name}</button>)}
+          {visibleCategories.map(c=><button key={c.id} type="button" role="tab" aria-selected={activeCategory===c.id} onClick={()=>setActiveCategory(c.id)} className={`shrink-0 rounded-t-xl px-5 py-3 text-sm font-medium transition-colors sm:px-7 ${activeCategory===c.id ? "bg-[var(--hm-olive)] text-[var(--hm-olive-ink)]":"bg-[var(--hm-sand)] text-[var(--hm-ink)] hover:brightness-95"}`}>{c.name}</button>)}
         </div>
         <div role="tabpanel" className="rounded-2xl border border-[var(--hm-line)] bg-[var(--hm-paper)] p-4 sm:p-5">
           {items.length ? <ul className="divide-y divide-[var(--hm-line)]">
@@ -48,7 +48,7 @@ export function HeavenlyMassageMenu({ categories, services, bookingHref, currenc
           <div className="mt-5 rounded-2xl bg-[var(--hm-sand)] p-4 text-sm"><div className="flex justify-between gap-3"><span>{selected.durationMinutes} minutes</span><span className="font-medium">{formatPrice(selected)}</span></div></div>
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button type="button" onClick={()=>setSelected(null)} className="rounded-full border border-[var(--hm-line)] px-6 py-3 text-sm font-medium">Not now</button>
-            <a href={continueHref} className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--hm-olive)] px-6 py-3 text-sm font-medium text-white transition hover:bg-[var(--hm-olive-dark)]">Continue <ArrowRight className="size-4"/></a>
+            <a href={continueHref} className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--hm-olive)] px-6 py-3 text-sm font-medium text-[var(--hm-olive-ink)] transition hover:bg-[var(--hm-olive-dark)]">Continue <ArrowRight className="size-4"/></a>
           </div>
         </div>
       </div>:null}
