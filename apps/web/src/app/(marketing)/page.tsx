@@ -127,14 +127,16 @@ export default function HomePage() {
       <section id="templates" className="scroll-mt-20 bg-[#FBEAF0]">
         <div className="mx-auto max-w-[82rem] px-5 py-16 md:px-8 lg:py-20">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="font-didone text-5xl font-medium leading-none tracking-[-0.03em] md:text-7xl">
-              Explore our templates
+            <h2 className="font-didone text-5xl font-medium leading-tight tracking-[-0.03em] md:text-7xl">
+              Beautiful website templates
+              <br />
+              for beauty businesses.
             </h2>
             <a
               href="/demo/salon"
               className="rounded-full border border-plum/25 bg-porcelain px-7 py-3.5 text-sm font-semibold transition-colors hover:border-plum"
             >
-              Try a live demo
+              View all templates
             </a>
           </div>
           <TemplateGallery />

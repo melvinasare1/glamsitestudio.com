@@ -1,5 +1,4 @@
-import { ArrowRight } from "lucide-react";
-import { BrowserFrame } from "./DeviceFrames";
+import { LaptopFrame } from "./DeviceFrames";
 import { SitePreview } from "./SitePreview";
 
 /**
@@ -7,7 +6,7 @@ import { SitePreview } from "./SitePreview";
  * content; templates still being designed show a coded "coming soon" panel.
  */
 const CARDS: { name: string; templateId: string | null }[] = [
-  { name: "Luxe", templateId: "luxe" },
+  { name: "Hair Salon", templateId: "luxe" },
   { name: "Nail Studio", templateId: null },
   { name: "Barbershop", templateId: "barber" },
   { name: "Lash & Brow", templateId: null },
@@ -16,7 +15,7 @@ const CARDS: { name: string; templateId: string | null }[] = [
 
 function ComingSoonPanel({ name }: { name: string }) {
   return (
-    <div className="flex aspect-[1280/900] flex-col items-center justify-center gap-2 bg-gradient-to-br from-petal via-[#FBEAF0] to-petal-deep p-6 text-center">
+    <div className="flex aspect-[1280/900] flex-col items-center justify-center gap-2 bg-white p-6 text-center">
       <span className="font-didone text-3xl leading-none">{name}</span>
       <span className="text-sm text-mauve">In design now</span>
     </div>
@@ -29,23 +28,17 @@ export function TemplateGallery() {
       {CARDS.map((card) => {
         const body = (
           <>
-            <BrowserFrame>
-              {card.templateId ? (
-                <SitePreview templateId={card.templateId} viewportWidth={1280} viewportHeight={900} />
-              ) : (
-                <ComingSoonPanel name={card.name} />
-              )}
-            </BrowserFrame>
-            <div className="mt-5 flex min-h-[3.75rem] items-center justify-between gap-4 border-b border-plum/15 pb-4">
-              <span className="font-didone text-[1.75rem] leading-none tracking-[-0.01em]">{card.name}</span>
-              {card.templateId ? (
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-petal text-berry transition-colors group-hover:bg-berry group-hover:text-white">
-                  <ArrowRight className="size-5" aria-hidden />
-                </span>
-              ) : (
-                <span className="shrink-0 text-sm text-mauve">Coming soon</span>
-              )}
+            <div className="rounded-2xl bg-gradient-to-br from-petal to-[#F3D9E3] p-6 sm:p-7">
+              <LaptopFrame>
+                {card.templateId ? (
+                  <SitePreview templateId={card.templateId} viewportWidth={1280} viewportHeight={760} />
+                ) : (
+                  <ComingSoonPanel name={card.name} />
+                )}
+              </LaptopFrame>
             </div>
+            <p className="mt-5 text-center text-lg font-bold text-plum">{card.name}</p>
+            {!card.templateId ? <p className="mt-1 text-center text-sm text-mauve">Coming soon</p> : null}
           </>
         );
         return (
