@@ -9,6 +9,25 @@ export const COUNTRIES = [
   { code: "NL", label: "Netherlands" },
 ] as const;
 
+/** The currency a country's own businesses almost always price in. Omitted for
+ * countries (Ghana, Nigeria) whose real currency isn't one of CURRENCIES —
+ * any choice there is already as good as any other. */
+const EXPECTED_CURRENCY_BY_COUNTRY: Partial<Record<(typeof COUNTRIES)[number]["code"], string>> = {
+  GB: "GBP",
+  IE: "EUR",
+  US: "USD",
+  FR: "EUR",
+  DE: "EUR",
+  NL: "EUR",
+};
+
+/** Flags the common trap: every new business defaults to GBP regardless of
+ * country, so an owner who never visits Business details keeps it by accident. */
+export function currencyLooksUnset(country: string, currency: string): boolean {
+  const expected = EXPECTED_CURRENCY_BY_COUNTRY[country as (typeof COUNTRIES)[number]["code"]];
+  return expected !== undefined && expected !== currency;
+}
+
 export const TIMEZONES = [
   { value: "Europe/London", label: "London (UK)" },
   { value: "Europe/Dublin", label: "Dublin" },

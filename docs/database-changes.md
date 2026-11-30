@@ -1,3 +1,22 @@
+## Partially applied · `20261130090000_grant_tax_rate_percent_update`
+
+**What:** grants `authenticated` UPDATE on `businesses.tax_rate_percent`.
+`20261104000000_finance_extras` added that column but never granted it, and
+because the Business details form updates every column in one statement,
+Postgres rejected the whole update whenever a value was present for it —
+breaking every save on that page, not just the tax rate (currency included).
+
+**File:** `supabase/migrations/20261130090000_grant_tax_rate_percent_update.sql`.
+**Undo:** `supabase/rollbacks/20261130090000_grant_tax_rate_percent_update.down.sql`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Grant absent; any Business details save failed with `permission denied for table businesses` | Not checked this session |
+| Applied | By Claude through the Supabase connection | **Not applied** — blocked by this session's permission policy on production writes |
+| Verified | Changed country + saved via the dashboard UI; persisted after reload | Pending |
+
+**Still to do:** apply the same `grant update (tax_rate_percent) on public.businesses to authenticated;` to production, then update this entry.
+
 ## Applied · `20261124190000_heavenly_massage_template`
 
 **What:** adds the `heavenly-massage` row to `public.templates`, allowing
