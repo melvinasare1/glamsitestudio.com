@@ -212,6 +212,18 @@ export const SITE_SECTIONS: SectionDefinition[] = [
         placeholder: "e.g. All prices include a consultation and finish.",
         maxLength: 400,
       },
+      {
+        key: "highlights",
+        label: "Featured treatments",
+        type: "list",
+        description: "Shown as photo tiles above your full price list, on templates that have them (e.g. Heavenly Massage). Add up to 4.",
+        itemLabel: "Treatment",
+        maxItems: 4,
+        itemFields: [
+          { key: "image", label: "Photo", type: "image" },
+          { key: "title", label: "Name", type: "text", maxLength: 40 },
+        ],
+      },
     ],
   },
   {

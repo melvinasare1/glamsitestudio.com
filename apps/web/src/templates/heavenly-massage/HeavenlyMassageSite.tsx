@@ -1,4 +1,4 @@
-import { sectionText } from "@glamsite/shared/site-content";
+import { sectionItems, sectionText } from "@glamsite/shared/site-content";
 import { visibleSections } from "@glamsite/shared/templates";
 import type { SiteData } from "@glamsite/shared/types";
 import { bookingHref } from "../shared";
@@ -65,7 +65,13 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
             bookingLabel={sectionText(content, "hero", "ctaLabel", "Book appointment")}
           />
         ) : null}
-        {shown.has("services") ? <HeavenlyMassageTreatments /> : null}
+        {shown.has("services") ? (
+          <HeavenlyMassageTreatments
+            highlights={sectionItems(content, "services", "highlights")
+              .filter((item) => item.image && item.title)
+              .map((item) => ({ image: item.image, title: item.title }))}
+          />
+        ) : null}
         {shown.has("about") ? <HeavenlyMassageAbout bookingHref={book} /> : null}
         {shown.has("services") ? <HeavenlyMassageMenu categories={data.categories} services={data.services} bookingHref={book} currency={business.currency} /> : null}
         <HeavenlyMassageBookingCTA bookingHref={book} />

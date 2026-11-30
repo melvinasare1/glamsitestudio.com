@@ -1,13 +1,14 @@
 import { ArrowRight } from "lucide-react";
 
-const treatments = [
+const PLACEHOLDER_TREATMENTS = [
   { title: "Relaxation\nMassage", image: "/templates/heavenly-massage/hero.webp" },
   { title: "Deep Tissue\nMassage", image: "/templates/heavenly-massage/hero-secondary.webp" },
   { title: "Hot Stone\nMassage", image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=900&q=85" },
   { title: "Aromatherapy\nMassage", image: "https://images.unsplash.com/photo-1600334129128-685c5582fd35?auto=format&fit=crop&w=900&q=85" },
 ];
 
-export function HeavenlyMassageTreatments() {
+export function HeavenlyMassageTreatments({ highlights }: { highlights: { title: string; image: string }[] }) {
+  const treatments = highlights.length ? highlights : PLACEHOLDER_TREATMENTS;
   return (
     <section id="services" className="bg-[var(--hm-cream)] px-5 py-10 md:px-8 md:py-14 lg:px-12">
       <div className="mx-auto max-w-[1440px]">
@@ -18,8 +19,8 @@ export function HeavenlyMassageTreatments() {
           </a>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {treatments.map((treatment) => (
-            <a key={treatment.title} href="#treatment-menu" className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-[#6b4b32] text-white shadow-sm">
+          {treatments.map((treatment, index) => (
+            <a key={index} href="#treatment-menu" className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-[#6b4b32] text-white shadow-sm">
               <div aria-hidden className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url('${treatment.image}')` }} />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 sm:p-5">
