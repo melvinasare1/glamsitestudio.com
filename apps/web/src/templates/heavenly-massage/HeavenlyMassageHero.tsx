@@ -28,6 +28,7 @@ export function HeavenlyMassageHero({
 
   return (
     <section
+      id="heavenly-hero"
       aria-labelledby="heavenly-hero-heading"
       className="relative isolate flex aspect-[3/4] items-end overflow-hidden bg-[#62452f] text-[#fffaf4] md:aspect-auto md:min-h-[600px] md:items-center lg:min-h-[680px]"
     >
