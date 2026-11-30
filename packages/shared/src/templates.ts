@@ -39,7 +39,10 @@ export type TemplateDefinition = {
   priceCents: number;
 };
 
-const ALL_PAGE_SECTIONS = SECTION_KEYS.filter((key) => key !== "brand" && key !== "seo");
+// "shop" is opt-in per template (currently just salon), not part of every
+// multipage template's default set -- see templateShowsSection and the
+// salon entry below.
+const ALL_PAGE_SECTIONS = SECTION_KEYS.filter((key) => key !== "brand" && key !== "seo" && key !== "shop");
 
 export const TEMPLATES: TemplateDefinition[] = [
   {
@@ -70,8 +73,10 @@ export const TEMPLATES: TemplateDefinition[] = [
       "Every section: services, team, gallery, FAQs and more",
       "Works for one stylist or a full team",
       "Online booking built in",
+      "Optional shop section with 3D wig try-on",
     ],
-    sections: ALL_PAGE_SECTIONS,
+    // Only template with the retail shop section for now -- see ALL_PAGE_SECTIONS.
+    sections: ["hero", "about", "services", "shop", "team", "gallery", "reviews", "faqs", "visit", "contact", "booking"],
     businessTypes: ["salon", "nails", "lash-brow", "makeup"],
     tier: "multipage",
     priceCents: 0,

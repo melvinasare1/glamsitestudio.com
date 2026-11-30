@@ -262,6 +262,7 @@ export type SiteData = {
   services: Service[];
   staff: StaffMember[];
   hours: OpeningHours[];
+  products: Product[];
 };
 
 export type AppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no_show" | "late";
@@ -355,4 +356,51 @@ export type TimeOff = {
   startsAt: string;
   endsAt: string;
   reason: string;
+};
+
+/** A retail item a business sells alongside its booking site (see AGENTS.md rule 3: not a new niche). */
+export type Product = {
+  id: string;
+  businessId: string;
+  name: string;
+  description: string;
+  category: string;
+  priceCents: number;
+  currency: string;
+  thumbnailUrl: string;
+  /** Path to a 3D try-on model, or null if this product has no try-on experience. */
+  modelUrl: string | null;
+  isActive: boolean;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type OrderStatus = "pending" | "paid" | "fulfilled" | "refunded" | "cancelled";
+
+export type Order = {
+  id: string;
+  businessId: string;
+  clientName: string;
+  clientEmail: string;
+  status: OrderStatus;
+  subtotalCents: number;
+  totalCents: number;
+  currency: string;
+  stripeCheckoutSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Snapshot of what was bought, so editing/deleting a product doesn't rewrite order history. */
+export type OrderItem = {
+  id: string;
+  orderId: string;
+  businessId: string;
+  productId: string | null;
+  nameSnapshot: string;
+  priceCentsSnapshot: number;
+  quantity: number;
+  createdAt: string;
 };

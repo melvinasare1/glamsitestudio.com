@@ -4,7 +4,7 @@
  */
 import { parseSiteContent, type SiteContent } from "./site-content";
 import { getTemplate } from "./templates";
-import type { Business, OpeningHours, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
+import type { Business, OpeningHours, Product, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
 
 const DEMO_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -81,6 +81,31 @@ function person(id: string, name: string, role: string, bio: string, position: n
     isBookable: true,
     position,
     serviceIds: [],
+  };
+}
+
+function product(
+  id: string,
+  name: string,
+  priceCents: number,
+  position: number,
+  extra: Partial<Product> = {}
+): Product {
+  return {
+    id,
+    businessId: DEMO_ID,
+    name,
+    description: "",
+    category: "",
+    priceCents,
+    currency: "GBP",
+    thumbnailUrl: "",
+    modelUrl: null,
+    isActive: true,
+    position,
+    createdAt: "",
+    updatedAt: "",
+    ...extra,
   };
 }
 
@@ -197,6 +222,7 @@ function luxeDemo(): SiteData {
       person("p3", "Nia", "Colourist", "Expert in colour, custom treatments and hair transformations.", 2),
     ],
     hours: [...weekHours("09:00", "19:00", [1, 2, 3, 4]), ...weekHours("09:00", "17:00", [5])],
+    products: [],
   };
   data.business.address = { line1: "123 High Road", line2: "", city: "London", postcode: "N15 4AB", country: "GB" };
   data.business.email = "hello@luxehair.example";
@@ -220,6 +246,7 @@ function salonDemo(): SiteData {
       image: "/templates/salon/about.jpg",
     },
     services: { heading: "Services & prices", intro: "Every appointment starts with a consultation." },
+    shop: { heading: "Shop", intro: "Take the salon home with you, or try a wig on before you buy." },
     team: { heading: "Meet the team" },
     gallery: {
       heading: "Recent work",
@@ -269,6 +296,11 @@ function salonDemo(): SiteData {
       person("p3", "Grace", "Stylist", "Precision cuts and long-lasting blow dries.", 2),
     ],
     hours: [...weekHours("09:00", "18:00", [1, 2, 4]), ...weekHours("10:00", "20:00", [3]), ...weekHours("09:00", "17:00", [5])],
+    products: [
+      product("pr1", "Bob wig", 4999, 0, { category: "Wigs", modelUrl: "/models/wigs/bob/wig.glb" }),
+      product("pr2", "Long wave wig", 6999, 1, { category: "Wigs", modelUrl: "/models/wigs/long-wave/wig.glb" }),
+      product("pr3", "Silk press spray", 1499, 2, { category: "Hair care" }),
+    ],
   };
 }
 
@@ -316,6 +348,7 @@ function barberDemo(): SiteData {
       person("p2", "Kofi", "Barber", "Fades and designs.", 1),
     ],
     hours: [...weekHours("09:00", "19:00", [0, 1, 2, 3, 4]), ...weekHours("08:00", "18:00", [5]), ...weekHours("10:00", "16:00", [6])],
+    products: [],
   };
 }
 
@@ -399,6 +432,7 @@ function heavenlyMassageDemo(): SiteData {
       ...weekHours("10:00", "18:00", [5]),
       ...weekHours("10:00", "16:00", [6]),
     ],
+    products: [],
   };
   data.business.email = "hello@heavenlymassage.example";
   return data;

@@ -16,6 +16,7 @@ export type SectionKey =
   | "hero"
   | "about"
   | "services"
+  | "shop"
   | "team"
   | "gallery"
   | "reviews"
@@ -230,6 +231,23 @@ export const SITE_SECTIONS: SectionDefinition[] = [
           { key: "image", label: "Photo", type: "image" },
           { key: "title", label: "Name", type: "text", maxLength: 40 },
         ],
+      },
+    ],
+  },
+  {
+    key: "shop",
+    label: "Shop",
+    description: "Retail products you sell alongside your booking site, like wigs or hair care. Add products on the Products page.",
+    managedBy: { label: "Edit products", href: "/products" },
+    fields: [
+      SHOW,
+      { key: "heading", label: "Heading", type: "text", placeholder: "Shop", maxLength: 80 },
+      {
+        key: "intro",
+        label: "Intro",
+        type: "textarea",
+        placeholder: "e.g. Take the salon home with you.",
+        maxLength: 400,
       },
     ],
   },

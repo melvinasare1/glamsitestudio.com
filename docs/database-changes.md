@@ -1,3 +1,34 @@
+## Partially applied · `20261130100000_retail_products`
+
+**What:** adds `products`, `orders` and `order_items` tables for the retail
+add-on (sell wigs/extensions/hair-care alongside a booking site — not a new
+niche, see AGENTS.md rule 3 and `docs/build-plan.md`). Owner-only CRUD on
+`products` with a public-read policy for active products on live
+businesses, matching the `services` pattern exactly; `orders`/`order_items`
+are read-only to owners (plus an owner update on `orders` for status) since
+they're meant to be written only by server code (the Stripe webhook),
+mirroring `leads`/`enquiries`. `product_variants` is deliberately deferred —
+see `docs/follow-ups.md`. Nothing existing is touched; staging's leftover
+migration-history rows from Ansaa's original `orders`/`order_refunded_status`
+migrations were checked first and confirmed to have left no actual
+`products`/`orders`/`order_items` tables behind.
+
+**File:** `supabase/migrations/20261130100000_retail_products.sql`.
+**Undo:** `supabase/rollbacks/20261130100000_retail_products.down.sql`. Revert
+the retail dashboard pages and checkout code first — they read/write these
+tables.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Tables absent; confirmed via `information_schema.tables` | Not checked this session |
+| Applied | By Claude through the Supabase connection | **Not applied** — no retail-add-on code exists yet to deploy against it |
+| Verified | Inserted a test product/order/order_item scoped to the one live business, confirmed the composite FK and `on delete set null` (deleting the product nulled `order_items.product_id` while keeping `name_snapshot`/`price_cents_snapshot`), then deleted all three test rows — table counts back to 0 | Pending |
+| Security advisor | Clean (only the pre-existing `leads`/`rate_limits` no-policy notes and the unrelated leaked-password-protection warning) | Pending |
+
+**Still to do:** apply to production once Stage D/E/F (dashboard CRUD,
+template wiring, checkout) actually ship code that uses these tables —
+no point creating empty tables there before then.
+
 ## Partially applied · `20261130090000_grant_tax_rate_percent_update`
 
 **What:** grants `authenticated` UPDATE on `businesses.tax_rate_percent`.
