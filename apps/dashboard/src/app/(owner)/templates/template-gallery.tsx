@@ -39,7 +39,7 @@ export function TemplateGallery({ templateId, demoBaseUrl }: { templateId: strin
   const [switchingId, setSwitchingId] = useState<string | null>(null);
 
   const templates = useMemo(() => {
-    return TEMPLATES.filter((item) => {
+    const filtered = TEMPLATES.filter((item) => {
       if (businessType !== "all" && !item.businessTypes.includes(businessType) && !item.businessTypes.includes("all"))
         return false;
       if (tier !== "all" && item.tier !== tier) return false;
@@ -47,7 +47,11 @@ export function TemplateGallery({ templateId, demoBaseUrl }: { templateId: strin
       if (price === "paid" && item.priceCents === 0) return false;
       return true;
     });
-  }, [businessType, tier, price]);
+    const selectedIndex = filtered.findIndex((item) => item.id === templateId);
+    if (selectedIndex <= 0) return filtered;
+    const [selected] = filtered.splice(selectedIndex, 1);
+    return [selected, ...filtered];
+  }, [businessType, tier, price, templateId]);
 
   function onSelect(id: string) {
     setSwitchingId(id);
