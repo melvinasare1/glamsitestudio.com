@@ -79,6 +79,7 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
         logo={sectionText(content, "brand", "logo")}
         bookingHref={book}
         links={navLinks}
+        overHero={shown.has("hero")}
       />
       <main id="top">
         {shown.has("hero") ? (
