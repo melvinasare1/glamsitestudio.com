@@ -159,7 +159,7 @@ export default function HomePage() {
                 href={signup}
                 className="rounded-full bg-berry px-11 py-4 text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(180,35,95,0.7)] transition-colors hover:bg-berry-dark"
               >
-                Get your website
+                Start for free
               </a>
               <a
                 href="#templates"
@@ -474,7 +474,7 @@ export default function HomePage() {
               href={signup}
               className="rounded-full bg-berry px-8 py-4 text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)] transition-colors hover:bg-berry-dark"
             >
-              Get your website
+              Start for free
             </a>
             <a href="#templates" className="border-b-2 border-white/40 pb-0.5 text-base font-semibold text-white transition-colors hover:border-white">
               View templates

@@ -39,7 +39,7 @@ export default function Header() {
             href={ownerSignupHref()}
             className="hidden rounded-full bg-berry px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-berry-dark md:inline-flex"
           >
-            Get your website
+            Start for free
           </a>
           <button
             type="button"
@@ -63,7 +63,7 @@ export default function Header() {
           ))}
           <div className="mt-3 grid gap-2">
             <a href={ownerSignupHref()} className="rounded-full bg-berry px-5 py-3 text-center text-sm font-semibold text-white">
-              Get your website
+              Start for free
             </a>
             <a href={ownerLoginHref()} className="rounded-full border border-plum/20 px-5 py-3 text-center text-sm text-plum">
               Log in
