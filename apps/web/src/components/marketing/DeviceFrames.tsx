@@ -1,16 +1,16 @@
 /** Device frames drawn in CSS. Whatever is inside them is a real, live component. */
 
-export function DesktopFrame({ children, label }: { children: React.ReactNode; label: string }) {
+export function LaptopFrame({ children }: { children: React.ReactNode }) {
   return (
-    <figure aria-label={label} className="mx-auto w-full">
-      <div className="rounded-[1.25rem] bg-plum p-[1.6%] pb-[2.6%] shadow-[0_50px_90px_-40px_rgba(43,22,49,0.6)]">
-        <div className="mx-auto mb-[1.2%] size-1.5 rounded-full bg-white/25" aria-hidden />
-        <div className="overflow-hidden rounded-md">{children}</div>
+    <div className="mx-auto w-full">
+      <div className="overflow-hidden rounded-t-xl border-[0.5rem] border-b-0 border-plum bg-plum shadow-[0_24px_50px_-28px_rgba(43,22,49,0.55)]">
+        <div className="overflow-hidden rounded-[0.15rem]">{children}</div>
       </div>
-      {/* Stand and base */}
-      <div aria-hidden className="mx-auto h-10 w-[16%] bg-gradient-to-b from-[#d9cdd2] to-[#efe6ea] [clip-path:polygon(12%_0,88%_0,100%_100%,0_100%)] md:h-14" />
-      <div aria-hidden className="mx-auto h-2 w-[34%] rounded-full bg-gradient-to-b from-[#e8dde2] to-[#d3c5cb] shadow-[0_8px_16px_-6px_rgba(43,22,49,0.35)]" />
-    </figure>
+      {/* Keyboard deck */}
+      <div aria-hidden className="relative h-[0.85rem] rounded-b-md bg-gradient-to-b from-[#ddd2d6] to-[#c7b9c0]">
+        <div className="absolute left-1/2 top-0 h-[3px] w-[22%] -translate-x-1/2 rounded-b-full bg-[#b3a2aa]" />
+      </div>
+    </div>
   );
 }
 

@@ -13,14 +13,14 @@ export const EMAIL_QUOTA_BY_TIER: Record<HostingTier, number> = {
 /** Monthly hosting price per tier, in cents. Single source of truth for Checkout and marketing copy. */
 export const HOSTING_TIER_PRICE_CENTS: Record<HostingTier, number> = {
   basic: 2200,
-  popular: 3500,
-  premium: 6000,
+  popular: 4900,
+  premium: 8900,
 };
 
 export const HOSTING_TIER_LABEL: Record<HostingTier, string> = {
-  basic: "Basic",
-  popular: "Popular",
-  premium: "Premium",
+  basic: "Starter",
+  popular: "Studio",
+  premium: "Signature",
 };
 
 export const HOSTING_TIERS: readonly HostingTier[] = ["basic", "popular", "premium"];
