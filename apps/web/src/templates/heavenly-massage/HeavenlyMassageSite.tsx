@@ -1,7 +1,7 @@
 import { sectionItems, sectionText } from "@glamsite/shared/site-content";
 import { visibleSections } from "@glamsite/shared/templates";
 import type { SiteData } from "@glamsite/shared/types";
-import { bookingHref } from "../shared";
+import { bookingHref, brandColors, inkOn } from "../shared";
 import { HeavenlyMassageHeader } from "./HeavenlyMassageHeader";
 import { HeavenlyMassageHero } from "./HeavenlyMassageHero";
 import { HeavenlyMassageTreatments } from "./HeavenlyMassageTreatments";
@@ -29,17 +29,25 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
   const shown = new Set(visibleSections(business.templateId, content));
   const book = demo ? "#booking" : bookingHref(business);
 
+  // Main colour drives buttons and highlights (olive by default); accent
+  // drives soft backgrounds (sand by default). Falls back to the template's
+  // own palette until the owner picks their own in Business details.
+  const colors = brandColors(business, { primary: HEAVENLY.olive, accent: HEAVENLY.sand });
   const style = {
     "--hm-cream": HEAVENLY.cream,
     "--hm-paper": HEAVENLY.paper,
-    "--hm-sand": HEAVENLY.sand,
-    "--hm-olive": HEAVENLY.olive,
-    "--hm-olive-dark": HEAVENLY.oliveDark,
+    "--hm-sand": colors.accent,
+    "--hm-olive": colors.primary,
+    "--hm-olive-dark": `color-mix(in srgb, ${colors.primary} 82%, black)`,
+    "--hm-olive-ink": inkOn(colors.primary, HEAVENLY.ink, "#ffffff"),
     "--hm-ink": HEAVENLY.ink,
     "--hm-muted": HEAVENLY.muted,
     "--hm-line": HEAVENLY.line,
     "--hm-heading": "var(--hm-font-serif)",
     "--hm-body": "var(--hm-font-sans)",
+    // The shared contact form reads these.
+    "--brand": colors.primary,
+    "--accent": colors.accent,
   } as React.CSSProperties;
 
   return (

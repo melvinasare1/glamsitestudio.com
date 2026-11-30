@@ -63,7 +63,7 @@ export function HeavenlyMassageHeader({
           <a
             href={bookingHref}
             {...external}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--hm-olive)] px-4 text-sm font-medium text-white shadow-sm transition hover:bg-[var(--hm-olive-dark)] sm:px-5"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--hm-olive)] px-4 text-sm font-medium text-[var(--hm-olive-ink)] shadow-sm transition hover:bg-[var(--hm-olive-dark)] sm:px-5"
           >
             <CalendarDays className="size-4 shrink-0" aria-hidden />
             <span className="hidden sm:inline">Book Appointment</span>

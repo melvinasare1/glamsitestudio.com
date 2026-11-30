@@ -2,7 +2,7 @@ import { ArrowUp, Instagram, Facebook, Music2, ArrowRight } from "lucide-react";
 
 export function HeavenlyMassageFooter({name,email,phone,bookingHref,instagram,tiktok,facebook}: {name:string;email:string;phone:string;bookingHref:string;instagram?:string;tiktok?:string;facebook?:string}) {
  const links=[{label:"Home",href:"#top"},{label:"Treatments",href:"#treatments"},{label:"About",href:"#about"},{label:"Treatment menu",href:"#treatment-menu"},{label:"FAQs",href:"#faqs"},{label:"Contact",href:"#contact"}];
- return <footer className="bg-[#304321] px-5 pb-6 pt-12 text-[#fffaf5] md:px-8 md:pt-14 lg:px-12">
+ return <footer className="bg-[var(--hm-olive)] px-5 pb-6 pt-12 text-[#fffaf5] md:px-8 md:pt-14 lg:px-12">
   <div className="mx-auto max-w-[1440px]">
    <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-12">
     <div><h2 className="font-[family-name:var(--hm-heading)] text-3xl tracking-[-0.04em]">{name}</h2><p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">A little time for yourself. Relax, restore and rebalance.</p><a href={bookingHref} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#fffaf5] px-5 py-3 text-sm font-medium text-[#281b14]">Book an appointment <ArrowRight className="size-4"/></a></div>
