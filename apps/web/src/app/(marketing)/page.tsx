@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
-import {
-  DONE_FOR_YOU_PRICE_CENTS,
-  EMAIL_QUOTA_BY_TIER,
-  HOSTING_TIER_PRICE_CENTS,
-  canCustomizeEmailToggles,
-  hasCampaignsAccess,
-} from "@glamsite/shared/billing";
-import type { HostingTier } from "@glamsite/shared/types";
-import { DesktopFrame } from "@/components/marketing/DeviceFrames";
+import { Check, Clock, Image as ImageIcon, ListChecks, Lock, MousePointerClick, Tag } from "lucide-react";
+import { DONE_FOR_YOU_PRICE_CENTS, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS, HOSTING_TIERS } from "@glamsite/shared/billing";
+import { FIRST_MONTHS_AT_DOLLAR } from "@glamsite/shared/stripe";
+import { BrowserFrame, DesktopFrame, PhoneFrame } from "@/components/marketing/DeviceFrames";
 import { LeadForm } from "@/components/marketing/LeadForm";
 import { SitePreview } from "@/components/marketing/SitePreview";
 import { TemplateGallery } from "@/components/marketing/TemplateGallery";
@@ -22,19 +16,11 @@ export const metadata: Metadata = {
 
 const BUSINESSES = ["Hair salons", "Barbers", "Nail studios", "Lash & brow", "Makeup artists"];
 
-const STEPS = [
-  {
-    title: "Pick a design",
-    body: "Choose the template that feels like your business. You can switch later without losing anything.",
-  },
-  {
-    title: "Add your details",
-    body: "Services and prices, your team, photos of your work, opening hours. All from a simple dashboard that works on your phone.",
-  },
-  {
-    title: "Share your link",
-    body: "Put it in your Instagram bio, on Google and in WhatsApp. Clients see your prices and book in a tap.",
-  },
+const DETAIL_FIELDS = [
+  { label: "Services", icon: ListChecks },
+  { label: "Prices", icon: Tag },
+  { label: "Photos", icon: ImageIcon },
+  { label: "Opening hours", icon: Clock },
 ];
 
 const INCLUDED = [
@@ -46,12 +32,6 @@ const INCLUDED = [
   ["Message form", "Enquiries land in your dashboard, not lost in DMs."],
   ["Your own address", "yourname.glamsitestudio.com, or connect your own domain."],
   ["Made for phones", "Most clients find you on Instagram, so it's built for small screens first."],
-];
-
-const HOSTING_TIERS: { value: HostingTier; priceDollars: number }[] = [
-  { value: "basic", priceDollars: HOSTING_TIER_PRICE_CENTS.basic / 100 },
-  { value: "popular", priceDollars: HOSTING_TIER_PRICE_CENTS.popular / 100 },
-  { value: "premium", priceDollars: HOSTING_TIER_PRICE_CENTS.premium / 100 },
 ];
 
 const FAQS = [
@@ -117,7 +97,12 @@ export default function HomePage() {
             </ul>
           </div>
         </div>
-        <div className="mx-auto max-w-[82rem] px-5 pb-16 md:px-8 lg:absolute lg:inset-y-0 lg:right-0 lg:flex lg:w-[50%] lg:items-center lg:px-0 lg:pb-0 lg:pr-8">
+        <div className="mx-auto max-w-[82rem] px-5 pb-16 lg:hidden">
+          <PhoneFrame label="The Salon template on a phone, with demo content">
+            <SitePreview templateId="luxe" viewportWidth={390} viewportHeight={760} />
+          </PhoneFrame>
+        </div>
+        <div className="mx-auto hidden max-w-[82rem] px-5 pb-16 md:px-8 lg:absolute lg:inset-y-0 lg:right-0 lg:flex lg:w-[50%] lg:items-center lg:px-0 lg:pb-0 lg:pr-8">
           <DesktopFrame label="The Salon template on a desktop screen, with demo content">
             <SitePreview templateId="luxe" viewportWidth={1280} viewportHeight={800} />
           </DesktopFrame>
@@ -150,21 +135,73 @@ export default function HomePage() {
       </section>
 
       <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
-        <h2 className="max-w-xl font-didone text-4xl leading-tight md:text-5xl">From your phone to online in an afternoon</h2>
-        <ol className="mt-14 grid gap-12 md:grid-cols-3 md:gap-10">
-          {STEPS.map((step, index) => (
-            <li key={step.title} className="border-t border-plum/15 pt-6">
-              <span className="font-didone text-5xl text-berry" aria-hidden>
-                {index + 1}
+        <h2 className="max-w-xl font-didone text-4xl leading-tight md:text-5xl">Get your website in 3 steps</h2>
+        <ol className="mt-14 grid gap-14 md:grid-cols-3 md:gap-10">
+          <li>
+            <p className="flex items-center gap-3 text-sm font-semibold text-berry">
+              <span className="font-didone text-3xl leading-none text-plum" aria-hidden>
+                01
               </span>
-              <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-2 leading-relaxed text-mauve">{step.body}</p>
-            </li>
-          ))}
+              Pick a template
+            </p>
+            <div className="relative mt-5 w-[85%]">
+              <BrowserFrame>
+                <SitePreview templateId="luxe" viewportWidth={1280} viewportHeight={800} />
+              </BrowserFrame>
+              <span
+                aria-hidden
+                className="absolute -right-3 -bottom-3 flex size-10 items-center justify-center rounded-full bg-white text-plum shadow-[0_10px_24px_-10px_rgba(43,22,49,0.5)]"
+              >
+                <MousePointerClick className="size-5" />
+              </span>
+            </div>
+          </li>
+
+          <li>
+            <p className="flex items-center gap-3 text-sm font-semibold text-berry">
+              <span className="font-didone text-3xl leading-none text-plum" aria-hidden>
+                02
+              </span>
+              Add your details
+            </p>
+            <div className="mt-5 w-[85%] rounded-xl border border-plum/10 bg-white p-5 shadow-[0_18px_40px_-28px_rgba(43,22,49,0.45)]">
+              <ul className="grid gap-3">
+                {DETAIL_FIELDS.map(({ label, icon: Icon }) => (
+                  <li key={label} className="flex items-center gap-3 text-sm font-medium text-plum">
+                    <Icon className="size-4 text-berry" aria-hidden />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+
+          <li>
+            <p className="flex items-center gap-3 text-sm font-semibold text-berry">
+              <span className="font-didone text-3xl leading-none text-plum" aria-hidden>
+                03
+              </span>
+              Go live
+            </p>
+            <div className="mt-5 w-[85%] rounded-full border border-plum/10 bg-white py-3 pl-4 pr-1.5 shadow-[0_18px_40px_-28px_rgba(43,22,49,0.45)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 truncate text-sm font-medium text-plum">
+                  <Lock className="size-3.5 shrink-0 text-mauve" aria-hidden />
+                  yourname.glamsitestudio.com
+                </span>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-berry text-white">
+                  <Check className="size-4" aria-hidden />
+                </span>
+              </div>
+            </div>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-mauve">
+              Already use Fresha or Booksy? Your Book buttons go straight there.
+            </p>
+          </li>
         </ol>
       </section>
 
-      <section className="bg-petal">
+      <section className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-[0.8fr_1.2fr] md:px-8 md:py-28">
           <div>
             <h2 className="font-didone text-4xl leading-tight md:text-5xl">Everything a client looks for</h2>
@@ -187,34 +224,36 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="pricing" className="scroll-mt-24 bg-plum text-white">
+      <section id="pricing" className="scroll-mt-24 bg-petal">
         <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
           <h2 className="font-didone text-4xl leading-tight md:text-5xl">Simple pricing</h2>
-          <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-            Pick a template, choose how it's built, then pick a hosting plan.
+          <p className="mt-4 max-w-lg leading-relaxed text-mauve">
+            Every template is free. Pick one, add your details, and your site can be live for $1 — hosting is
+            just ${HOSTING_TIER_PRICE_CENTS.basic / 100} a month after your first {FIRST_MONTHS_AT_DOLLAR}.
           </p>
 
-          <h3 className="mt-16 text-lg font-semibold">Templates</h3>
-          <p className="mt-3 max-w-xl text-white/70">
-            3 free templates to start. Single-page templates ($20–$30), multi-page templates ($30–$50) and
-            luxe, detailed templates ($50–$99) are coming soon.
-          </p>
-
-          <h3 className="mt-16 text-lg font-semibold">Who builds it</h3>
-          <div className="mt-6 grid gap-12 md:grid-cols-2 md:gap-0">
-            <div className="md:pr-12">
-              <h4 className="text-lg font-semibold">Do it yourself</h4>
-              <p className="mt-4 font-didone text-6xl">
-                Included<span className="ml-2 align-middle font-sans text-base text-white/70" />
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <div className="rounded-3xl border border-plum/10 bg-white p-8 md:p-10">
+              <h3 className="text-lg font-semibold">Do it yourself</h3>
+              <p className="mt-4 inline-flex rounded-full bg-petal px-3 py-1 text-xs font-semibold uppercase tracking-wide text-berry">
+                Free template
               </p>
-              <ul className="mt-8 grid gap-3 text-white/90">
+              <p className="mt-4 font-didone text-6xl leading-none">
+                $1<span className="ml-2 align-middle font-sans text-base text-mauve">/month to start</span>
+              </p>
+              <p className="mt-3 text-sm text-mauve">
+                For your first {FIRST_MONTHS_AT_DOLLAR} months, then ${HOSTING_TIER_PRICE_CENTS.basic / 100}/month —
+                cancel any time.
+              </p>
+              <ul className="mt-8 grid gap-3 text-plum/90">
                 {[
                   "Your template, ready in minutes",
                   "Edit everything from your dashboard",
                   "Free yourname.glamsitestudio.com address",
+                  "Hosting, security and updates included",
                 ].map((item) => (
                   <li key={item} className="flex gap-3">
-                    <Check className="mt-0.5 size-5 shrink-0 text-petal-deep" aria-hidden />
+                    <Check className="mt-0.5 size-5 shrink-0 text-berry" aria-hidden />
                     {item}
                   </li>
                 ))}
@@ -227,17 +266,25 @@ export default function HomePage() {
               </a>
             </div>
 
-            <div className="border-white/15 md:border-l md:pl-12">
-              <h4 className="text-lg font-semibold">Done for you</h4>
-              <p className="mt-4 font-didone text-6xl">
+            <div className="rounded-3xl bg-plum p-8 text-white md:p-10">
+              <h3 className="text-lg font-semibold">Done for you</h3>
+              <p className="mt-4 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white/70">
+                One-off setup
+              </p>
+              <p className="mt-4 font-didone text-6xl leading-none">
                 ${DONE_FOR_YOU_PRICE_CENTS / 100}
                 <span className="ml-2 align-middle font-sans text-base text-white/70">one-off</span>
               </p>
+              <p className="mt-3 text-sm text-white/70">
+                On top of the same $1-then-${HOSTING_TIER_PRICE_CENTS.basic / 100} hosting as Do it yourself — you're
+                only paying for the setup.
+              </p>
               <ul className="mt-8 grid gap-3 text-white/90">
                 {[
-                  "We add your services, prices, team and photos",
-                  "A call to launch it together",
-                  "Everything in Do it yourself",
+                  "We set up your template for you",
+                  "Add your services, prices and photos",
+                  "Connect your booking buttons",
+                  "Hosting, security and updates included",
                 ].map((item) => (
                   <li key={item} className="flex gap-3">
                     <Check className="mt-0.5 size-5 shrink-0 text-petal-deep" aria-hidden />
@@ -247,47 +294,19 @@ export default function HomePage() {
               </ul>
               <a
                 href="#done-for-you"
-                className="mt-10 inline-flex rounded-full border border-white/40 px-7 py-3.5 font-semibold transition-colors hover:border-white"
+                className="mt-10 inline-flex rounded-full bg-white px-7 py-3.5 font-semibold text-plum transition-colors hover:bg-white/90"
               >
-                Ask us to set it up
+                Get started
               </a>
             </div>
           </div>
 
-          <h3 className="mt-16 text-lg font-semibold">Hosting</h3>
-          <div className="mt-6 grid gap-8 md:grid-cols-3">
-            {HOSTING_TIERS.map((tier) => (
-              <div key={tier.value} className="rounded-2xl border border-white/15 p-6">
-                <p className="text-sm font-semibold capitalize text-white/70">{tier.value}</p>
-                <p className="mt-2 font-didone text-5xl">
-                  ${tier.priceDollars}
-                  <span className="ml-2 align-middle font-sans text-base text-white/70">/month</span>
-                </p>
-                <ul className="mt-6 grid gap-3 text-sm text-white/90">
-                  <li className="flex gap-3">
-                    <Check className="mt-0.5 size-5 shrink-0 text-petal-deep" aria-hidden />
-                    {EMAIL_QUOTA_BY_TIER[tier.value]} booking emails a month
-                  </li>
-                  {canCustomizeEmailToggles(tier.value) ? (
-                    <li className="flex gap-3">
-                      <Check className="mt-0.5 size-5 shrink-0 text-petal-deep" aria-hidden />
-                      Choose which emails send
-                    </li>
-                  ) : null}
-                  {hasCampaignsAccess(tier.value) ? (
-                    <li className="flex gap-3">
-                      <Check className="mt-0.5 size-5 shrink-0 text-petal-deep" aria-hidden />
-                      Email campaigns (coming soon)
-                    </li>
-                  ) : null}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <p className="mt-16 border-t border-white/15 pt-6 text-sm text-white/70">
-            Prefer to pay yearly? Basic hosting is {`$${(HOSTING_TIER_PRICE_CENTS.basic / 100) * 10}`} a year. Online
-            booking with deposits and reminders is coming soon as an optional add-on.
+          <p className="mt-10 max-w-2xl text-sm leading-relaxed text-mauve">
+            Need more booking emails or email campaigns?{" "}
+            {HOSTING_TIERS.filter((tier) => tier !== "basic")
+              .map((tier) => `${HOSTING_TIER_LABEL[tier]} hosting ($${HOSTING_TIER_PRICE_CENTS[tier] / 100}/month)`)
+              .join(" and ")}{" "}
+            unlock more — upgrade any time from your dashboard.
           </p>
         </div>
       </section>
@@ -322,17 +341,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-24 text-center md:px-8 md:py-32">
-        <h2 className="mx-auto max-w-2xl font-didone text-5xl leading-[1.05] md:text-6xl">
-          Give clients somewhere better than your DMs.
-        </h2>
-        <a
-          href={signup}
-          className="mt-10 inline-flex rounded-full bg-berry px-8 py-4 text-base font-semibold text-white transition-colors hover:bg-berry-dark"
-        >
-          Get your website
-        </a>
-        <p className="mt-4 text-sm text-mauve">First 3 months $1. Cancel any time.</p>
+      <section className="relative overflow-hidden bg-gradient-to-br from-plum via-plum to-berry-dark text-white">
+        <div className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
+          <h2 className="max-w-xl font-didone text-5xl leading-[1.05] md:text-6xl">
+            Turn your Instagram followers into bookings.
+          </h2>
+          <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4">
+            <a
+              href={signup}
+              className="rounded-full bg-berry px-8 py-4 text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)] transition-colors hover:bg-berry-dark"
+            >
+              Get your website
+            </a>
+            <a href="#templates" className="border-b-2 border-white/40 pb-0.5 text-base font-semibold text-white transition-colors hover:border-white">
+              View templates
+            </a>
+          </div>
+        </div>
       </section>
     </main>
   );

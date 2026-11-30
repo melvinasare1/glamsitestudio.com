@@ -51,9 +51,14 @@ export function TemplateGallery() {
         return (
           <li key={card.name}>
             {card.templateId ? (
-              <a href={`/demo/${card.templateId}`} className="group block" aria-label={`Open the ${card.name} demo`}>
+              <div className="group relative">
                 {body}
-              </a>
+                <a
+                  href={`/demo/${card.templateId}`}
+                  className="absolute inset-0"
+                  aria-label={`Open the ${card.name} demo`}
+                />
+              </div>
             ) : (
               <div>{body}</div>
             )}
