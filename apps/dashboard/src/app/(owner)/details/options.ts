@@ -10,8 +10,9 @@ export const COUNTRIES = [
 ] as const;
 
 /** The currency a country's own businesses almost always price in. Omitted for
- * countries (Ghana, Nigeria) whose real currency isn't one of CURRENCIES —
- * any choice there is already as good as any other. */
+ * countries (Ghana, Nigeria) whose real currency isn't one a business can
+ * pick from the Currency select — any choice there is already as good as
+ * any other, since there's no way for the owner to fix it themselves. */
 const EXPECTED_CURRENCY_BY_COUNTRY: Partial<Record<(typeof COUNTRIES)[number]["code"], string>> = {
   GB: "GBP",
   IE: "EUR",

@@ -67,7 +67,7 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
         ) : null}
         {shown.has("services") ? <HeavenlyMassageTreatments /> : null}
         {shown.has("about") ? <HeavenlyMassageAbout bookingHref={book} /> : null}
-        {shown.has("services") ? <HeavenlyMassageMenu categories={data.categories} services={data.services} bookingHref={book} /> : null}
+        {shown.has("services") ? <HeavenlyMassageMenu categories={data.categories} services={data.services} bookingHref={book} currency={business.currency} /> : null}
         <HeavenlyMassageBookingCTA bookingHref={book} />
         <HeavenlyMassageFAQContact items={(content.faqs?.items as {question:string;answer:string}[] | undefined) ?? []} slug={business.slug} demo={demo} />
         <HeavenlyMassageFooter name={business.name} email={business.email} phone={business.phone} bookingHref={book} instagram={sectionText(content, "contact", "instagram")} tiktok={sectionText(content, "contact", "tiktok")} facebook={sectionText(content, "contact", "facebook")} />

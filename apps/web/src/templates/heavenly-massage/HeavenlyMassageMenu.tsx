@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import type { Service, ServiceCategory } from "@glamsite/shared/types";
+import { formatServicePrice } from "@glamsite/shared/format";
 import { ArrowRight, X } from "lucide-react";
 
-export function HeavenlyMassageMenu({ categories, services, bookingHref }: { categories: ServiceCategory[]; services: Service[]; bookingHref: string }) {
+export function HeavenlyMassageMenu({ categories, services, bookingHref, currency }: { categories: ServiceCategory[]; services: Service[]; bookingHref: string; currency: string }) {
   const visibleCategories = [...categories].sort((a,b)=>a.position-b.position);
   const [activeCategory, setActiveCategory] = useState(visibleCategories[0]?.id ?? "");
   const [selected, setSelected] = useState<Service|null>(null);
   const items = services.filter(s=>s.isVisible && s.isBookable && s.categoryId===activeCategory).sort((a,b)=>a.position-b.position);
-  const formatPrice = (s:Service) => s.priceCents == null ? "Price on request" : (s.priceIsFrom ? "From " : "") + new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(s.priceCents/100);
+  const formatPrice = (s:Service) => formatServicePrice(s, currency);
   return (
     <section id="treatment-menu" className="bg-[var(--hm-cream)] px-5 py-12 md:px-8 md:py-16 lg:px-12">
       <div className="mx-auto max-w-[1440px]">
