@@ -16,7 +16,6 @@ import {
   MousePointerClick,
   Pencil,
   Search,
-  ShieldCheck,
   Smartphone,
   Tag,
   TrendingUp,
@@ -36,8 +35,6 @@ export const metadata: Metadata = {
     "A beautiful website for your hair or beauty business, live today. Add your services, prices and photos from your phone. First 3 months $1.",
 };
 
-const BUSINESSES = ["Hair salons", "Barbers", "Nail studios", "Lash & brow", "Makeup artists"];
-
 const DETAIL_FIELDS = [
   { label: "Services", icon: ListChecks },
   { label: "Prices", icon: Tag },
@@ -50,8 +47,6 @@ const STARTER_FEATURES = [
   { icon: Calendar, title: "Booking system", body: "Connect your existing booking platform." },
   { icon: Globe, title: "Your own domain", body: "Use your own website address (e.g. yoursalon.com)." },
   { icon: Pencil, title: "Easy to manage", body: "Update services, prices, photos and opening hours." },
-  { icon: ImageIcon, title: "Portfolio gallery", body: "Showcase your work and attract new clients." },
-  { icon: ShieldCheck, title: "Hosting & security", body: "We keep your website online, secure and up to date." },
 ];
 
 const STUDIO_FEATURES = [
@@ -209,14 +204,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Who it's for" className="border-y border-hairline bg-white">
-        <ul className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-10 gap-y-3 px-5 py-6 font-didone text-xl italic text-plum md:justify-between md:px-8">
-          {BUSINESSES.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
-      </section>
-
       <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
         <h2 className="max-w-xl font-didone text-4xl leading-tight md:text-5xl">Get your website in 3 steps</h2>
         <ol className="mt-14 grid gap-14 md:grid-cols-3 md:gap-10">
@@ -319,9 +306,6 @@ export default function HomePage() {
             <p className="mx-auto mt-4 max-w-xl leading-relaxed text-mauve">
               Choose the level of support that fits your goals — from a beautiful, self-managed website to a
               fully managed service where we take care of everything for you.
-            </p>
-            <p className="mx-auto mt-6 inline-flex max-w-xl items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-berry">
-              Start for free — every template costs $0 to build and preview.
             </p>
           </div>
 

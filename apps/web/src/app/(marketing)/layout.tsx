@@ -1,6 +1,7 @@
 import { Playfair_Display, Manrope } from "next/font/google";
 import Header from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
+import { PromoBanner } from "@/components/marketing/PromoBanner";
 
 const didone = Playfair_Display({
   subsets: ["latin"],
@@ -15,6 +16,7 @@ const sans = Manrope({ subsets: ["latin"], variable: "--font-sans", weight: ["40
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${didone.variable} ${sans.variable} min-h-screen bg-porcelain font-sans text-plum`}>
+      <PromoBanner />
       <Header />
       {children}
       <Footer />
