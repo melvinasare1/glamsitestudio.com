@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Check, Clock, Image as ImageIcon, ListChecks, Lock, MousePointerClick, Tag } from "lucide-react";
 import { DONE_FOR_YOU_PRICE_CENTS, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS, HOSTING_TIERS } from "@glamsite/shared/billing";
 import { FIRST_MONTHS_AT_DOLLAR } from "@glamsite/shared/stripe";
-import { BrowserFrame, DesktopFrame, PhoneFrame } from "@/components/marketing/DeviceFrames";
+import { BrowserFrame } from "@/components/marketing/DeviceFrames";
 import { LeadForm } from "@/components/marketing/LeadForm";
 import { SitePreview } from "@/components/marketing/SitePreview";
 import { TemplateGallery } from "@/components/marketing/TemplateGallery";
@@ -62,9 +63,22 @@ export default function HomePage() {
 
   return (
     <main>
-      {/* Hero: copy on the left; the real Salon template running on a coded desktop screen. */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FCEFF3] to-[#FDF5F7]">
-        <div className="mx-auto max-w-[82rem] px-5 pt-10 md:px-8 lg:flex lg:min-h-[36rem] lg:items-center lg:py-14">
+      {/* Hero: copy on the left; the Luxe Hair template on a desktop screen, staged on a salon vanity. */}
+      <section className="relative overflow-hidden bg-[#FDF5F7]">
+        <Image
+          src="/marketing/hero-desk.webp"
+          alt=""
+          aria-hidden
+          fill
+          priority
+          sizes="100vw"
+          className="hidden object-cover object-right lg:block"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[55%] bg-gradient-to-r from-[#FDF5F7] via-[#FDF5F7]/85 to-transparent lg:block"
+        />
+        <div className="relative mx-auto max-w-[82rem] px-5 pt-10 md:px-8 lg:flex lg:min-h-[36rem] lg:items-center lg:py-14">
           <div className="relative z-10 lg:w-[48%]">
             <h1 className="font-didone text-[3.1rem] font-semibold leading-[0.92] tracking-[-0.045em] sm:text-7xl lg:text-[3.85rem] xl:text-[4.35rem]">
               Your salon&apos;s
@@ -97,15 +111,16 @@ export default function HomePage() {
             </ul>
           </div>
         </div>
-        <div className="mx-auto max-w-[82rem] px-5 pb-16 lg:hidden">
-          <PhoneFrame label="The Salon template on a phone, with demo content">
-            <SitePreview templateId="luxe" viewportWidth={390} viewportHeight={760} />
-          </PhoneFrame>
-        </div>
-        <div className="mx-auto hidden max-w-[82rem] px-5 pb-16 md:px-8 lg:absolute lg:inset-y-0 lg:right-0 lg:flex lg:w-[50%] lg:items-center lg:px-0 lg:pb-0 lg:pr-8">
-          <DesktopFrame label="The Salon template on a desktop screen, with demo content">
-            <SitePreview templateId="luxe" viewportWidth={1280} viewportHeight={800} />
-          </DesktopFrame>
+        <div className="relative mx-auto max-w-[82rem] px-5 pb-16 lg:hidden">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(43,22,49,0.45)]">
+            <Image
+              src="/marketing/hero-desk.webp"
+              alt="The Luxe Hair template on a desktop screen, with demo content"
+              fill
+              sizes="100vw"
+              className="object-cover object-right"
+            />
+          </div>
         </div>
       </section>
 
