@@ -1,4 +1,4 @@
-## Pending · `20261124190000_heavenly_massage_template`
+## Applied · `20261124190000_heavenly_massage_template`
 
 **What:** adds the `heavenly-massage` row to `public.templates`, allowing
 businesses to select the Heavenly Massage template. No existing rows or
@@ -7,11 +7,11 @@ business content are changed.
 **File:** `supabase/migrations/20261124190000_heavenly_massage_template.sql`.
 **Undo:** `supabase/rollbacks/20261124190000_heavenly_massage_template.down.sql`.
 
-| | Staging | Production |
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Not checked in this session | Not checked in this session |
-| Applied | Not applied | Not applied |
-| Verified | Pending | Pending |
+| Before | Row absent; template switch to Heavenly Massage failed the `businesses.template_id` foreign key | Same as staging |
+| Applied | By Claude through the Supabase connection | By Claude through the Supabase connection |
+| Verified | `select id, name, position from public.templates` shows `heavenly-massage` at position 3 | Same query confirms the row |
 
 **Release gate:** check migration history on staging and production, apply to
 staging first, verify the catalogue row and run the security advisor, then
