@@ -10,19 +10,14 @@ export function HeavenlyMassageHeader({
   businessName,
   logo,
   bookingHref,
+  links,
 }: {
   businessName: string;
   logo: string;
   bookingHref: string;
+  links: NavLink[];
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links: NavLink[] = [
-    { href: "#treatments", label: "Treatments" },
-    { href: "#about", label: "About" },
-    { href: "#reviews", label: "Testimonials" },
-    { href: "#hours", label: "Opening hours" },
-    { href: "#contact", label: "Contact" },
-  ];
   const external = opensInNewTab(bookingHref)
     ? { target: "_blank", rel: "noopener noreferrer" }
     : {};
@@ -47,17 +42,19 @@ export function HeavenlyMassageHeader({
           )}
         </a>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex xl:gap-9">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-[13px] font-medium transition-colors hover:text-[var(--hm-olive)]"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        {links.length ? (
+          <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex xl:gap-9">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-[13px] font-medium transition-colors hover:text-[var(--hm-olive)]"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        ) : null}
 
         <div className="flex shrink-0 items-center gap-2">
           <a
@@ -70,20 +67,22 @@ export function HeavenlyMassageHeader({
             <span className="sm:hidden">Book</span>
             <ArrowRight className="hidden size-4 sm:block" aria-hidden />
           </a>
-          <button
-            type="button"
-            className="flex size-11 items-center justify-center rounded-full border border-[var(--hm-line)] text-[var(--hm-ink)] transition hover:bg-white lg:hidden"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="heavenly-mobile-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          {links.length ? (
+            <button
+              type="button"
+              className="flex size-11 items-center justify-center rounded-full border border-[var(--hm-line)] text-[var(--hm-ink)] transition hover:bg-white lg:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="heavenly-mobile-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          ) : null}
         </div>
       </div>
 
-      {menuOpen ? (
+      {menuOpen && links.length ? (
         <nav
           id="heavenly-mobile-navigation"
           aria-label="Mobile navigation"

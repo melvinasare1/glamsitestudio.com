@@ -28,6 +28,15 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
   const { content } = business;
   const shown = new Set(visibleSections(business.templateId, content));
   const book = demo ? "#booking" : bookingHref(business);
+  // Only sections this template actually renders, and only while the owner
+  // has them switched on — "Testimonials" and "Opening hours" are left out
+  // entirely: this template has no reviews or opening-hours section to link to.
+  const navLinks = [
+    shown.has("services") ? { href: "#services", label: "Treatments" } : null,
+    shown.has("about") ? { href: "#about", label: "About" } : null,
+    shown.has("faqs") ? { href: "#faqs", label: "FAQs" } : null,
+    shown.has("contact") ? { href: "#contact", label: "Contact" } : null,
+  ].filter((link): link is { href: string; label: string } => link !== null);
 
   // Main colour drives buttons and highlights (olive by default); accent
   // drives soft backgrounds (sand by default). Falls back to the template's
@@ -69,6 +78,7 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
         businessName={business.name}
         logo={sectionText(content, "brand", "logo")}
         bookingHref={book}
+        links={navLinks}
       />
       <main id="top">
         {shown.has("hero") ? (
@@ -92,8 +102,14 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
         ) : null}
         {shown.has("about") ? <HeavenlyMassageAbout bookingHref={book} /> : null}
         {shown.has("services") ? <HeavenlyMassageMenu categories={data.categories} services={data.services} bookingHref={book} currency={business.currency} /> : null}
-        <HeavenlyMassageBookingCTA bookingHref={book} />
-        <HeavenlyMassageFAQContact items={(content.faqs?.items as {question:string;answer:string}[] | undefined) ?? []} slug={business.slug} demo={demo} />
+        {shown.has("booking") ? <HeavenlyMassageBookingCTA bookingHref={book} /> : null}
+        <HeavenlyMassageFAQContact
+          items={(content.faqs?.items as {question:string;answer:string}[] | undefined) ?? []}
+          slug={business.slug}
+          demo={demo}
+          showFaqs={shown.has("faqs")}
+          showContact={shown.has("contact")}
+        />
         <HeavenlyMassageFooter name={business.name} email={business.email} phone={business.phone} bookingHref={book} instagram={sectionText(content, "contact", "instagram")} tiktok={sectionText(content, "contact", "tiktok")} facebook={sectionText(content, "contact", "facebook")} />
       </main>
     </div>
