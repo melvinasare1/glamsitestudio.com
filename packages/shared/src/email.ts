@@ -92,6 +92,27 @@ export function signInLinkEmail(href: string): Rendered {
 }
 
 /**
+ * Sent instead of a sign-in link: the recipient types this code into the tab
+ * they started from, which keeps them on that device and proves they own the
+ * address, without the "open this on this device" link hand-off (see
+ * signup/actions.ts startSignup()).
+ */
+export function signInCodeEmail(code: string): Rendered {
+  const codeBlock = `<p style="margin:0 0 8px;font-size:32px;font-weight:700;letter-spacing:6px;color:#2b1631;">${escapeHtml(code)}</p>`;
+  return {
+    subject: `${code} is your Glam Site Studios sign-in code`,
+    html: layout(
+      "Sign in to Glam Site Studios",
+      "Enter this code on the sign-in page. It works once and expires soon.",
+      codeBlock,
+      undefined,
+      "If you didn't request this, you can ignore this email."
+    ),
+    text: `Your Glam Site Studios sign-in code: ${code}\n\nIf you didn't request this, you can ignore this email.`,
+  };
+}
+
+/**
  * Sent instead of relying on Supabase Auth's own password-recovery email
  * (which needs SMTP configured by hand in the Supabase dashboard and is easy
  * to leave misconfigured — see docs/infrastructure.md). We generate the
