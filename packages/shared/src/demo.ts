@@ -205,20 +205,32 @@ function luxeDemo(): SiteData {
 
 function salonDemo(): SiteData {
   const content: SiteContent = {
-    brand: { primaryColor: "#3d2b24", accentColor: "#f4ece6", font: "elegant" },
+    brand: { primaryColor: "#17140f", accentColor: "#c1502e", font: "modern" },
     hero: {
+      tagline: "Hair salon · Crouch End, London",
       headline: "Healthy hair, beautifully done",
       subheadline: "Colour, cuts and silk presses in the heart of Crouch End.",
+      image: "/templates/salon/hero.jpg",
       ctaLabel: "Book an appointment",
     },
     about: {
       heading: "A calm space for great hair",
       body:
         "We opened Maison Bloom in 2019 to give North London a salon that takes time over every client. Our stylists specialise in natural and textured hair, lived-in colour and cuts that grow out well.",
+      image: "/templates/salon/about.jpg",
     },
     services: { heading: "Services & prices", intro: "Every appointment starts with a consultation." },
     team: { heading: "Meet the team" },
-    gallery: { heading: "Recent work", images: [] },
+    gallery: {
+      heading: "Recent work",
+      images: [
+        { image: "/templates/salon/gallery-1.jpg", caption: "Full head colour" },
+        { image: "/templates/salon/gallery-2.jpg", caption: "Balayage finish" },
+        { image: "/templates/salon/gallery-3.jpg", caption: "Protective styling" },
+        { image: "/templates/salon/gallery-4.jpg", caption: "Precision cut" },
+        { image: "/templates/salon/gallery-5.jpg", caption: "Colour & gloss" },
+      ],
+    },
     reviews: {
       heading: "Kind words",
       items: [

@@ -2,11 +2,12 @@
 
 import { randomBytes } from "node:crypto";
 import { slugProblem, slugify } from "@glamsite/shared/domain";
-import { sendEmail, signInLinkEmail } from "@glamsite/shared/email";
+import { sendEmail, signInCodeEmail } from "@glamsite/shared/email";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
-import { getDashboardUrl } from "@glamsite/shared/supabase/env";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { DEFAULT_TEMPLATE_ID } from "@glamsite/shared/templates";
+
+const CODE_RE = /^\d{6}$/;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,10 +37,11 @@ function nameFromEmail(email: string): string {
  * whichever account owns that email, new or not, and redeeming it
  * server-side (as this used to do unconditionally) let anyone who merely
  * knew a salon owner's email address get logged into that owner's dashboard
- * — no inbox access required. So for an existing email we only email the
- * link (via our own Resend sender, not Supabase's unconfigured auth email)
- * and ask the requester to open it from their own inbox, which is what
- * actually proves they are the account's owner.
+ * — no inbox access required. So for an existing email we only email a
+ * one-time code (via our own Resend sender, not Supabase's unconfigured auth
+ * email) and ask the requester to enter it on this page — see
+ * verifySignupCode() below — which is what actually proves they are the
+ * account's owner.
  */
 export async function startSignup(rawEmail: string): Promise<SignupResult> {
   const email = rawEmail.trim().toLowerCase();
@@ -66,20 +68,13 @@ export async function startSignup(rawEmail: string): Promise<SignupResult> {
   const isNewAccount = link.properties.verification_type === "signup";
 
   if (!isNewAccount) {
-    // Existing account: email the link and stop. Built against our own
-    // /auth/confirm route (same one the "reset password" email links to)
-    // rather than GoTrue's hosted verify URL, so the token is only ever
-    // redeemed once the recipient opens this from their own inbox. We never
-    // learn here whether they actually do, which is the point.
-    const confirmUrl = new URL(`${getDashboardUrl()}/auth/confirm`);
-    confirmUrl.searchParams.set("token_hash", link.properties.hashed_token);
-    confirmUrl.searchParams.set("type", link.properties.verification_type);
-    confirmUrl.searchParams.set("next", "/");
-
-    const sent = await sendEmail({ to: email, ...signInLinkEmail(confirmUrl.toString()) });
+    // Existing account: email a one-time code and stop. The code only works
+    // once the requester enters it themselves on this page (verifySignupCode
+    // below), which is what proves they actually have inbox access.
+    const sent = await sendEmail({ to: email, ...signInCodeEmail(link.properties.email_otp) });
     if (!sent) {
-      console.error("[signup] could not email sign-in link");
-      return { ok: false, error: "Couldn't send your sign-in link. Try again." };
+      console.error("[signup] could not email sign-in code");
+      return { ok: false, error: "Couldn't send your sign-in code. Try again." };
     }
     return { ok: true, checkEmail: true };
   }
@@ -129,4 +124,19 @@ export async function startSignup(rawEmail: string): Promise<SignupResult> {
   }
 
   return { ok: false, error: "Something went wrong setting up your site. Try again." };
+}
+
+/** Redeems the code emailed by startSignup() for an existing account and signs the requester in. */
+export async function verifySignupCode(rawEmail: string, rawCode: string): Promise<SignupResult> {
+  const email = rawEmail.trim().toLowerCase();
+  const code = rawCode.trim();
+  if (!CODE_RE.test(code)) return { ok: false, error: "Enter the 6-digit code from your email." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "magiclink" });
+  if (error) {
+    console.error("[signup] verifySignupCode failed", error);
+    return { ok: false, error: "That code is wrong or expired. Try again." };
+  }
+  return { ok: true, checkEmail: false };
 }

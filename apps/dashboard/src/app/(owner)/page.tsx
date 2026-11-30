@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { CheckCircle2Icon, CircleIcon, MailIcon } from "lucide-react";
+import { CURRENCIES } from "@glamsite/shared/format";
 import { sectionText } from "@glamsite/shared/site-content";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { PageBody, PageHeader, Panel } from "@/components/page";
 import { requireBusiness } from "@/lib/business";
 import { AccountManagerPanel } from "./account-manager-panel";
 import { confirmLaunchIfNeeded } from "./billing/actions";
+import { currencyLooksUnset } from "./details/options";
 import { PublishPanel } from "./publish-panel";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +58,13 @@ export default async function OverviewPage({ searchParams }: Props) {
       title: "Write your headline and add a main photo",
       body: "The first thing visitors see.",
       href: "/website",
+      essential: true,
+    },
+    {
+      done: !currencyLooksUnset(business.address.country, business.currency),
+      title: "Check your currency",
+      body: `Prices currently show in ${CURRENCIES.find((item) => item.code === business.currency)?.label ?? business.currency}.`,
+      href: "/details",
       essential: true,
     },
     {

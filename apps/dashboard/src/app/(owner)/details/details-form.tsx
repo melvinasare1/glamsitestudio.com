@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CURRENCIES } from "@glamsite/shared/format";
+import { currencyOptions } from "@glamsite/shared/format";
 import type { Business } from "@glamsite/shared/types";
 import { Field, Panel } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -80,7 +80,9 @@ export function DetailsForm({ business }: { business: Business }) {
             <Select value={form.currency} onValueChange={set("currency")}>
               <SelectTrigger id="d-currency" className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {CURRENCIES.map((item) => <SelectItem key={item.code} value={item.code}>{item.label}</SelectItem>)}
+                {currencyOptions(business.currency).map((item) => (
+                  <SelectItem key={item.code} value={item.code}>{item.label}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </Field>

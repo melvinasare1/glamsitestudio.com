@@ -33,7 +33,12 @@ export async function saveDetails(input: DetailsInput): Promise<ActionResult> {
   if (email && !EMAIL.test(email)) return fail("That email address doesn't look right.");
   if (!COUNTRIES.some((item) => item.code === input.country)) return fail("Choose a country.");
   if (!TIMEZONES.some((item) => item.value === input.timezone)) return fail("Choose a time zone.");
-  if (!CURRENCIES.some((item) => item.code === input.currency)) return fail("Choose a currency.");
+  // The picker only offers CURRENCIES, but a business can have one set directly
+  // in the database (see packages/shared/src/format.ts) — keeping that one
+  // unchanged must not fail just because it's not in the picker's list.
+  if (!CURRENCIES.some((item) => item.code === input.currency) && input.currency !== ctx.business.currency) {
+    return fail("Choose a currency.");
+  }
 
   let taxRatePercent: number | null = null;
   if (input.taxRatePercent.trim()) {
