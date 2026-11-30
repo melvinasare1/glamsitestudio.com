@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { EMAIL_QUOTA_BY_TIER, canCustomizeEmailToggles } from "@glamsite/shared/billing";
+import { EMAIL_QUOTA_BY_TIER, HOSTING_TIER_LABEL, canCustomizeEmailToggles } from "@glamsite/shared/billing";
 import type { EmailNotificationSettings, HostingTier } from "@glamsite/shared/types";
 import { Panel } from "@/components/page";
 import { Switch } from "@/components/ui/switch";
@@ -74,7 +74,7 @@ export function EmailNotificationsForm({
       </ul>
       {!canCustomize ? (
         <p className="mt-4 text-sm text-muted-foreground">
-          All four emails are always on with the Basic plan.{" "}
+          All four emails are always on with the {HOSTING_TIER_LABEL.basic} plan.{" "}
           <Link href="/support" className="font-medium text-foreground underline underline-offset-4">
             Talk to us
           </Link>{" "}

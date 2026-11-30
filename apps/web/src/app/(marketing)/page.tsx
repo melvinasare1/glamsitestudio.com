@@ -1,7 +1,28 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Check, Clock, Image as ImageIcon, ListChecks, Lock, MousePointerClick, Tag } from "lucide-react";
-import { DONE_FOR_YOU_PRICE_CENTS, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS, HOSTING_TIERS } from "@glamsite/shared/billing";
+import {
+  BarChart3,
+  Calendar,
+  CalendarCheck,
+  Check,
+  Clock,
+  Globe,
+  Headphones,
+  Image as ImageIcon,
+  Layers,
+  ListChecks,
+  Lock,
+  Monitor,
+  MousePointerClick,
+  Pencil,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  Tag,
+  TrendingUp,
+  Zap,
+} from "lucide-react";
+import { HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS } from "@glamsite/shared/billing";
 import { FIRST_MONTHS_AT_DOLLAR } from "@glamsite/shared/stripe";
 import { BrowserFrame } from "@/components/marketing/DeviceFrames";
 import { LeadForm } from "@/components/marketing/LeadForm";
@@ -22,6 +43,51 @@ const DETAIL_FIELDS = [
   { label: "Prices", icon: Tag },
   { label: "Photos", icon: ImageIcon },
   { label: "Opening hours", icon: Clock },
+];
+
+const STARTER_FEATURES = [
+  { icon: Monitor, title: "Beautiful website", body: "A modern, mobile-friendly website for your business." },
+  { icon: Calendar, title: "Booking system", body: "Connect your existing booking platform." },
+  { icon: Globe, title: "Your own domain", body: "Use your own website address (e.g. yoursalon.com)." },
+  { icon: Pencil, title: "Easy to manage", body: "Update services, prices, photos and opening hours." },
+  { icon: ImageIcon, title: "Portfolio gallery", body: "Showcase your work and attract new clients." },
+  { icon: ShieldCheck, title: "Hosting & security", body: "We keep your website online, secure and up to date." },
+];
+
+const STUDIO_FEATURES = [
+  { icon: Search, title: "Google SEO tools", body: "Optimise your website to help clients find you on Google." },
+  { icon: BarChart3, title: "Extended analytics", body: "See how people find and use your website." },
+  {
+    icon: Headphones,
+    title: "Dedicated website manager",
+    body: "A real person to support you, answer questions and guide you.",
+  },
+  { icon: TrendingUp, title: "Growth guidance", body: "Personal recommendations to get more from your website." },
+];
+
+const SIGNATURE_FEATURES = [
+  {
+    icon: Layers,
+    title: "Website setup & maintenance",
+    body: "We set up your website and keep it running smoothly.",
+  },
+  {
+    icon: Pencil,
+    title: "Content changes managed by our team",
+    body: "Send us your updates (e.g. new services, prices, photos) and we'll make the changes for you.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Monthly website check-ins",
+    body: "A regular review of your website to keep it up to date, performing well and aligned with your goals.",
+  },
+];
+
+const PRICING_TRUST_ROW = [
+  { icon: Zap, title: "Launch quickly", body: "Get online in days, not weeks." },
+  { icon: Lock, title: "Secure & reliable", body: "Hosting, security and updates included." },
+  { icon: Smartphone, title: "Looks great everywhere", body: "Designed for mobile, tablet and desktop." },
+  { icon: Headphones, title: "Real support", body: "Get help when you need it." },
 ];
 
 const INCLUDED = [
@@ -243,94 +309,134 @@ export default function HomePage() {
 
       <section id="pricing" className="scroll-mt-24 bg-petal">
         <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-          <h2 className="font-didone text-4xl leading-tight md:text-5xl">Simple pricing</h2>
-          <p className="mt-4 max-w-lg leading-relaxed text-mauve">
-            Every template is free. Pick one, add your details, and your site can be live for $1 — hosting is
-            just ${HOSTING_TIER_PRICE_CENTS.basic / 100} a month after your first {FIRST_MONTHS_AT_DOLLAR}.
-          </p>
+          <div className="text-center">
+            <span className="inline-flex rounded-full bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-berry">
+              Pricing
+            </span>
+            <h2 className="mx-auto mt-5 max-w-2xl font-didone text-4xl leading-tight md:text-5xl">
+              A website that works for your business.
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl leading-relaxed text-mauve">
+              Choose the level of support that fits your goals — from a beautiful, self-managed website to a
+              fully managed service where we take care of everything for you.
+            </p>
+            <p className="mx-auto mt-6 inline-flex max-w-xl items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-berry">
+              Start for free — every template costs $0 to build and preview.
+            </p>
+          </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="mt-14 grid gap-6 lg:grid-cols-3 lg:items-start">
             <div className="rounded-3xl border border-plum/10 bg-white p-8 md:p-10">
-              <h3 className="text-lg font-semibold">Do it yourself</h3>
-              <p className="mt-4 inline-flex rounded-full bg-petal px-3 py-1 text-xs font-semibold uppercase tracking-wide text-berry">
-                Free template
+              <h3 className="font-didone text-3xl leading-none">{HOSTING_TIER_LABEL.basic}</h3>
+              <p className="mt-2 text-sm text-mauve">Get online with a professional website.</p>
+              <p className="mt-6 inline-flex rounded-full bg-petal px-3 py-1 text-xs font-semibold uppercase tracking-wide text-berry">
+                Free to build
               </p>
               <p className="mt-4 font-didone text-6xl leading-none">
                 $1<span className="ml-2 align-middle font-sans text-base text-mauve">/month to start</span>
               </p>
-              <p className="mt-3 text-sm text-mauve">
-                For your first {FIRST_MONTHS_AT_DOLLAR} months, then ${HOSTING_TIER_PRICE_CENTS.basic / 100}/month —
-                cancel any time.
+              <p className="mt-2 text-sm text-mauve">
+                For your first {FIRST_MONTHS_AT_DOLLAR} months, then ${HOSTING_TIER_PRICE_CENTS.basic / 100}
+                /month.
               </p>
-              <ul className="mt-8 grid gap-3 text-plum/90">
-                {[
-                  "Your template, ready in minutes",
-                  "Edit everything from your dashboard",
-                  "Free yourname.glamsitestudio.com address",
-                  "Hosting, security and updates included",
-                ].map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <Check className="mt-0.5 size-5 shrink-0 text-berry" aria-hidden />
-                    {item}
+              <ul className="mt-6 grid gap-4 border-t border-plum/10 pt-6">
+                {STARTER_FEATURES.map(({ icon: Icon, title, body }) => (
+                  <li key={title} className="flex gap-3">
+                    <Icon className="mt-0.5 size-5 shrink-0 text-berry" aria-hidden />
+                    <div>
+                      <p className="font-semibold text-plum">{title}</p>
+                      <p className="text-sm text-mauve">{body}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
               <a
                 href={signup}
-                className="mt-10 inline-flex rounded-full bg-berry px-7 py-3.5 font-semibold text-white transition-colors hover:bg-berry-dark"
+                className="mt-8 block rounded-full border border-plum/20 py-3.5 text-center font-semibold text-plum transition-colors hover:border-plum"
               >
-                Get your website
+                Get started
+              </a>
+            </div>
+
+            <div className="relative rounded-3xl border-2 border-berry bg-white p-8 md:p-10 lg:-mt-6">
+              <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-berry px-4 py-1.5 text-xs font-semibold text-white">
+                Most popular
+              </span>
+              <h3 className="font-didone text-3xl leading-none">{HOSTING_TIER_LABEL.popular}</h3>
+              <p className="mt-2 text-sm text-mauve">Grow your online presence with expert support.</p>
+              <p className="mt-6 font-didone text-6xl leading-none">
+                ${HOSTING_TIER_PRICE_CENTS.popular / 100}
+                <span className="ml-2 align-middle font-sans text-base text-mauve">/month</span>
+              </p>
+              <p className="mt-6 border-t border-plum/10 pt-6 text-sm font-semibold text-plum">
+                Everything in {HOSTING_TIER_LABEL.basic}, plus:
+              </p>
+              <ul className="mt-4 grid gap-4">
+                {STUDIO_FEATURES.map(({ icon: Icon, title, body }) => (
+                  <li key={title} className="flex gap-3">
+                    <Icon className="mt-0.5 size-5 shrink-0 text-berry" aria-hidden />
+                    <div>
+                      <p className="font-semibold text-plum">{title}</p>
+                      <p className="text-sm text-mauve">{body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={signup}
+                className="mt-8 block rounded-full bg-berry py-3.5 text-center font-semibold text-white transition-colors hover:bg-berry-dark"
+              >
+                Choose {HOSTING_TIER_LABEL.popular}
               </a>
             </div>
 
             <div className="rounded-3xl bg-plum p-8 text-white md:p-10">
-              <h3 className="text-lg font-semibold">Done for you</h3>
-              <p className="mt-4 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white/70">
-                One-off setup
+              <h3 className="font-didone text-3xl leading-none">{HOSTING_TIER_LABEL.premium}</h3>
+              <p className="mt-2 text-sm text-white/70">A fully managed website, so you can focus on your clients.</p>
+              <p className="mt-6 font-didone text-6xl leading-none">
+                ${HOSTING_TIER_PRICE_CENTS.premium / 100}
+                <span className="ml-2 align-middle font-sans text-base text-white/70">/month</span>
               </p>
-              <p className="mt-4 font-didone text-6xl leading-none">
-                ${DONE_FOR_YOU_PRICE_CENTS / 100}
-                <span className="ml-2 align-middle font-sans text-base text-white/70">one-off</span>
+              <p className="mt-6 border-t border-white/15 pt-6 text-sm font-semibold">
+                Everything in {HOSTING_TIER_LABEL.popular}, plus:
               </p>
-              <p className="mt-3 text-sm text-white/70">
-                On top of the same $1-then-${HOSTING_TIER_PRICE_CENTS.basic / 100} hosting as Do it yourself — you're
-                only paying for the setup.
-              </p>
-              <ul className="mt-8 grid gap-3 text-white/90">
-                {[
-                  "We set up your template for you",
-                  "Add your services, prices and photos",
-                  "Connect your booking buttons",
-                  "Hosting, security and updates included",
-                ].map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <Check className="mt-0.5 size-5 shrink-0 text-petal-deep" aria-hidden />
-                    {item}
+              <ul className="mt-4 grid gap-4 text-white/90">
+                {SIGNATURE_FEATURES.map(({ icon: Icon, title, body }) => (
+                  <li key={title} className="flex gap-3">
+                    <Icon className="mt-0.5 size-5 shrink-0 text-petal-deep" aria-hidden />
+                    <div>
+                      <p className="font-semibold text-white">{title}</p>
+                      <p className="text-sm text-white/70">{body}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
               <a
                 href="#done-for-you"
-                className="mt-10 inline-flex rounded-full bg-white px-7 py-3.5 font-semibold text-plum transition-colors hover:bg-white/90"
+                className="mt-8 block rounded-full bg-white py-3.5 text-center font-semibold text-plum transition-colors hover:bg-white/90"
               >
-                Get started
+                Choose {HOSTING_TIER_LABEL.premium}
               </a>
             </div>
           </div>
 
-          <p className="mt-10 max-w-2xl text-sm leading-relaxed text-mauve">
-            Need more booking emails or email campaigns?{" "}
-            {HOSTING_TIERS.filter((tier) => tier !== "basic")
-              .map((tier) => `${HOSTING_TIER_LABEL[tier]} hosting ($${HOSTING_TIER_PRICE_CENTS[tier] / 100}/month)`)
-              .join(" and ")}{" "}
-            unlock more — upgrade any time from your dashboard.
-          </p>
+          <ul className="mt-16 grid gap-10 border-t border-plum/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+            {PRICING_TRUST_ROW.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="flex gap-3">
+                <Icon className="mt-0.5 size-5 shrink-0 text-berry" aria-hidden />
+                <div>
+                  <p className="font-semibold text-plum">{title}</p>
+                  <p className="text-sm text-mauve">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <section id="done-for-you" className="mx-auto grid max-w-6xl scroll-mt-24 gap-12 px-5 py-20 md:grid-cols-[0.9fr_1.1fr] md:px-8 md:py-28">
         <div>
-          <h2 className="font-didone text-4xl leading-tight md:text-5xl">Rather we did it?</h2>
+          <h2 className="font-didone text-4xl leading-tight md:text-5xl">Want the {HOSTING_TIER_LABEL.premium} plan?</h2>
           <p className="mt-5 max-w-sm leading-relaxed text-mauve">
             Pick a time that works for you and we&apos;ll call you then to get started, then build your site with
             your photos, prices and team.
