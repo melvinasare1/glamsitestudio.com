@@ -22,6 +22,9 @@ export function generateMetadata({ params }: Props): Metadata {
 export default function DemoPage({ params }: Props) {
   if (!isTemplateId(params.template)) notFound();
   const template = getTemplate(params.template);
+  const data = demoSiteData(template.id);
+  // Every Book button in the demo opens the real booking flow on demo data.
+  const business = { ...data.business, bookingMode: "link" as const, bookingUrl: `/demo/${template.id}/book` };
   return (
     <>
       <div className="bg-neutral-900 px-4 py-2 text-center text-xs text-white">
@@ -30,7 +33,7 @@ export default function DemoPage({ params }: Props) {
           Back to Glam Site Studios
         </a>
       </div>
-      <SiteRenderer data={demoSiteData(template.id)} demo />
+      <SiteRenderer data={{ ...data, business }} demo />
     </>
   );
 }

@@ -372,6 +372,63 @@ export function availableSlots(input: AvailabilityInput): Slot[] {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
 
+// ---------------------------------------------------------------------------
+// Template demos
+// ---------------------------------------------------------------------------
+
+/** FNV-1a: a small, stable hash so demo diaries look the same on every visit. */
+function hashString(value: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+/** Share of each demo diary that's already booked, out of 100. */
+const DEMO_BOOKED_PERCENT = 45;
+const DEMO_CHUNK_MINUTES = 30;
+
+/**
+ * Made-up appointments for a template demo, so its availability looks like a
+ * real salon's: about half of each person's working hours already taken, in
+ * half-hour pieces. Deterministic for a given person and day.
+ */
+export function demoBusyPeriods(
+  staff: StaffSchedule[],
+  from: string,
+  to: string,
+  timeZone: string
+): BusyPeriod[] {
+  const zone = safeTimeZone(timeZone);
+  const busy: BusyPeriod[] = [];
+  if (!isYmd(from) || !isYmd(to)) return busy;
+  for (let day = from; day <= to; day = addDays(day, 1)) {
+    const weekday = weekdayOf(day);
+    for (const person of staff) {
+      for (const block of person.blocks) {
+        if (block.weekday !== weekday) continue;
+        const end = minutesOfDay(block.end);
+        for (let minute = minutesOfDay(block.start); minute < end; minute += DEMO_CHUNK_MINUTES) {
+          if (hashString(`${person.staffId}|${day}|${minute}`) % 100 >= DEMO_BOOKED_PERCENT) continue;
+          busy.push({
+            staffId: person.staffId,
+            startsAt: zonedTimeToInstant(day, minute, zone).toISOString(),
+            endsAt: zonedTimeToInstant(day, Math.min(minute + DEMO_CHUNK_MINUTES, end), zone).toISOString(),
+          });
+        }
+      }
+    }
+  }
+  return busy;
+}
+
+/** Bookable times for a template demo: the real engine, run over a made-up diary. */
+export function demoAvailableSlots(input: Omit<AvailabilityInput, "busy">): Slot[] {
+  return availableSlots({ ...input, busy: demoBusyPeriods(input.staff, input.from, input.to, input.timeZone) });
+}
+
 /**
  * Who gets an "anyone available" booking: whoever has the fewest
  * appointments that day, so work spreads across the team. Ties go to the

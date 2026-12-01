@@ -10,14 +10,27 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Info,
   Loader2,
+  RotateCcw,
   Tag,
   User,
   Users,
   X,
 } from "lucide-react";
 import Image from "next/image";
-import { addDays, depositAmountCents, formatDayLong, formatDayShort, staffForService, type PaymentPolicy } from "@glamsite/shared/booking";
+import {
+  addDays,
+  bookableWindow,
+  demoAvailableSlots,
+  depositAmountCents,
+  formatDayLong,
+  formatDayShort,
+  staffForService,
+  type BookingRules,
+  type PaymentPolicy,
+  type StaffSchedule,
+} from "@glamsite/shared/booking";
 import { formatDuration, formatMoney, formatServicePrice, formatTime, groupServices } from "@glamsite/shared/format";
 import type { Service, ServiceCategory } from "@glamsite/shared/types";
 import { track } from "@/lib/track";
@@ -55,7 +68,38 @@ type Props = {
   bookingHeading: string;
   /** Landed here via Checkout's cancel_url: payment wasn't completed, nothing was booked. */
   paymentCancelled?: boolean;
+  /**
+   * Template demo: times come from a made-up diary run through the real
+   * availability engine, in the browser. Nothing is fetched, booked, paid
+   * for or emailed; the flow stops with a demo notice where payment would be.
+   */
+  demo?: DemoBooking;
 };
+
+export type DemoBooking = {
+  timeZone: string;
+  rules: Pick<BookingRules, "slotIntervalMinutes" | "minNoticeMinutes" | "maxAdvanceDays">;
+  /** Weekly hours for each person in `staff`. */
+  schedules: StaffSchedule[];
+  /** Where a salon owner starts their own site. */
+  signupHref: string;
+};
+
+type SlotPage = { slots?: SlotOption[]; first?: string; last?: string; error?: string };
+
+/** One page of demo times, shaped like the slots API's response. */
+function demoSlotPage(demo: DemoBooking, service: Service, staffIds: string[], from: string, to: string): SlotPage {
+  const window = bookableWindow(demo.timeZone, demo.rules);
+  const slots = demoAvailableSlots({
+    timeZone: demo.timeZone,
+    rules: demo.rules,
+    service: { durationMinutes: service.durationMinutes, bufferMinutes: service.bufferMinutes },
+    staff: demo.schedules.filter((schedule) => staffIds.includes(schedule.staffId)),
+    from,
+    to,
+  });
+  return { slots: slots.map(({ startsAt, date, time }) => ({ startsAt, date, time })), first: window.first, last: window.last };
+}
 
 /** How many days of times we ask for at once. */
 const PAGE_DAYS = 28;
@@ -182,6 +226,8 @@ export function BookingFlow(props: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  /** Demo only: the visitor reached the payment step. */
+  const [demoEnded, setDemoEnded] = useState(false);
   const [showCancelledNotice, setShowCancelledNotice] = useState(props.paymentCancelled ?? false);
 
   const requestId = useRef(0);
@@ -205,10 +251,18 @@ export function BookingFlow(props: Props) {
         to: addDays(from, PAGE_DAYS - 1),
       });
       try {
-        const response = await fetch(`/api/booking/slots?${params}`, { cache: "no-store" });
-        const body = (await response.json()) as { slots?: SlotOption[]; first?: string; last?: string; error?: string };
+        let ok = true;
+        let body: SlotPage;
+        if (props.demo) {
+          const staffIds = effectiveStaff === "any" ? team.map((person) => person.id) : [effectiveStaff];
+          body = demoSlotPage(props.demo, service, staffIds, from, addDays(from, PAGE_DAYS - 1));
+        } else {
+          const response = await fetch(`/api/booking/slots?${params}`, { cache: "no-store" });
+          ok = response.ok;
+          body = (await response.json()) as SlotPage;
+        }
         if (id !== requestId.current) return;
-        if (!response.ok || !body.slots || !body.first || !body.last) {
+        if (!ok || !body.slots || !body.first || !body.last) {
           setLoadError(body.error ?? "Couldn't load times. Please try again.");
           return;
         }
@@ -227,7 +281,7 @@ export function BookingFlow(props: Props) {
         if (id === requestId.current) setLoading(false);
       }
     },
-    [props.slug, service, effectiveStaff]
+    [props.slug, props.demo, service, effectiveStaff, team]
   );
 
   // New service or person: start again from today.
@@ -283,6 +337,13 @@ export function BookingFlow(props: Props) {
     if (!service || !slot || !effectiveStaff) return;
     if (props.policyText.trim() && !details.agreed) {
       setFormError("Please confirm you've read the booking policy.");
+      return;
+    }
+    if (props.demo) {
+      // The real flow would create the booking and open Stripe Checkout here.
+      setFormError(null);
+      setDemoEnded(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     setSubmitting(true);
@@ -406,6 +467,27 @@ export function BookingFlow(props: Props) {
     );
   }
 
+  if (props.demo && demoEnded && service && slot) {
+    return (
+      <DemoEnd
+        businessName={props.businessName}
+        when={`${formatDayLong(slot.date)} at ${formatTime(slot.time)}`}
+        serviceLine={`${service.name} · ${formatDuration(service.durationMinutes)} · ${formatServicePrice(service, currency)}`}
+        staffName={effectiveStaff === "any" ? "Anyone available" : chosenPerson && askStaff ? chosenPerson.name : null}
+        amountDue={depositCents != null ? formatMoney(depositCents, currency) : null}
+        fullPayment={props.paymentPolicy === "full"}
+        autoConfirm={props.autoConfirm}
+        homeHref={props.homeHref}
+        signupHref={props.demo.signupHref}
+        onRestart={() => {
+          setDemoEnded(false);
+          setSlot(null);
+          goTo("time");
+        }}
+      />
+    );
+  }
+
   const allGroups = groupServices(props.categories, services);
   const visibleGroups = categoryFilter === "all" ? allGroups : allGroups.filter((g) => g.category?.id === categoryFilter);
   const categoryTabs = allGroups.map((g) => g.category).filter((c): c is ServiceCategory => c !== null);
@@ -500,7 +582,7 @@ export function BookingFlow(props: Props) {
                             onClick={() => {
                               setServiceId(item.id);
                               setStaffChoice(null);
-                              track("booking_started", { slug: props.slug, serviceId: item.id });
+                              if (!props.demo) track("booking_started", { slug: props.slug, serviceId: item.id });
                             }}
                             className="flex w-full items-center gap-4 rounded-xl border p-3.5 text-left transition sm:p-4"
                             style={{ borderColor: selected ? "var(--brand)" : BORDER, backgroundColor: selected ? "var(--accent)" : "#fff" }}
@@ -691,6 +773,12 @@ export function BookingFlow(props: Props) {
           {activeKey === "details" ? (
             <div>
               <h2 className="text-lg font-semibold">Your details</h2>
+              {props.demo ? (
+                <p className="mt-4 flex gap-3 rounded-xl p-4 text-sm" style={{ backgroundColor: SURFACE, color: SECONDARY }}>
+                  <Info className="mt-0.5 size-4 shrink-0" style={{ color: "var(--brand)" }} aria-hidden />
+                  <span>This is a demo. Nothing you type here is saved or sent, so you can leave it blank.</span>
+                </p>
+              ) : null}
               <form onSubmit={book} className="mt-5 grid gap-4" noValidate>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField label="Name" autoComplete="name" value={details.name} required onChange={(name) => setDetails((d) => ({ ...d, name }))} />
@@ -971,5 +1059,103 @@ function SummaryRow({ icon: Icon, children }: { icon: typeof Calendar; children:
       <Icon className="size-4 shrink-0" style={{ color: "var(--brand)" }} aria-hidden />
       <span>{children}</span>
     </div>
+  );
+}
+
+/** Where a template demo stops: the step a real client would pay at. */
+function DemoEnd({
+  businessName,
+  when,
+  serviceLine,
+  staffName,
+  amountDue,
+  fullPayment,
+  autoConfirm,
+  homeHref,
+  signupHref,
+  onRestart,
+}: {
+  businessName: string;
+  when: string;
+  serviceLine: string;
+  staffName: string | null;
+  amountDue: string | null;
+  fullPayment: boolean;
+  autoConfirm: boolean;
+  homeHref: string;
+  signupHref: string;
+  onRestart: () => void;
+}) {
+  const nextSteps = [
+    amountDue
+      ? `Your client pays the ${amountDue} ${fullPayment ? "in full" : "deposit"} by card, securely through Stripe. The money goes straight to your own Stripe account.`
+      : null,
+    autoConfirm
+      ? "The time is theirs straight away, and they get a confirmation email with a link to view or cancel."
+      : "You confirm the request from your dashboard, then they get a confirmation email.",
+    "The appointment appears in your dashboard, and you get an email about it.",
+  ].filter((step): step is string => step !== null);
+
+  return (
+    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-8 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
+      <div className="text-center">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]" aria-hidden>
+          <Info className="size-8" strokeWidth={1.75} />
+        </span>
+        <h1 className="mt-5 font-[family-name:var(--font-heading)] text-3xl leading-tight">This is where the demo stops</h1>
+        <p className="mt-2 text-sm leading-6" style={{ color: SECONDARY }}>
+          {businessName} is a demo salon, so no appointment was booked and no payment was taken. Nothing was saved or emailed.
+        </p>
+      </div>
+
+      <dl className="mt-7 grid gap-4 rounded-xl p-5" style={{ backgroundColor: SURFACE }}>
+        <SummaryRow icon={Calendar}>{when}</SummaryRow>
+        <SummaryRow icon={Tag}>{serviceLine}</SummaryRow>
+        {staffName ? <SummaryRow icon={User}>With {staffName}</SummaryRow> : null}
+      </dl>
+
+      <div className="mt-7">
+        <h2 className="text-sm font-semibold">On your own site, this is what happens next</h2>
+        <ol className="mt-3 grid gap-3">
+          {nextSteps.map((step, i) => (
+            <li key={step} className="flex gap-3 text-sm leading-6" style={{ color: SECONDARY }}>
+              <span
+                className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[11px] font-semibold text-[var(--accent-ink)]"
+                aria-hidden
+              >
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="mt-8 flex flex-col gap-2.5">
+        <a
+          href={signupHref}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 text-sm font-medium text-[var(--brand-ink)] transition hover:opacity-90"
+        >
+          Start your own site
+          <ArrowRight className="size-4" aria-hidden />
+        </a>
+        <button
+          type="button"
+          onClick={onRestart}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border text-sm font-medium hover:bg-[#FAF9F7]"
+          style={{ borderColor: BORDER }}
+        >
+          <RotateCcw className="size-4" aria-hidden />
+          Pick another time
+        </button>
+        <a
+          href={homeHref}
+          className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-medium"
+          style={{ color: SECONDARY }}
+        >
+          Back to the demo site
+        </a>
+      </div>
+    </section>
   );
 }
