@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: Exhibit",
+  "scope": "src/templates/exhibit only; not the whole web app.",
+  "extensions": {
+    "colorMeta": {
+      "show": { "role": "primary", "displayName": "Show Colour", "canonical": "var(--ex-show)", "source": "owner primary colour, default #2b30e8", "tonalRamp": ["#0b0d3d", "#141869", "#1d2296", "#2b30e8", "#5a5eef", "#8a8df4", "#bbbdf9", "#e6e7fd"] },
+      "show-deep": { "role": "primary", "displayName": "Deep Show", "canonical": "var(--ex-show-deep)", "source": "show mixed 20% toward #000000" },
+      "show-text": { "role": "primary", "displayName": "Show Text", "canonical": "var(--ex-show-text)", "source": "show nudged toward black or white in 10% steps until 4.5:1 on the wall" },
+      "on-show": { "role": "primary", "displayName": "Text on Show", "canonical": "var(--ex-on-show)", "source": "ink or wall, whichever contrasts more with show" },
+      "floor": { "role": "secondary", "displayName": "Concrete Floor", "canonical": "var(--ex-floor)", "source": "owner accent colour, default #d9dad5", "tonalRamp": ["#2b2c29", "#4a4b47", "#6b6c67", "#8f908a", "#b3b4ae", "#d9dad5", "#e7e8e4", "#f4f4f2"] },
+      "on-floor": { "role": "secondary", "displayName": "Text on Floor", "canonical": "var(--ex-on-floor)", "source": "ink or wall, whichever contrasts more with floor" },
+      "footer": { "role": "neutral", "displayName": "Footer", "canonical": "var(--ex-footer)", "source": "owner footer colour, default ink" },
+      "on-footer": { "role": "neutral", "displayName": "Text on Footer", "canonical": "var(--ex-on-footer)", "source": "ink or wall, whichever contrasts more with footer" },
+      "wall": { "role": "neutral", "displayName": "Gallery Wall", "canonical": "#f0f0ee", "tonalRamp": ["#2a2a29", "#4a4a48", "#6c6c6a", "#91918e", "#b6b6b3", "#d6d6d3", "#e6e6e3", "#f0f0ee"] },
+      "ink": { "role": "neutral", "displayName": "Vinyl Ink", "canonical": "#121212", "tonalRamp": ["#121212", "#262626", "#3d3d3d", "#575757", "#787878", "#9c9c9c", "#c4c4c4", "#e8e8e8"] },
+      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "var(--ex-rule)" },
+      "quiet": { "role": "neutral", "displayName": "Quiet Ink", "canonical": "color-mix(in srgb, var(--ex-ink) 68%, transparent)" },
+      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline and the close heading. Family, weight and tracking are var(--ex-heading*): Familjen Grotesk 500 / -0.035em (elegant), 700 / -0.045em (modern), or the shared rounded stack at 700 (soft)." },
+      "headline": { "displayName": "Headline", "purpose": "Every section h2, balanced wrap." },
+      "room": { "displayName": "Room", "purpose": "Open room name in the room sheet; artist names and phone index links use vinyl at nearby sizes." },
+      "quote": { "displayName": "Quote", "purpose": "Lead entry in the visitors' book, max 22ch." },
+      "lead": { "displayName": "Lead", "purpose": "First About paragraph, max 30ch; the Visit address is a 600-weight sibling." },
+      "title": { "displayName": "Title", "purpose": "Work names; room rows and FAQ questions at 1.1875rem." },
+      "subline": { "displayName": "Subline", "purpose": "Hero subheadline and close body." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs at 34-60ch." },
+      "data": { "displayName": "Catalogue Data", "purpose": "Fragment Mono for numbers, categories, durations, prices, hours, ratings. Never prose." },
+      "button": { "displayName": "Button", "purpose": "Block label and room tabs." },
+      "nav": { "displayName": "Nav", "purpose": "Header nav links." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Business name when no logo is uploaded; 1.25rem on phones." }
+    },
+    "shadows": [
+      { "name": "header-hairline", "value": "0 1px 0 var(--ex-rule)", "purpose": "Scrolled header's bottom edge; the only shadow-like device." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Default for movement." },
+      { "name": "ease-in-out", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Room title wipe." },
+      { "name": "press", "value": "transform: scale(0.97) 160ms ease-out", "purpose": "Block on :active." },
+      { "name": "block-arrow", "value": "translateX(4px) 320ms ease-out", "purpose": "Block arrow on hover, fine pointers only." },
+      { "name": "hero-hang", "value": "from translateY(-28px) clip-path inset(0 0 100% 0), 1200ms ease-out", "purpose": "Hero portrait frame is hung." },
+      { "name": "hero-settle", "value": "from scale(1.08), 1600ms ease-out", "purpose": "Hero photo inside the frame." },
+      { "name": "hero-rise", "value": "from translateY(0.35em) opacity 0, 900ms ease-out, delay 120ms + i*90ms", "purpose": "Headline words, subline, actions." },
+      { "name": "hero-label", "value": "opacity 700ms ease, delay 900ms", "purpose": "Wall label." },
+      { "name": "room-wipe", "value": "clip-path inset(0 100% 0 0) to 0, 640ms ease-in-out", "purpose": "Room name on re-hang." },
+      { "name": "room-rows", "value": "rise 520ms ease-out, i*30ms", "purpose": "Room rows on re-hang." },
+      { "name": "viewer-fade", "value": "opacity 260ms (dialog), 380ms (image)", "purpose": "Gallery viewer open and walk." },
+      { "name": "index-sheet", "value": "opacity 220ms; rows translateY(10px) 420ms, 60ms + i*40ms", "purpose": "Phone index sheet." },
+      { "name": "frame-zoom", "value": "scale(1.025) 800ms ease-out", "purpose": "Photo frames on hover, fine pointers only." },
+      { "name": "portrait-swap", "value": "opacity 360ms ease", "purpose": "Artists' sticky portrait." },
+      { "name": "faq", "value": "icon rotate(45deg) 320ms; block-size 360ms ease-out", "purpose": "FAQ open." },
+      { "name": "text-link", "value": "text-underline-offset 0.28em to 0.42em, 240ms ease-out", "purpose": "Text link hover." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Show Block",
+      "kind": "button",
+      "refersTo": "block-show",
+      "description": "The one button, show colour on wall or floor; arrow travels on hover.",
+      "html": "<a class=\"ds-block ds-block-show\" href=\"#\"><span>Book an appointment</span><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a>",
+      "css": ".ds-block { display: inline-flex; align-items: center; justify-content: space-between; gap: 40px; min-height: 52px; min-width: 272px; padding: 14px 18px 14px 20px; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; font-weight: 600; line-height: 1.1; letter-spacing: -0.005em; text-decoration: none; border-radius: 0; transition: transform 160ms cubic-bezier(0.23,1,0.32,1), background-color 200ms ease, color 200ms ease; } .ds-block svg { flex-shrink: 0; transition: transform 320ms cubic-bezier(0.23,1,0.32,1); } .ds-block:hover svg { transform: translateX(4px); } .ds-block:active { transform: scale(0.97); } .ds-block:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-block-show { background: #2b30e8; color: #f0f0ee; } .ds-block-show:hover { background: #2226ba; }"
+    },
+    {
+      "name": "Wall Block",
+      "kind": "button",
+      "refersTo": "block-wall",
+      "description": "Wall-coloured Block on the show colour, as on the close.",
+      "html": "<div style=\"background:#2b30e8;padding:24px\"><a class=\"ds-block-wall\" href=\"#\"><span>Book an appointment</span><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a></div>",
+      "css": ".ds-block-wall { display: flex; align-items: center; justify-content: space-between; gap: 40px; min-height: 68px; padding: 14px 18px 14px 20px; background: #f0f0ee; color: #121212; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 19px; font-weight: 600; line-height: 1.1; text-decoration: none; border-radius: 0; transition: transform 160ms cubic-bezier(0.23,1,0.32,1), background-color 200ms ease; } .ds-block-wall svg { transition: transform 320ms cubic-bezier(0.23,1,0.32,1); } .ds-block-wall:hover { background: #ffffff; } .ds-block-wall:hover svg { transform: translateX(4px); } .ds-block-wall:active { transform: scale(0.97); } .ds-block-wall:focus-visible { outline: 2px solid #f0f0ee; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "Underlined link; the underline drops and takes the show text colour on hover.",
+      "html": "<a class=\"ds-textlink\" href=\"#\">See prices</a>",
+      "css": ".ds-textlink { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; color: #121212; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; transition: text-decoration-color 200ms ease, text-underline-offset 240ms cubic-bezier(0.23,1,0.32,1); } .ds-textlink:hover { text-underline-offset: 0.42em; text-decoration-color: #2b30e8; } .ds-textlink:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }"
+    },
+    {
+      "name": "Room Tabs",
+      "kind": "nav",
+      "description": "Lettered room tabs between hairlines; the selected room is marked by a show-colour square.",
+      "html": "<div class=\"ds-rooms\" role=\"tablist\"><button class=\"ds-room\" role=\"tab\" aria-selected=\"true\"><span class=\"ds-mark\"></span><span class=\"ds-letter\">A</span>Cut</button><button class=\"ds-room\" role=\"tab\" aria-selected=\"false\"><span class=\"ds-mark\"></span><span class=\"ds-letter\">B</span>Colour</button><button class=\"ds-room\" role=\"tab\" aria-selected=\"false\"><span class=\"ds-mark\"></span><span class=\"ds-letter\">C</span>Texture</button></div>",
+      "css": ".ds-rooms { display: flex; flex-wrap: wrap; gap: 0 40px; background: #f0f0ee; color: #121212; border-top: 1px solid rgba(18,18,18,0.16); border-bottom: 1px solid rgba(18,18,18,0.16); padding: 0 24px; } .ds-room { display: flex; align-items: center; gap: 12px; min-height: 56px; background: none; border: 0; color: inherit; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; font-weight: 600; cursor: pointer; transition: opacity 200ms ease; } .ds-room[aria-selected=\"false\"] { opacity: 0.5; } .ds-room[aria-selected=\"false\"]:hover { opacity: 1; } .ds-room:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-mark { width: 10px; height: 10px; background: transparent; } .ds-room[aria-selected=\"true\"] .ds-mark { background: #2b30e8; } .ds-letter { font-family: 'Fragment Mono', ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 400; opacity: 0.7; }"
+    },
+    {
+      "name": "Room Row",
+      "kind": "card",
+      "description": "Price row on the wall: mono row number, name and description, mono duration and price, hairlines.",
+      "html": "<ol class=\"ds-sheet\"><li class=\"ds-row\"><span class=\"ds-mono ds-quiet\">A01</span><div><p class=\"ds-row-name\">Restyle cut</p><p class=\"ds-row-desc\">A new shape, planned around how your hair grows.</p></div><span class=\"ds-mono ds-quiet\">1 hr</span><span class=\"ds-mono ds-price\">£68</span></li></ol>",
+      "css": ".ds-sheet { list-style: none; margin: 0; padding: 0; background: #f0f0ee; color: #121212; border-top: 1px solid #121212; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; } .ds-row { display: grid; grid-template-columns: 48px 1fr 112px 128px; column-gap: 24px; padding: 20px 0; border-bottom: 1px solid rgba(18,18,18,0.16); transition: background-color 200ms ease; } .ds-row:hover { background: color-mix(in srgb, #121212 4%, transparent); } .ds-row p { margin: 0; } .ds-row-name { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.375; } .ds-row-desc { margin-top: 4px; font-size: 15.5px; line-height: 1.625; color: color-mix(in srgb, #121212 68%, transparent); } .ds-mono { padding-top: 4px; font-family: 'Fragment Mono', ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; } .ds-quiet { color: color-mix(in srgb, #121212 68%, transparent); } .ds-price { text-align: right; font-size: 15px; }"
+    },
+    {
+      "name": "Wall Label",
+      "kind": "card",
+      "description": "Museum wall label under a hung work: title, mono catalogue line, description, mono price and duration, text links.",
+      "html": "<figure class=\"ds-work\"><div class=\"ds-frame\"></div><figcaption class=\"ds-label\"><h3>Restyle cut</h3><p class=\"ds-mono ds-quiet\">No. 01 · Cut</p><p class=\"ds-quiet\">A new shape, planned around how your hair grows.</p><p class=\"ds-mono\">£68 · 1 hr</p><a href=\"#\">Book</a></figcaption></figure>",
+      "css": ".ds-work { margin: 0; width: 320px; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; color: #121212; background: #f0f0ee; padding: 24px; } .ds-frame { aspect-ratio: 3 / 4; background: #d9dad5; border-radius: 0; } .ds-label { display: grid; gap: 6px; margin-top: 16px; font-size: 15px; line-height: 1.375; } .ds-label h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; } .ds-label p { margin: 0; } .ds-mono { font-family: 'Fragment Mono', ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; } .ds-quiet { color: color-mix(in srgb, #121212 68%, transparent); } .ds-label a { color: inherit; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 0.28em; }"
+    },
+    {
+      "name": "Contact Input",
+      "kind": "input",
+      "description": "Shared contact form field restyled as a single bottom rule.",
+      "html": "<label class=\"ds-field\"><span>Your name</span><input class=\"ds-input\" type=\"text\" placeholder=\"Ada\"></label>",
+      "css": ".ds-field { display: grid; gap: 4px; padding: 24px; background: #d9dad5; color: #121212; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; } .ds-field span { font-size: 14px; font-weight: 500; } .ds-input { border: 0; border-radius: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent); background: transparent; padding: 12px 0; font-size: 16px; color: inherit; caret-color: #2b30e8; } .ds-input:focus { outline: none; border-color: currentColor; box-shadow: 0 1px 0 currentColor; }"
+    },
+    {
+      "name": "Phone Index",
+      "kind": "nav",
+      "description": "Phone menu: an ink sheet of numbered vinyl links between hairlines, with a full-width Book block.",
+      "html": "<div class=\"ds-index\"><ul><li><a href=\"#\"><span class=\"ds-n\">01</span><span class=\"ds-v\">Services</span></a></li><li><a href=\"#\"><span class=\"ds-n\">02</span><span class=\"ds-v\">About</span></a></li><li><a href=\"#\"><span class=\"ds-n\">03</span><span class=\"ds-v\">Team</span></a></li></ul></div>",
+      "css": ".ds-index { background: #121212; color: #f0f0ee; padding: 24px 16px; font-family: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif; } .ds-index ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, #f0f0ee 22%, transparent); } .ds-index li { border-bottom: 1px solid color-mix(in srgb, #f0f0ee 22%, transparent); } .ds-index a { display: flex; align-items: baseline; gap: 16px; min-height: 72px; padding: 16px 0; color: inherit; text-decoration: none; } .ds-index a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-n { width: 32px; font-family: 'Fragment Mono', ui-monospace, Menlo, monospace; font-size: 13px; opacity: 0.6; } .ds-v { font-size: 40px; font-weight: 500; letter-spacing: -0.035em; line-height: 0.9; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gallery Show",
+    "overview": "Exhibit hangs a salon's work the way a contemporary gallery hangs a show. A cool white wall carries black vinyl type set huge and tight; photos hang as square-cornered works on one centre line with numbered wall labels; the price list is a room sheet whose rooms re-hang the section; reviews are the visitors' book. One show colour (the owner's main colour, electric ultramarine by default) owns whole regions instead of decorating small ones.\n\nThe pacing is slow and roomy: acres of wall, 80 to 112px section rhythm, big headings with plain body copy under them. Catalogue numbers (No. 01, Room A, A03, 01 / 12) are real anchors, set in a mono that appears only beside data. There are no cards, no shadows and no pills; regions separate by changing ground or by a hairline.\n\nEverything is owner content from the shared schema. The show colour, floor and footer come from the owner's brand settings; text on each is computed. The grotesk vinyl is the identity, so the owner's font choice changes its weight and tracking (or swaps in the rounded face) but never turns it into a serif.",
+    "keyCharacteristics": [
+      "Fixed wall and ink; the owner's colours fill whole regions.",
+      "Familjen Grotesk is both the vinyl and the body face; Fragment Mono is catalogue data.",
+      "Square everything; hairlines and ground changes instead of elevation.",
+      "Works hung on a shared centre line with wall labels, not a card grid.",
+      "One button (the Block), one text link."
+    ],
+    "rules": [
+      { "name": "The Whole Wall Rule", "body": "The show colour owns whole regions (the visitors' book, the close) or solid Book blocks. Beyond those, it appears only as the 8 to 10px squares that mark a selected state (current room, today's hours) and as selection and caret colour.", "section": "colors" },
+      { "name": "The Computed Text Rule", "body": "No text colour is hard-coded against an owner colour. On the show colour, floor and footer, text is ink or wall, whichever has more contrast (--ex-on-show, --ex-on-floor, --ex-on-footer). Show-coloured text on the wall reads --ex-show-text.", "section": "colors" },
+      { "name": "The Fixed Wall Rule", "body": "Wall (#f0f0ee) and ink (#121212) are not owner settings. Only show, floor and footer change.", "section": "colors" },
+      { "name": "The Vinyl Rule", "body": "Every heading reads --ex-heading, --ex-heading-weight and --ex-heading-tracking, never a family or weight directly. Font choice \"elegant\" (the platform default) sets the grotesk at 500 and -0.035em; \"modern\" sets it at 700 and -0.045em; \"soft\" swaps in the platform's shared rounded stack at 700 and -0.045em. No choice swaps in a serif.", "section": "typography" },
+      { "name": "The Catalogue Rule", "body": "Fragment Mono is for numbers and catalogue data beside the work. Never for prose, headlines or buttons.", "section": "typography" },
+      { "name": "The Wall Is Flat Rule", "body": "No cards, no drop shadows, no floating panels. A region separates by changing its ground or by a hairline.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do read every colour from the --ex-* variables and compute text colour for any owner-supplied ground.",
+      "Do give a new region a whole ground (wall, floor, show or ink) rather than a card on a ground.",
+      "Do hang photos in fixed-aspect square frames with a floor fill (wall fill on the floor), and label them with a mono catalogue number.",
+      "Do set numbers, durations, prices and times in Fragment Mono with tabular figures.",
+      "Do use the Block for every booking action and the text link for everything else.",
+      "Do keep hover effects behind (hover: hover) and (pointer: fine) and presses at 0.97."
+    ],
+    "donts": [
+      "Don't round any corner or use pill shapes.",
+      "Don't add drop shadows or elevated cards.",
+      "Don't sprinkle the show colour as small text or icons; use it as a region, a Block, or a selected-state square.",
+      "Don't set a heading family or weight directly; use the --ex-heading* variables so the owner's font choice applies.",
+      "Don't draw ratings as stars; write them as \"5 / 5\".",
+      "Don't add a fixed bottom booking bar; the header's Book block is always in reach.",
+      "Don't add template-only content fields; everything comes from the shared site-content schema."
+    ]
+  }
+}
