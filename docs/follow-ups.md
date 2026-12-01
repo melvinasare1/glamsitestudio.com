@@ -196,9 +196,10 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   1 Dec 2026: applied to both (see `docs/database-changes.md`).
 - ~~**Atelier isn't on the marketing home page or footer.**~~ Done
   1 Dec 2026: the home page now shows all six templates, 3 to a row.
-- **Home page cards that look unfinished:** Barbershop still renders the
-  plain starter layout, and Wig Boutique's demo has no wig photos yet
-  (`docs/hair-studio-demo-photos.md`). Trigger: before promoting either.
+- **Home page cards that look unfinished:** Wig Boutique's demo has no wig
+  photos yet (`docs/hair-studio-demo-photos.md`). Barbershop, which still
+  renders the plain starter layout, left the home page on 1 Dec 2026.
+  Trigger: before promoting Wig Boutique, or returning Barbershop.
 - **"View all templates" on the home page links to `/demo/salon`**, though
   every template now shows in the gallery above it. Trigger: next home page
   edit; point it at `#templates` or remove it.
@@ -213,9 +214,10 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 
 - ~~**Exhibit's catalogue row isn't in staging or production yet.**~~ Done
   1 Dec 2026: applied to both (see `docs/database-changes.md`).
-- **Exhibit isn't on the marketing home page or footer.** The home page shows
-  six templates, 3 to a row; a seventh breaks the grid. Trigger: decide
-  whether Exhibit replaces Barbershop (still the starter layout) there.
+- ~~**Exhibit isn't on the marketing home page or footer.**~~ Done
+  1 Dec 2026: "Gallery Hair Studio" (Exhibit) replaced Barbershop in the home
+  page gallery and the marketing footer. Barber stays selectable in the
+  dashboard and at `/demo/barber`.
 - **Exhibit demo photos are hot-linked from Unsplash's CDN** (free licence,
   none shared with Atelier). Same trigger as Atelier's.
 - **The services hang heading ("What we do") is fixed template copy**, not

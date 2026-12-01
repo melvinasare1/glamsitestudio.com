@@ -22,7 +22,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/demo/salon", label: "Beauty Salon" },
       { href: "/demo/hair-studio", label: "Wig Boutique" },
       { href: "/demo/heavenly-massage", label: "Massage & Wellness" },
-      { href: "/demo/barber", label: "Barbershop" },
+      { href: "/demo/exhibit", label: "Gallery Hair Studio" },
       { href: "/#templates", label: "View all templates" },
     ],
   },

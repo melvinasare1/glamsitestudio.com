@@ -8,7 +8,7 @@ const CARDS: { name: string; templateId: string }[] = [
   { name: "Beauty Salon", templateId: "salon" },
   { name: "Wig Boutique", templateId: "hair-studio" },
   { name: "Massage & Wellness", templateId: "heavenly-massage" },
-  { name: "Barbershop", templateId: "barber" },
+  { name: "Gallery Hair Studio", templateId: "exhibit" },
 ];
 
 export function TemplateGallery() {
