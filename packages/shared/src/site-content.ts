@@ -203,6 +203,19 @@ export const SITE_SECTIONS: SectionDefinition[] = [
         maxLength: 1500,
       },
       { key: "image", label: "Photo", type: "image" },
+      {
+        key: "facts",
+        label: "Key facts",
+        type: "list",
+        description:
+          "Short facts about your salon, shown as a band under the top of the page on templates that have one (e.g. Atelier). Each reads as one phrase: the fact, then what it means. Only add facts that are true.",
+        itemLabel: "Fact",
+        maxItems: 4,
+        itemFields: [
+          { key: "value", label: "Fact", type: "text", placeholder: "e.g. 4.9", maxLength: 16 },
+          { key: "label", label: "What it means", type: "text", placeholder: "e.g. Google rating, 410 reviews", maxLength: 48 },
+        ],
+      },
     ],
   },
   {

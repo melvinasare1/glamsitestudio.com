@@ -1,11 +1,14 @@
 import { LaptopFrame } from "./DeviceFrames";
 import { SitePreview } from "./SitePreview";
 
-/** The 3 live templates. Each is a real template rendered with demo content. */
+/** The 6 live templates, 3 to a row on wide screens. Each is a real template rendered with demo content. */
 const CARDS: { name: string; templateId: string }[] = [
+  { name: "Colour & Curl Studio", templateId: "atelier" },
   { name: "Hair Salon", templateId: "luxe" },
-  { name: "Barbershop", templateId: "barber" },
+  { name: "Beauty Salon", templateId: "salon" },
+  { name: "Wig Boutique", templateId: "hair-studio" },
   { name: "Massage & Wellness", templateId: "heavenly-massage" },
+  { name: "Barbershop", templateId: "barber" },
 ];
 
 export function TemplateGallery() {

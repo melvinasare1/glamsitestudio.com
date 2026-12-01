@@ -487,7 +487,261 @@ function hairStudioDemo(): SiteData {
   };
 }
 
+/**
+ * Atelier demo: "Carmine", a fictional colour, cut and curl studio. Photos
+ * are free-licence Unsplash images (Unsplash License: commercial use, no
+ * attribution required; Unsplash+ images excluded) served from Unsplash's
+ * CDN. The facts and reviews are invented placeholders: the template labels
+ * them as samples in the demo and seedableContent strips them.
+ */
+function atelierDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#9a1628", accentColor: "#ead9d3", font: "elegant", footerColor: "#1a0f10" },
+    hero: {
+      tagline: "Colour, cut & curl studio · Peckham, London",
+      headline: "Colour, cuts and curls for every texture.",
+      subheadline:
+        "Four stylists for blondes, brunettes, coils and copper. Every appointment starts with a proper consultation.",
+      image: photo("1709810529099-0ce6102692df"),
+      ctaLabel: "Book an appointment",
+    },
+    about: {
+      heading: "Small on purpose",
+      body:
+        "We opened Carmine in 2014 with three chairs and one rule: nobody leaves with hair that only works on the day.\n\n" +
+        "Between the four of us we cover every texture, from fine blonde to 4C coils. We cut curls dry, colour with bond-builders as standard, and tell you honestly when a look needs two sessions rather than one.\n\n" +
+        "Expect a real consultation, a coffee from the café next door, and a finish you can recreate at home. We'll show you how.",
+      image: photo("1761839256791-6a93f89fb8b0"),
+      facts: [
+        { value: "Since 2014", label: "on Bellenden Road" },
+        { value: "4.9", label: "Google rating from 410 reviews" },
+        { value: "Every texture", label: "for fine, wavy, curly, coily and loc'd hair" },
+        { value: "Bond-builder", label: "included in every colour service" },
+      ],
+    },
+    services: {
+      heading: "Services & prices",
+      intro: "Prices include a consultation and finish. Longer or thicker hair may cost more; we'll confirm before we start.",
+    },
+    team: {
+      heading: "The stylists",
+      intro: "Each of us has a speciality. Book the person, or book the service and we'll match you.",
+    },
+    gallery: {
+      heading: "Recent work",
+      images: [
+        { image: photo("1632765854612-9b02b6ec2b15"), caption: "Shape cut on natural 4C hair" },
+        { image: photo("1605980625600-88b46abafa8d"), caption: "Ash blonde balayage, soft waves" },
+        { image: photo("1558265246-e84a824bcd83"), caption: "Pinned twist for an evening event" },
+        { image: photo("1577746838851-816a43ca8733"), caption: "Curl cut and define" },
+        { image: photo("1516018648631-0a79b7ea609c"), caption: "Lived-in blonde" },
+        { image: photo("1616104130421-6eccff73df1d"), caption: "Long curls, no heat" },
+        { image: photo("1605980766335-d3a41c7332a1"), caption: "Root shadow and silver ends" },
+        { image: photo("1614204424926-196a80bf0be8"), caption: "Short curly crop" },
+        { image: photo("1569430548104-6ca1cda3ec41"), caption: "Long spiral curls" },
+        { image: photo("1595218841793-d38b949402d2"), caption: "Golden curls, gloss finish" },
+      ],
+    },
+    reviews: {
+      heading: "In their words",
+      items: [
+        {
+          quote:
+            "I've got 4C hair and nobody had ever cut it dry before. Six weeks on, the shape is still exactly right.",
+          name: "Tola A.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote:
+            "Ciara took me from box-dye black to a soft brunette balayage over two sessions, and was straight with me about why it needed two.",
+          name: "Grace M.",
+          source: "Google",
+          rating: "5",
+        },
+        { quote: "My silk press survived ten days of London drizzle.", name: "Nkem O.", source: "Instagram" },
+        {
+          quote: "Tape-ins that actually look like my own hair. Ruth blended three shades to match.",
+          name: "Sophie L.",
+          source: "Google",
+          rating: "5",
+        },
+      ],
+    },
+    booking: {
+      heading: "Book your chair",
+      body: "Choose a service, a stylist and a time in about a minute. Not sure what to book? Start with a consultation.",
+      ctaLabel: "Book an appointment",
+    },
+    faqs: {
+      heading: "Before you book",
+      items: [
+        {
+          question: "Do I need a consultation before booking?",
+          answer:
+            "Not for cuts, blow-dries or treatments. For extensions, colour correction or a big colour change, book a 30-minute consultation first so we can plan the time and price properly.",
+        },
+        {
+          question: "Do you offer colour consultations?",
+          answer:
+            "Yes. They take 30 minutes, include a strand test, and the fee comes off your colour appointment if you book within a month.",
+        },
+        {
+          question: "What should I do before my appointment?",
+          answer:
+            "Come with hair as you normally wear it so we can see how it behaves. For any colour service we need a patch test at least 48 hours before; pop in any time we're open, it takes five minutes.",
+        },
+        {
+          question: "Do you require a deposit?",
+          answer:
+            "Only for appointments over two hours, such as balayage and extensions. The deposit comes off your final bill.",
+        },
+        {
+          question: "How do I reschedule?",
+          answer:
+            "Use the link in your confirmation email, or message us on WhatsApp. Changes are free up to 48 hours before your appointment.",
+        },
+        {
+          question: "What is your cancellation policy?",
+          answer:
+            "Cancel or move your appointment at least 48 hours ahead and there's no charge. Later than that, or if you don't arrive, we keep the deposit.",
+        },
+        {
+          question: "Where is the salon?",
+          answer:
+            "On Bellenden Road in Peckham, five minutes' walk from Peckham Rye station. There's paid street parking and a bike rack outside.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Visit the studio",
+      directions:
+        "Five minutes' walk from Peckham Rye station. Step-free entrance, and the basins are on the ground floor.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Get in touch",
+      intro: "Questions about a colour, a quote for extensions, or just not sure what to book? Send us a message.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+      whatsapp: "+44 7700 900461",
+    },
+    seo: {
+      description: "Carmine is a colour, cut and curl studio in Peckham, London, for every hair texture.",
+    },
+  };
+
+  const c = (id: string, name: string, position: number) => category(`at-${id}`, name, position);
+  const s = (
+    id: string,
+    cat: string,
+    name: string,
+    minutes: number,
+    pounds: number | null,
+    position: number,
+    extra: Partial<Service> = {}
+  ) => service(`at-${id}`, `at-${cat}`, name, minutes, pounds == null ? null : pounds * 100, position, extra);
+
+  const data: SiteData = {
+    business: demoBusiness("atelier", "Carmine", content),
+    categories: [
+      c("cut", "Cut & style", 0),
+      c("colour", "Colour", 1),
+      c("blonde", "Balayage & blonde", 2),
+      c("curl", "Curls & texture", 3),
+      c("ext", "Extensions", 4),
+      c("care", "Treatments", 5),
+    ],
+    services: [
+      s("cut1", "cut", "Restyle cut & finish", 75, 85, 0, {
+        description: "A new shape, planned around how your hair grows and how you style it day to day.",
+        imageUrl: photo("1700760934268-8aa0ef52ce0a"),
+      }),
+      s("cut2", "cut", "Cut & blow-dry", 60, 65, 1, { description: "Keep your shape in line." }),
+      s("cut3", "cut", "Blow-dry", 45, 40, 2),
+      s("cut4", "cut", "Silk press", 90, 75, 3, { priceIsFrom: true, description: "Heat-protected, wrapped and pressed for movement." }),
+      s("cut5", "cut", "Fringe tidy", 15, 12, 4, { description: "Between cuts, for existing clients." }),
+      s("col1", "colour", "Root colour", 90, 75, 0),
+      s("col2", "colour", "Full head colour", 120, 110, 1, {
+        priceIsFrom: true,
+        description: "One rich, even shade from root to tip, with a bond-builder and gloss.",
+        imageUrl: photo("1638064432604-8da1fc75de09"),
+      }),
+      s("col3", "colour", "Gloss & tone", 45, 50, 2, { description: "Shine and a colour refresh between appointments." }),
+      s("col4", "colour", "Colour correction", 180, null, 3, { description: "Priced at your consultation, often over two sessions." }),
+      s("bl1", "blonde", "Signature balayage", 210, 195, 0, {
+        priceIsFrom: true,
+        description: "Hand-painted lightness that grows out softly. Includes toner, treatment and finish.",
+        imageUrl: photo("1554519934-e32b1629d9ee"),
+      }),
+      s("bl2", "blonde", "Face-framing highlights", 120, 120, 1),
+      s("bl3", "blonde", "Full head highlights", 180, 165, 2, { priceIsFrom: true }),
+      s("bl4", "blonde", "Toner refresh", 45, 45, 3),
+      s("cu1", "curl", "Curl cut & define", 105, 105, 0, {
+        description: "Cut dry, curl by curl, then washed and styled so you can see your pattern.",
+        imageUrl: photo("1712641966810-611ff1503c6d"),
+      }),
+      s("cu2", "curl", "Dry curl cut", 75, 80, 1),
+      s("cu3", "curl", "Wash & go", 60, 55, 2),
+      s("cu4", "curl", "Natural hair treatment & style", 90, 90, 3),
+      s("ex1", "ext", "Extensions consultation", 30, 20, 0, { description: "Colour match and plan. Comes off your fitting." }),
+      s("ex2", "ext", "Tape-in extensions", 180, 350, 1, {
+        priceIsFrom: true,
+        description: "Hand-tied tape-ins colour-matched to your hair, fitted and cut to blend.",
+        imageUrl: photo("1634449571017-5fecfd26ad76"),
+      }),
+      s("ex3", "ext", "Knotless braids", 300, 160, 2, { priceIsFrom: true, description: "Hair included. Mid-back length." }),
+      s("ex4", "ext", "Extensions maintenance", 120, 95, 3),
+      s("ca1", "care", "Bond repair treatment", 30, 35, 0, {
+        description: "Rebuilds strength after colour or heat. Add it to any appointment.",
+        imageUrl: photo("1634449571010-02389ed0f9b0"),
+      }),
+      s("ca2", "care", "Scalp detox", 45, 45, 1),
+      s("ca3", "care", "Deep moisture mask", 20, 25, 2),
+    ],
+    staff: [
+      {
+        ...person("at-p1", "Yewande Bello", "Founder · Curl specialist", "Opened Carmine in 2014. Cuts curls dry, shape first, and keeps Saturdays for curl cuts.", 0),
+        photoUrl: photo("1699220274995-a37956b7e43e"),
+        serviceIds: ["at-cu1", "at-cu2", "at-cut4"],
+      },
+      {
+        ...person("at-p2", "Ciara Moran", "Balayage & blonde", "Twelve years of hand-painted colour. Her own copper is the best advert we have.", 1),
+        photoUrl: photo("1586535850392-fa315922a1ea"),
+        serviceIds: ["at-bl1", "at-bl2", "at-col3"],
+      },
+      {
+        ...person("at-p3", "Mira Novak", "Colour director", "Rich brunettes, glosses and colour correction. She'll plan your colour a year ahead.", 2),
+        photoUrl: photo("1634510979979-4be6881d31bb"),
+        serviceIds: ["at-col2", "at-col4", "at-col1"],
+      },
+      {
+        ...person("at-p4", "Ruth Mensah", "Braids & extensions", "Knotless braids and tape-ins, blended so nobody can find the join.", 3),
+        photoUrl: photo("1614173968962-0e61c5ed196f"),
+        serviceIds: ["at-ex2", "at-ex3", "at-ex4"],
+      },
+    ],
+    hours: [
+      ...weekHours("10:00", "19:00", [1, 2]),
+      ...weekHours("10:00", "20:00", [3]),
+      ...weekHours("10:00", "18:00", [4]),
+      ...weekHours("09:00", "17:00", [5]),
+    ],
+    products: [],
+  };
+  data.business.email = "hello@carmine.example";
+  data.business.phone = "020 7946 0718";
+  data.business.address = { line1: "Bellenden Road", line2: "", city: "Peckham, London", postcode: "SE15", country: "GB" };
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText =
+    "Deposits are taken for appointments over two hours and come off your bill. Free changes up to 48 hours before your appointment; later cancellations and no-shows keep the deposit. Colour services need a patch test 48 hours ahead.";
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
+  atelier: atelierDemo,
   luxe: luxeDemo,
   salon: salonDemo,
   "hair-studio": hairStudioDemo,
@@ -514,6 +768,8 @@ export function demoSiteData(templateId: string): SiteData {
 export function seedableContent(templateId: string): SiteContent {
   const content = parseSiteContent(demoSiteData(templateId).business.content);
   if (content.reviews) content.reviews = { ...content.reviews, items: [] };
+  // Demo facts (ratings, founding year) are claims only the owner can make.
+  if (content.about) content.about = { ...content.about, facts: [] };
   if (content.contact) {
     const contact = { ...content.contact };
     delete contact.instagram;

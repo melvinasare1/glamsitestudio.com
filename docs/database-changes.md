@@ -1,3 +1,19 @@
+## Applied · `20261201170000_atelier_template`
+
+**What:** adds the `atelier` row to `public.templates`, allowing businesses to
+select the Atelier (flagship one-page hair salon) template. No existing rows or
+business content are changed.
+
+**File:** `supabase/migrations/20261201170000_atelier_template.sql`.
+**Undo:** `supabase/rollbacks/20261201170000_atelier_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; templates luxe, salon, barber, heavenly-massage, hair-studio (positions 0–4) | Row absent; same five templates |
+| Applied | 1 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 1 Dec 2026, same way, after staging verified |
+| Verified | `atelier` present at position 5, `is_active` true | `atelier` present at position 5, `is_active` true; Supabase history ends at `20261201170000_atelier_template` |
+
 ## Applied · production catch-up (1 Dec 2026)
 
 **What:** production was missing every migration after
