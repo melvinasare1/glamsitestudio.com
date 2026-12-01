@@ -473,7 +473,7 @@ export function BookingFlow(props: Props) {
         businessName={props.businessName}
         when={`${formatDayLong(slot.date)} at ${formatTime(slot.time)}`}
         serviceLine={`${service.name} · ${formatDuration(service.durationMinutes)} · ${formatServicePrice(service, currency)}`}
-        staffName={effectiveStaff === "any" ? "Anyone available" : chosenPerson && askStaff ? chosenPerson.name : null}
+        staffName={effectiveStaff === "any" ? "whoever is free" : chosenPerson && askStaff ? chosenPerson.name : null}
         amountDue={depositCents != null ? formatMoney(depositCents, currency) : null}
         fullPayment={props.paymentPolicy === "full"}
         autoConfirm={props.autoConfirm}
@@ -508,7 +508,8 @@ export function BookingFlow(props: Props) {
           </button>
         </div>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6">
+      {/* minmax(0,1fr) on phones too: an auto column lets long service names or the step row widen the page. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6">
         <div className="rounded-2xl border bg-white p-5 sm:p-8" style={{ borderColor: BORDER }} ref={panelRef}>
         {/* Header: heading + step tracker */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b pb-6" style={{ borderColor: BORDER }}>
@@ -564,7 +565,7 @@ export function BookingFlow(props: Props) {
                 </div>
               ) : null}
 
-              <div className="mt-5 grid gap-6">
+              <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6">
                 {visibleGroups.map((group) => (
                   <div key={group.category?.id ?? "other"}>
                     {categoryFilter === "all" && visibleGroups.length > 1 ? (
@@ -572,7 +573,7 @@ export function BookingFlow(props: Props) {
                         {group.category?.name ?? "Other services"}
                       </h3>
                     ) : null}
-                    <div className="grid gap-3">
+                    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
                       {group.services.map((item) => {
                         const selected = item.id === serviceId;
                         return (
@@ -633,7 +634,7 @@ export function BookingFlow(props: Props) {
           {activeKey === "staff" ? (
             <div>
               <h2 className="text-lg font-semibold">Who would you like to see?</h2>
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                 <PersonRow
                   name="Anyone available"
                   detail="Shows the most available times"
@@ -1104,7 +1105,7 @@ function DemoEnd({
         </span>
         <h1 className="mt-5 font-[family-name:var(--font-heading)] text-3xl leading-tight">This is where the demo stops</h1>
         <p className="mt-2 text-sm leading-6" style={{ color: SECONDARY }}>
-          {businessName} is a demo salon, so no appointment was booked and no payment was taken. Nothing was saved or emailed.
+          {businessName} is a demo business, so no appointment was booked and no payment was taken. Nothing was saved or emailed.
         </p>
       </div>
 

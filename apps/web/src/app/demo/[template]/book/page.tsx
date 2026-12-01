@@ -4,7 +4,6 @@ import { DEFAULT_BOOKING_RULES, safeTimeZone, weeklyBlocksFor, type BookingRules
 import { demoSiteData } from "@glamsite/shared/demo";
 import { sectionText } from "@glamsite/shared/site-content";
 import { getTemplate, isTemplateId } from "@glamsite/shared/templates";
-import type { StaffMember } from "@glamsite/shared/types";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { BookingFrame } from "@/components/booking/BookingFrame";
 import { ownerSignupHref } from "@/components/marketing/nav";
@@ -42,11 +41,10 @@ export default function DemoBookPage({ params, searchParams }: Props) {
 
   const bookable = services.filter((service) => service.isVisible && service.isBookable);
   // Demos without a team are one-person businesses: book with the owner, and skip the staff step.
-  const team: Pick<StaffMember, "id" | "name" | "role" | "photoUrl" | "isBookable" | "serviceIds">[] = staff.some(
-    (person) => person.isBookable
-  )
-    ? staff.filter((person) => person.isBookable)
-    : [{ id: "demo-owner", name: business.name, role: "", photoUrl: "", isBookable: true, serviceIds: [] }];
+  const bookableStaff = staff.filter((person) => person.isBookable);
+  const team = bookableStaff.length
+    ? bookableStaff.map(({ id, name, role, photoUrl, isBookable, serviceIds }) => ({ id, name, role, photoUrl, isBookable, serviceIds }))
+    : [{ id: "demo-owner", name: business.name, role: "", photoUrl: "", isBookable: true, serviceIds: [] as string[] }];
 
   return (
     <>
@@ -63,14 +61,7 @@ export default function DemoBookPage({ params, searchParams }: Props) {
           currency={business.currency}
           categories={categories}
           services={bookable}
-          staff={team.map((person) => ({
-            id: person.id,
-            name: person.name,
-            role: person.role,
-            photoUrl: person.photoUrl,
-            isBookable: person.isBookable,
-            serviceIds: person.serviceIds,
-          }))}
+          staff={team}
           policyText={DEMO_RULES.policyText}
           cancellationNoticeHours={DEMO_RULES.cancellationNoticeHours}
           autoConfirm={DEMO_RULES.autoConfirm}
