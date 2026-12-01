@@ -1,4 +1,4 @@
-## Not applied · `20261201110000_product_spin_and_details`
+## Partially applied · `20261201110000_product_spin_and_details`
 
 **What:** adds `products.spin_frames` (ordered image URLs for a 360° photo
 spin, at most 72) and `products.details` (a JSON array of label/value specs,
@@ -11,11 +11,12 @@ Revert the dashboard product form and Hair Studio code first.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Not checked | Not checked (retail tables not on production yet) |
-| Applied | **Not applied** | **Not applied** |
-| Verified | Pending | Pending |
+| Before | Columns absent; 0 products (1 Dec 2026) | Not applied: production has no `products` table, and is missing every migration from `20261102120000_booking_ui_extras` onwards |
+| Applied | 1 Dec 2026, by Claude through the Supabase connection | **Not applied** |
+| Verified | Both columns present with defaults `'{}'` / `'[]'`; `authenticated` can insert/update them, `anon` can select (existing table grants) | Pending |
+| Security advisor | Clean (only the existing `leads`/`rate_limits` no-policy notes and leaked-password protection warning) | Pending |
 
-## Not applied · `20261201100000_hair_studio_template`
+## Partially applied · `20261201100000_hair_studio_template`
 
 **What:** adds the `hair-studio` row to `public.templates`, allowing
 businesses to select the Hair Studio (3D wig try-on shop) template. No
@@ -26,9 +27,9 @@ existing rows or business content are changed.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Not checked | Not checked |
-| Applied | **Not applied** | **Not applied** |
-| Verified | Pending | Pending |
+| Before | Row absent; templates luxe, salon, barber, heavenly-massage | Row absent; same four templates |
+| Applied | 1 Dec 2026, by Claude through the Supabase connection | **Not applied** |
+| Verified | `hair-studio` present at position 4 | Pending |
 
 **Release gate:** same as Heavenly Massage: check migration history, apply to
 staging first, verify the row, then production. Until then `/demo/hair-studio`
