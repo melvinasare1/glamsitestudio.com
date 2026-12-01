@@ -1,4 +1,30 @@
-## Partially applied · `20261201110000_product_spin_and_details`
+## Applied · production catch-up (1 Dec 2026)
+
+**What:** production was missing every migration after
+`20261102090000_booking_core`, so it was brought level with staging. Applied
+in timestamp order, one migration per step, each from the repo file as-is,
+by Claude through the Supabase connection at the owner's request:
+
+`20261102120000_booking_ui_extras`, `20261103000000_hosting_tiers_and_email_quota`,
+`20261103010000_connect_charges_enabled`, `20261103020000_discount_codes`,
+`20261104000000_finance_extras`, `20261104010000_business_policies_and_terms`,
+`20261104020000_checkin_late_referrals`, `20261105000000_rate_limits`,
+`20261106000000_booking_addon_gate`, `20261107000000_business_preview_token`,
+`20261108000000_leads_call_at`, `20261109000000_platform_referrals`,
+`20261110000000_universal_payout_methods`, `20261111000000_appointment_deposit_events`,
+`20261130090000_grant_tax_rate_percent_update`, `20261130100000_retail_products`,
+`20261201100000_hair_studio_template`, `20261201110000_product_spin_and_details`.
+
+| | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- |
+| Before | History ended at `heavenly_massage_template`; no `businesses.tax_rate_percent`, no retail tables; 0 businesses, clients and appointments, so no data was at risk |
+| Applied | 1 Dec 2026, all 18 succeeded; Supabase history names match the file names |
+| Verified | `public` schema matches staging exactly: 267 columns, 47 policies and table grants have identical fingerprints, and every migration function's source matches. Production also has an `rls_auto_enable` function that staging doesn't; it isn't from a repo migration, predates this change and was left alone |
+| Security advisor | Clean (only the intended `leads`/`rate_limits` no-policy notes) |
+
+**Undo:** each migration's script in `supabase/rollbacks/`, newest first.
+
+## Applied · `20261201110000_product_spin_and_details`
 
 **What:** adds `products.spin_frames` (ordered image URLs for a 360° photo
 spin, at most 72) and `products.details` (a JSON array of label/value specs,
@@ -12,11 +38,11 @@ Revert the dashboard product form and Hair Studio code first.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Columns absent; 0 products (1 Dec 2026) | Not applied: production has no `products` table, and is missing every migration from `20261102120000_booking_ui_extras` onwards |
-| Applied | 1 Dec 2026, by Claude through the Supabase connection | **Not applied** |
-| Verified | Both columns present with defaults `'{}'` / `'[]'`; `authenticated` can insert/update them, `anon` can select (existing table grants) | Pending |
-| Security advisor | Clean (only the existing `leads`/`rate_limits` no-policy notes and leaked-password protection warning) | Pending |
+| Applied | 1 Dec 2026, by Claude through the Supabase connection | Applied 1 Dec 2026 (production catch-up, see the top entry) |
+| Verified | Both columns present with defaults `'{}'` / `'[]'`; `authenticated` can insert/update them, `anon` can select (existing table grants) | Verified in the production catch-up (see the top entry) |
+| Security advisor | Clean (only the existing `leads`/`rate_limits` no-policy notes and leaked-password protection warning) | Verified in the production catch-up (see the top entry) |
 
-## Partially applied · `20261201100000_hair_studio_template`
+## Applied · `20261201100000_hair_studio_template`
 
 **What:** adds the `hair-studio` row to `public.templates`, allowing
 businesses to select the Hair Studio (3D wig try-on shop) template. No
@@ -28,14 +54,10 @@ existing rows or business content are changed.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Row absent; templates luxe, salon, barber, heavenly-massage | Row absent; same four templates |
-| Applied | 1 Dec 2026, by Claude through the Supabase connection | **Not applied** |
-| Verified | `hair-studio` present at position 4 | Pending |
+| Applied | 1 Dec 2026, by Claude through the Supabase connection | Applied 1 Dec 2026 (production catch-up, see the top entry) |
+| Verified | `hair-studio` present at position 4 | Verified in the production catch-up (see the top entry) |
 
-**Release gate:** same as Heavenly Massage: check migration history, apply to
-staging first, verify the row, then production. Until then `/demo/hair-studio`
-works (it needs no database row), but a business can't switch to this template.
-
-## Partially applied · `20261130100000_retail_products`
+## Applied · `20261130100000_retail_products`
 
 **What:** adds `products`, `orders` and `order_items` tables for the retail
 add-on (sell wigs/extensions/hair-care alongside a booking site — not a new
@@ -58,15 +80,11 @@ tables.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Tables absent; confirmed via `information_schema.tables` | Not checked this session |
-| Applied | By Claude through the Supabase connection | **Not applied** — no retail-add-on code exists yet to deploy against it |
-| Verified | Inserted a test product/order/order_item scoped to the one live business, confirmed the composite FK and `on delete set null` (deleting the product nulled `order_items.product_id` while keeping `name_snapshot`/`price_cents_snapshot`), then deleted all three test rows — table counts back to 0 | Pending |
-| Security advisor | Clean (only the pre-existing `leads`/`rate_limits` no-policy notes and the unrelated leaked-password-protection warning) | Pending |
+| Applied | By Claude through the Supabase connection | Applied 1 Dec 2026 (production catch-up, see the top entry) |
+| Verified | Inserted a test product/order/order_item scoped to the one live business, confirmed the composite FK and `on delete set null` (deleting the product nulled `order_items.product_id` while keeping `name_snapshot`/`price_cents_snapshot`), then deleted all three test rows — table counts back to 0 | Verified in the production catch-up (see the top entry) |
+| Security advisor | Clean (only the pre-existing `leads`/`rate_limits` no-policy notes and the unrelated leaked-password-protection warning) | Verified in the production catch-up (see the top entry) |
 
-**Still to do:** apply to production once Stage D/E/F (dashboard CRUD,
-template wiring, checkout) actually ship code that uses these tables —
-no point creating empty tables there before then.
-
-## Partially applied · `20261130090000_grant_tax_rate_percent_update`
+## Applied · `20261130090000_grant_tax_rate_percent_update`
 
 **What:** grants `authenticated` UPDATE on `businesses.tax_rate_percent`.
 `20261104000000_finance_extras` added that column but never granted it, and
@@ -80,10 +98,8 @@ breaking every save on that page, not just the tax rate (currency included).
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Grant absent; any Business details save failed with `permission denied for table businesses` | Not checked this session |
-| Applied | By Claude through the Supabase connection | **Not applied** — blocked by this session's permission policy on production writes |
-| Verified | Changed country + saved via the dashboard UI; persisted after reload | Pending |
-
-**Still to do:** apply the same `grant update (tax_rate_percent) on public.businesses to authenticated;` to production, then update this entry.
+| Applied | By Claude through the Supabase connection | Applied 1 Dec 2026 (production catch-up, see the top entry) |
+| Verified | Changed country + saved via the dashboard UI; persisted after reload | Verified in the production catch-up (see the top entry) |
 
 ## Applied · `20261124190000_heavenly_massage_template`
 
@@ -163,7 +179,7 @@ since they insert into and read from it.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Checked via `list_migrations`: not applied | Not checked/applied in this session |
-| Applied | Same session, by Claude through the Supabase connection | Not applied yet |
+| Applied | Same session, by Claude through the Supabase connection | Applied 1 Dec 2026 (production catch-up, see the top entry) |
 | Name in history | `20261111000000_appointment_deposit_events` | — |
 | Verified | `select count(*) from appointment_deposit_events` succeeds (0 rows) | — |
 | Security advisor | Clean for the new table (only the same pre-existing, unrelated findings as above) | — |
@@ -195,7 +211,7 @@ pipeline first, since both read/write them.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Migration file existed in the repo (merged with the Earn feature) but was never applied; checked via `list_migrations` and `information_schema.tables` — no `platform_referral*` tables present | Not checked/applied in this session |
-| Applied | 10:59:35 UTC, history version `20261107105935`, by Claude through the Supabase connection | Not applied yet |
+| Applied | 10:59:35 UTC, history version `20261107105935`, by Claude through the Supabase connection | Applied 1 Dec 2026 (production catch-up, see the top entry) |
 | Name in history | `20261109000000_platform_referrals` | — |
 | Verified | `select count(*) from platform_referrals` succeeds (0 rows) | — |
 | Security advisor | Clean for the new tables (only pre-existing, unrelated findings: `leads` and `rate_limits` RLS-enabled-no-policy, and leaked-password-protection) | — |
@@ -233,7 +249,7 @@ details UI/actions first, since they read and write `method`/`identifier`/
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | `platform_referral_payout_details` had UK-only `account_number`/`sort_code` columns, applied as part of `20261109000000_platform_referrals` the same session | Not checked/applied in this session |
-| Applied | Same session, by Claude through the Supabase connection | Not applied yet |
+| Applied | Same session, by Claude through the Supabase connection | Applied 1 Dec 2026 (production catch-up, see the top entry) |
 | Name in history | `20261110000000_universal_payout_methods` | — |
 | Verified | `information_schema.columns` for the table shows `business_id, account_name, identifier, identifier_2, notes, updated_at, method` | — |
 | Security advisor | Re-checked clean after the change (same pre-existing unrelated findings as above) | — |
