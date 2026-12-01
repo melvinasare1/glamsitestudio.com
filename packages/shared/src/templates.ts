@@ -81,6 +81,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "exhibit",
+    name: "Exhibit",
+    tagline: "Your work, hung like a gallery show.",
+    description:
+      "A one-page site for contemporary hair studios that treat every cut as a piece of work. Big grotesk type on a gallery-white wall, your services hung on one line with their wall labels, and a price list laid out like an exhibition room sheet. One bold show colour carries every Book button.",
+    features: [
+      "Oversized opening with your best photo and a live 'open today' label",
+      "Services hung as works, then a price list you browse by room",
+      "Exhibition-style gallery with a full-screen viewer",
+      "Team, client words, visit details and booking one tap away",
+    ],
+    sections: ["hero", "services", "about", "gallery", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon", "barber"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",

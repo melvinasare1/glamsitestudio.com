@@ -1,0 +1,463 @@
+/*
+ * Exhibit: what Tailwind utilities can't say on their own. Colours come from
+ * the --ex-* variables ExhibitSite sets on .root (the owner's brand colours,
+ * recomputed for legibility).
+ */
+
+.root {
+  /* Positioned, so absolutely placed descendants (screen-reader text) are clipped with the page. */
+  position: relative;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --header: 60px;
+  font-family: var(--ex-font-sans);
+  background: var(--ex-wall);
+  color: var(--ex-ink);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --header: 68px;
+  }
+}
+
+.root ::selection {
+  background: var(--ex-show);
+  color: var(--ex-on-show);
+}
+
+.root :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.root input,
+.root textarea {
+  caret-color: var(--ex-show);
+}
+
+.root section[id] {
+  scroll-margin-top: var(--header);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Type ---------- */
+
+/* Wall vinyl: the heading face, set big and tight. */
+.vinyl {
+  font-family: var(--ex-heading);
+  font-weight: var(--ex-heading-weight);
+  letter-spacing: var(--ex-heading-tracking);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+/* Catalogue data: numbers, times, prices. */
+.mono {
+  font-family: var(--ex-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* ---------- Buttons and links ---------- */
+
+/* The show block: a square slab of the show colour with an arrow that travels on hover. */
+.block {
+  /* display comes from Tailwind (inline-flex in Block) so hidden / lg:flex can override it. */
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding: 0.875rem 1.125rem 0.875rem 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.block svg {
+  transition: transform 320ms var(--ease-out);
+}
+
+.block:active {
+  transform: scale(0.97);
+}
+
+.block[data-tone="show"] {
+  background: var(--ex-show);
+  color: var(--ex-on-show);
+}
+
+.block[data-tone="ink"] {
+  background: var(--ex-ink);
+  color: var(--ex-wall);
+}
+
+.block[data-tone="wall"] {
+  background: var(--ex-wall);
+  color: var(--ex-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .block:hover svg {
+    transform: translateX(4px);
+  }
+  .block[data-tone="show"]:hover {
+    background: var(--ex-show-deep);
+  }
+  .block[data-tone="ink"]:hover {
+    background: var(--ex-show);
+    color: var(--ex-on-show);
+  }
+  .block[data-tone="wall"]:hover {
+    background: #ffffff;
+  }
+}
+
+.textLink {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color 200ms ease, text-underline-offset 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .textLink:hover {
+    text-underline-offset: 0.42em;
+    text-decoration-color: var(--ex-show-text);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  transition: box-shadow 200ms ease;
+}
+
+.header[data-scrolled="true"] {
+  box-shadow: 0 1px 0 var(--ex-rule);
+}
+
+.navLink {
+  position: relative;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.55rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navLink:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* The phone index: a black floor plan of the page. */
+.sheet {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 220ms ease,
+    visibility 0s linear 220ms;
+}
+
+.sheet[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.sheet li {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.sheet[data-open="true"] li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 420ms var(--ease-out);
+  transition-delay: calc(40ms * var(--i, 0) + 60ms);
+}
+
+/* ---------- Hero: the work is hung ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hang {
+    animation: hang 1200ms var(--ease-out) both;
+  }
+  .hangImg {
+    animation: settle 1600ms var(--ease-out) both;
+  }
+  .rise {
+    animation: rise 900ms var(--ease-out) both;
+    animation-delay: calc(120ms + 90ms * var(--i, 0));
+  }
+  .labelIn {
+    animation: fade 700ms ease both;
+    animation-delay: 900ms;
+  }
+}
+
+@keyframes hang {
+  from {
+    transform: translateY(-28px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Works: the hang ---------- */
+
+.rail {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > li {
+  scroll-snap-align: start;
+}
+
+/* ---------- Photo frames ---------- */
+
+.frame img {
+  transition: transform 800ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .frame:hover img {
+    transform: scale(1.025);
+  }
+}
+
+/* ---------- Room sheet ---------- */
+
+.roomTab {
+  transition: color 200ms ease, opacity 200ms ease;
+}
+
+.roomTab[aria-selected="false"] {
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .roomTab[aria-selected="false"]:hover {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rehang .row {
+    animation: rise 520ms var(--ease-out) both;
+    animation-delay: calc(30ms * var(--i, 0));
+  }
+  .rehang .roomTitle {
+    animation: wipe 640ms var(--ease-in-out) both;
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.row {
+  transition: background-color 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: color-mix(in srgb, var(--ex-ink) 4%, transparent);
+  }
+}
+
+/* ---------- Gallery lightbox ---------- */
+
+.viewer {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ex-ink);
+  color: var(--ex-wall);
+}
+
+.viewer::backdrop {
+  background: var(--ex-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] {
+    animation: fade 260ms ease both;
+  }
+  .viewerImg {
+    animation: fade 380ms ease both;
+  }
+}
+
+/* ---------- Artists ---------- */
+
+.portrait {
+  transition: opacity 360ms ease;
+}
+
+/* ---------- FAQ ---------- */
+
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqIcon {
+  transition: transform 320ms var(--ease-out);
+}
+
+.faq[open] .faqIcon {
+  transform: rotate(45deg);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 360ms var(--ease-out),
+      content-visibility 360ms allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ---------- Map: a floor plan in the wall's greys ---------- */
+
+.map iframe {
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* ---------- Contact form, restyled in Exhibit's voice ---------- */
+
+.form {
+  --brand: var(--ex-show);
+  --accent: var(--ex-floor);
+}
+
+.form :global(input),
+.form :global(textarea) {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ex-ink) 35%, transparent);
+  background: transparent;
+  padding: 0.75rem 0;
+  font-size: 1rem;
+  color: inherit;
+  border-bottom-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.form :global(input:focus),
+.form :global(textarea:focus) {
+  border-color: currentColor;
+  box-shadow: 0 1px 0 currentColor;
+  outline: none;
+}
+
+.form :global(label) {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.form :global(button[type="submit"]) {
+  border-radius: 0;
+  min-height: 3.25rem;
+  padding: 0.875rem 1.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  background: var(--ex-ink);
+  color: var(--ex-wall);
+}
+
+.form :global(p[role="status"]) {
+  border-radius: 0;
+  background: var(--ex-wall);
+  font-size: 1rem;
+}

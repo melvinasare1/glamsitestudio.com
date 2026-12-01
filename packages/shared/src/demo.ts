@@ -740,8 +740,265 @@ function atelierDemo(): SiteData {
   return data;
 }
 
+/**
+ * Exhibit demo: "Section", a fictional cut, colour and texture studio in
+ * Ancoats, Manchester. Photos are free-licence Unsplash images (Unsplash
+ * License; Unsplash+ excluded) served from Unsplash's CDN, none shared with
+ * the Atelier demo. Facts and reviews are invented placeholders: the
+ * template labels them as samples in the demo and seedableContent strips them.
+ */
+function exhibitDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#2b30e8", accentColor: "#d9dad5", font: "modern", footerColor: "#121212" },
+    hero: {
+      tagline: "Cut, colour & texture studio · Ancoats, Manchester",
+      headline: "Your hair is the work.",
+      subheadline:
+        "Seven chairs on Blossom Street. No house look: we cut for how your hair grows and how you actually wear it, then show you how to do it yourself.",
+      image: photo("1619218533116-f050e7d91d91"),
+      ctaLabel: "Book a chair",
+    },
+    about: {
+      heading: "No house look",
+      body:
+        "Section opened in a former print works in 2017. We kept the tall windows and the track lights, painted everything white and hung our work on the walls, because good hair deserves to be looked at properly.\n\n" +
+        "Every appointment starts with fifteen minutes of talking and looking: how your hair grows, how you style it on a Tuesday, what you're bored of. Then we cut for that, not for a photo.\n\n" +
+        "We work across every texture, from fine and straight to 4C, and we'll tell you honestly when a colour needs two visits rather than one.",
+      image: photo("1781450090585-1a511b7066d9"),
+      facts: [
+        { value: "2017", label: "opened in a former print works" },
+        { value: "7 chairs", label: "and one long colour bar" },
+        { value: "Every texture", label: "fine, wavy, curly, coily, loc'd" },
+      ],
+    },
+    services: {
+      heading: "Services & prices",
+      intro: "Every price includes a consultation and a finish. Long or very thick hair can take longer; we'll confirm the price before we start.",
+    },
+    team: {
+      heading: "The stylists",
+      intro: "Book the person, or book the service and we'll pair you with whoever suits your hair best.",
+    },
+    gallery: {
+      heading: "Recent work",
+      images: [
+        { image: photo("1632765866070-3fadf25d3d5b"), caption: "Shaped afro, cut dry" },
+        { image: photo("1554555819-f722cb0c01c5"), caption: "Lived-in blonde, curtain fringe" },
+        { image: photo("1629857341572-95ab63bd5636"), caption: "Blunt bob with a heavy fringe" },
+        { image: photo("1648157963892-fa90a04e278b"), caption: "Shag cut with lilac panels" },
+        { image: photo("1579119159780-51419861f69f"), caption: "Curl cut, diffused" },
+        { image: photo("1614020863825-28a0bb7e3c3c"), caption: "Copper gloss, twisted back" },
+        { image: photo("1713845784497-fe3d7ed176d8"), caption: "Natural volume, rounded shape" },
+        { image: photo("1483908046566-7389784ef261"), caption: "Cornrows, straight back" },
+        { image: photo("1648010035195-6b0a56e14667"), caption: "Knotless braids, waist length" },
+        { image: photo("1611590027211-b954fd027b51"), caption: "Long layers on 3A curls" },
+        { image: photo("1568339434343-2a640a1a9946"), caption: "Skin fade with a design line" },
+      ],
+    },
+    reviews: {
+      heading: "Visitors' book",
+      items: [
+        {
+          quote:
+            "First stylist in ten years who asked how I actually do my hair in the morning. The cut still falls right two months later.",
+          name: "Hana K.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "Jade took me from box-dye black to copper over two visits and talked me out of doing it in one. Correct call.",
+          name: "Ellie R.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "My 4C hair has never been shaped this well. Cut dry, no shrinkage surprises.",
+          name: "Folake A.",
+          source: "Instagram",
+        },
+        {
+          quote: "Best skin fade in Manchester, and he actually listens to what you want.",
+          name: "Danny O.",
+          source: "Google",
+          rating: "5",
+        },
+      ],
+    },
+    booking: {
+      heading: "Pick a chair. We'll do the rest.",
+      body: "Pick a service, a stylist and a time in about a minute. Not sure what you need? Book a free fifteen-minute consultation.",
+      ctaLabel: "Book a chair",
+    },
+    faqs: {
+      heading: "Before your visit",
+      items: [
+        {
+          question: "It's my first appointment. What should I book?",
+          answer:
+            "If you know what you want, book it. If you don't, book a free consultation: fifteen minutes, no pressure, and we'll suggest the right service and stylist.",
+        },
+        {
+          question: "Do I need a consultation before colour?",
+          answer:
+            "For balayage, a big change or colour correction, yes. It includes a strand test, and we'll plan the time and price properly so there are no surprises on the day.",
+        },
+        {
+          question: "How should I arrive?",
+          answer:
+            "With your hair as you normally wear it, so we can see how it behaves. For curl cuts, come with it dry and unstyled if you can.",
+        },
+        {
+          question: "Do I need a patch test?",
+          answer: "Yes, for any colour service, at least 48 hours before. Pop in any time we're open; it takes five minutes.",
+        },
+        {
+          question: "Do you take a deposit?",
+          answer:
+            "Only for appointments over two hours, such as balayage, braids and extensions. It comes off your bill on the day.",
+        },
+        {
+          question: "What if I need to cancel or move my appointment?",
+          answer:
+            "Use the link in your confirmation email, or message us on WhatsApp. It's free up to 48 hours before; after that, or if you don't come, we keep the deposit.",
+        },
+        {
+          question: "Where are you, and can I park?",
+          answer:
+            "On Blossom Street in Ancoats, ten minutes' walk from Piccadilly station. There's pay-and-display parking on Henry Street and a bike rack outside the door.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Find the studio",
+      directions:
+        "Ten minutes' walk from Manchester Piccadilly, or two minutes from the New Islington tram stop. Step-free entrance; ring the bell by the blue door.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Ask us anything",
+      intro: "Questions about a colour, a quote for braids, or not sure what to book? Send a message and a stylist will reply.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+      whatsapp: "+44 7700 900582",
+    },
+    seo: {
+      description: "Section is a cut, colour and texture studio in Ancoats, Manchester, for every hair type.",
+    },
+  };
+
+  const c = (id: string, name: string, position: number) => category(`ex-${id}`, name, position);
+  const s = (
+    id: string,
+    cat: string,
+    name: string,
+    minutes: number,
+    pounds: number | null,
+    position: number,
+    extra: Partial<Service> = {}
+  ) => service(`ex-${id}`, `ex-${cat}`, name, minutes, pounds == null ? null : pounds * 100, position, extra);
+
+  const data: SiteData = {
+    business: demoBusiness("exhibit", "Section", content),
+    categories: [
+      c("cut", "Cuts & styling", 0),
+      c("colour", "Colour", 1),
+      c("blonde", "Balayage & blonde", 2),
+      c("texture", "Curls & texture", 3),
+      c("braids", "Braids & extensions", 4),
+      c("care", "Treatments", 5),
+    ],
+    services: [
+      s("cut1", "cut", "Restyle", 75, 78, 0, {
+        description: "A new shape from scratch, planned around how your hair grows and how you wear it.",
+        imageUrl: photo("1629857341643-e88fe6b60fef"),
+      }),
+      s("cut2", "cut", "Cut & finish", 60, 62, 1, { description: "Keep your shape sharp." }),
+      s("cut3", "cut", "Short cut & fade", 45, 38, 2, { description: "Clippers, scissors, neck line." }),
+      s("cut4", "cut", "Blow-dry", 45, 38, 3),
+      s("cut5", "cut", "Silk press", 90, 70, 4, { priceIsFrom: true }),
+      s("cut6", "cut", "Fringe trim", 15, 10, 5, { description: "Between cuts, for existing clients." }),
+      s("col1", "colour", "Root colour", 90, 72, 0),
+      s("col2", "colour", "All-over colour", 120, 105, 1, {
+        priceIsFrom: true,
+        description: "One rich shade from root to tip, with a bond-builder and gloss.",
+        imageUrl: photo("1752770720688-d2a181c69cb8"),
+      }),
+      s("col3", "colour", "Gloss", 45, 48, 2, { description: "Shine and a tone refresh." }),
+      s("col4", "colour", "Vivid colour", 180, 160, 3, { priceIsFrom: true, description: "Pinks, lilacs, blues. Lightening priced separately." }),
+      s("col5", "colour", "Colour correction", 180, null, 4, { description: "Priced at your consultation." }),
+      s("bl1", "blonde", "Balayage", 210, 190, 0, {
+        priceIsFrom: true,
+        description: "Hand-painted, soft at the root, so it grows out without a line.",
+        imageUrl: photo("1785456283212-338f5bc44d50"),
+      }),
+      s("bl2", "blonde", "Face-framing highlights", 120, 115, 1),
+      s("bl3", "blonde", "Full head highlights", 180, 160, 2, { priceIsFrom: true }),
+      s("bl4", "blonde", "Toner", 45, 42, 3),
+      s("tx1", "texture", "Curl cut", 90, 95, 0, {
+        description: "Cut dry, curl by curl, then washed and styled so you can see your pattern.",
+        imageUrl: photo("1664293282001-0363011a3cc9"),
+      }),
+      s("tx2", "texture", "Afro shape-up", 60, 55, 1),
+      s("tx3", "texture", "Wash & go", 60, 50, 2),
+      s("tx4", "texture", "Twist-out set", 90, 75, 3),
+      s("br1", "braids", "Knotless braids", 300, 165, 0, {
+        priceIsFrom: true,
+        description: "Hair included, mid-back length. Neat parts, no tension on your edges.",
+        imageUrl: photo("1613099084406-4b9140fc780a"),
+      }),
+      s("br2", "braids", "Cornrows", 90, 60, 1, { priceIsFrom: true }),
+      s("br3", "braids", "Tape-in extensions", 180, 340, 2, { priceIsFrom: true, description: "Colour-matched, fitted and cut to blend." }),
+      s("br4", "braids", "Extensions consultation", 30, 0, 3, { description: "Colour match and plan. Free." }),
+      s("ca1", "care", "Bond repair", 30, 32, 0, {
+        description: "Rebuilds strength after colour or heat. Add it to any appointment.",
+        imageUrl: photo("1787880172059-1c52decb1ca9"),
+      }),
+      s("ca2", "care", "Scalp treatment", 45, 42, 1),
+      s("ca3", "care", "Steam & moisture", 30, 28, 2),
+    ],
+    staff: [
+      {
+        ...person("ex-p1", "Nadia Okafor", "Founder · Texture", "Opened Section in 2017. Cuts curls and coils dry, and keeps Saturdays for curl cuts.", 0),
+        photoUrl: photo("1612928414075-bc722ade44f1"),
+        serviceIds: ["ex-tx1", "ex-tx2", "ex-cut1"],
+      },
+      {
+        ...person("ex-p2", "Jade Whitworth", "Colour director", "Vivids, coppers and corrections. Will happily talk you out of a colour that won't suit your routine.", 1),
+        photoUrl: photo("1506863530036-1efeddceb993"),
+        serviceIds: ["ex-col2", "ex-col4", "ex-col5"],
+      },
+      {
+        ...person("ex-p3", "Tomasz Lis", "Cuts & fades", "Short hair, sharp lines, clean necks. Trained in barbering, stayed for the scissor work.", 2),
+        photoUrl: photo("1578390432942-d323db577792"),
+        serviceIds: ["ex-cut3", "ex-cut1", "ex-cut2"],
+      },
+      {
+        ...person("ex-p4", "Amara Diallo", "Braids & extensions", "Knotless, cornrows and tape-ins. Neat parts, gentle on edges, never rushed.", 3),
+        photoUrl: photo("1673470907547-1c0c6a996095"),
+        serviceIds: ["ex-br1", "ex-br2", "ex-br3"],
+      },
+    ],
+    hours: [
+      ...weekHours("10:00", "19:00", [1, 2, 4]),
+      ...weekHours("10:00", "20:00", [3]),
+      ...weekHours("09:00", "17:00", [5]),
+    ],
+    products: [],
+  };
+  data.business.email = "studio@section.example";
+  data.business.phone = "0161 496 0734";
+  data.business.address = { line1: "3 Blossom Street", line2: "", city: "Ancoats, Manchester", postcode: "M4 6AJ", country: "GB" };
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText =
+    "Deposits are taken for appointments over two hours and come off your bill. Free changes up to 48 hours before your appointment; later cancellations and no-shows keep the deposit. Colour services need a patch test 48 hours ahead.";
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
+  exhibit: exhibitDemo,
   luxe: luxeDemo,
   salon: salonDemo,
   "hair-studio": hairStudioDemo,

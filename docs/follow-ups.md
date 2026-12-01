@@ -208,3 +208,16 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 - **"Book with {stylist}" opens the general booking link**; it can't
   preselect the stylist. Trigger: platform booking (`/book`) accepts a staff
   id in the URL.
+
+## Deferred after the Exhibit template
+
+- ~~**Exhibit's catalogue row isn't in staging or production yet.**~~ Done
+  1 Dec 2026: applied to both (see `docs/database-changes.md`).
+- **Exhibit isn't on the marketing home page or footer.** The home page shows
+  six templates, 3 to a row; a seventh breaks the grid. Trigger: decide
+  whether Exhibit replaces Barbershop (still the starter layout) there.
+- **Exhibit demo photos are hot-linked from Unsplash's CDN** (free licence,
+  none shared with Atelier). Same trigger as Atelier's.
+- **The services hang heading ("What we do") is fixed template copy**, not
+  an owner field, like Atelier's "What we're known for". Trigger: an owner
+  asks to rename it; then it needs a shared schema field, not a template one.

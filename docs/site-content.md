@@ -18,7 +18,7 @@ is `packages/shared/src/site-content.ts`; this page explains it.
 | --- | --- | --- |
 | Brand (always on) | Logo, main colour, accent colour, font style | Website editor |
 | Top of page | Headline, line under it, main photo, phone photo, button text | Website editor |
-| About | Heading, your story, photo, up to 4 key facts (fact + what it means; shown by Atelier) | Website editor |
+| About | Heading, your story, photo, up to 4 key facts (fact + what it means; shown by Atelier and Exhibit) | Website editor |
 | Services | Heading, intro | Services page: categories, name, duration, price (or "from" price), description, show on site, bookable online |
 | Team | Heading, intro | Team page: name, role, bio, photo, services they do |
 | Gallery | Heading, up to 24 photos with captions | Website editor |
