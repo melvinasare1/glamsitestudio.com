@@ -14,6 +14,7 @@
     "./format": "./src/format.ts",
     "./mappers": "./src/mappers.ts",
     "./rate-limit": "./src/rate-limit.ts",
+    "./shop": "./src/shop.ts",
     "./site-content": "./src/site-content.ts",
     "./stripe": "./src/stripe.ts",
     "./templates": "./src/templates.ts",

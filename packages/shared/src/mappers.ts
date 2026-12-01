@@ -30,6 +30,7 @@ import type {
   PlatformReferralPayoutDetails,
   PlatformReferralStatus,
   Product,
+  ProductDetail,
   ReferralStatus,
   Service,
   ServiceCategory,
@@ -180,6 +181,18 @@ export function serviceFromRow(row: Row): Service {
   };
 }
 
+/** Tolerant parse of products.details: keeps only {label, value} string pairs. */
+function productDetails(value: unknown): ProductDetail[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const { label, value: text } = item as { label?: unknown; value?: unknown };
+    return typeof label === "string" && typeof text === "string" && label.trim() && text.trim()
+      ? [{ label: label.trim(), value: text.trim() }]
+      : [];
+  });
+}
+
 export function productFromRow(row: Row): Product {
   return {
     id: str(row.id),
@@ -191,6 +204,8 @@ export function productFromRow(row: Row): Product {
     currency: str(row.currency, "GBP"),
     thumbnailUrl: str(row.thumbnail_url),
     modelUrl: strOrNull(row.model_url),
+    spinFrames: Array.isArray(row.spin_frames) ? row.spin_frames.filter((url): url is string => typeof url === "string" && url !== "") : [],
+    details: productDetails(row.details),
     isActive: bool(row.is_active, true),
     position: int(row.position),
     createdAt: str(row.created_at),

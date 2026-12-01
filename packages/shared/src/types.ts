@@ -370,11 +370,17 @@ export type Product = {
   thumbnailUrl: string;
   /** Path to a 3D try-on model, or null if this product has no try-on experience. */
   modelUrl: string | null;
+  /** 360° photo spin: ordered frame URLs, frame 0 facing front, then clockwise in even steps. Empty if none. */
+  spinFrames: string[];
+  /** Specs shown with the product, e.g. Length: 24". */
+  details: ProductDetail[];
   isActive: boolean;
   position: number;
   createdAt: string;
   updatedAt: string;
 };
+
+export type ProductDetail = { label: string; value: string };
 
 export type OrderStatus = "pending" | "paid" | "fulfilled" | "refunded" | "cancelled";
 

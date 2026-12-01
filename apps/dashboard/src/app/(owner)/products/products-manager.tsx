@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- public storage URLs at unknown sizes */
 import { useState } from "react";
-import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { Product } from "@glamsite/shared/types";
 import { ImageInput } from "@/components/editor/image-input";
@@ -16,6 +16,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { centsToInput } from "@/lib/order";
 import { useAction } from "@/lib/use-action";
 import { deleteProduct, moveProduct, saveProduct, type ProductInput } from "./actions";
+import { SpinVideoInput } from "./spin-video-input";
+
+const MAX_DETAILS = 12;
+const DETAIL_HINTS = ["Length", "Texture", "Lace", "Density", "Cap size"];
 
 function toDraft(product: Product | null): ProductInput {
   return {
@@ -26,6 +30,8 @@ function toDraft(product: Product | null): ProductInput {
     price: centsToInput(product?.priceCents ?? null),
     thumbnailUrl: product?.thumbnailUrl ?? "",
     modelUrl: product?.modelUrl ?? "",
+    spinFrames: product?.spinFrames ?? [],
+    details: product?.details ?? [],
     isActive: product?.isActive ?? true,
   };
 }
@@ -82,6 +88,7 @@ export function ProductsManager({
                 </div>
                 <div className="flex gap-1.5">
                   {!product.isActive ? <Badge variant="outline">Draft</Badge> : null}
+                  {product.spinFrames.length ? <Badge variant="outline">360°</Badge> : null}
                   {product.modelUrl ? <Badge variant="outline">3D try-on</Badge> : null}
                 </div>
                 <div className="flex gap-0.5">
@@ -135,7 +142,7 @@ export function ProductsManager({
                 <SheetDescription>What clients see in your shop.</SheetDescription>
               </SheetHeader>
               <div className="grid gap-5 px-4">
-                <Field label="Photo" description="Shown as the product thumbnail.">
+                <Field label="Photo" description="Shown as the product thumbnail. For wigs, a PNG with the background removed looks best on Hair Studio. On iPhone, long-press the subject in Photos to lift it out.">
                   <ImageInput businessId={businessId} value={draft.thumbnailUrl} aspect="square" onChange={(url) => set("thumbnailUrl", url)} />
                 </Field>
                 <Field id="prd-name" label="Name">
@@ -149,6 +156,58 @@ export function ProductsManager({
                 </Field>
                 <Field id="prd-description" label="Description" description="Optional. Shown on the product page.">
                   <Textarea id="prd-description" maxLength={600} value={draft.description} onChange={(event) => set("description", event.target.value)} />
+                </Field>
+                <Field
+                  label="360° view"
+                  description="Optional. Film the wig turning exactly once (on a mannequin on a lazy Susan, or a model turning slowly), 10–15 seconds. We take 36 frames from it."
+                >
+                  <SpinVideoInput businessId={businessId} value={draft.spinFrames} onChange={(frames) => set("spinFrames", frames)} disabled={pending} />
+                </Field>
+                <Field label="Details" description="Optional specs shown with the product, e.g. Length: 24 inches.">
+                  <div className="grid gap-2">
+                    {draft.details.map((row, index) => (
+                      <div key={index} className="flex gap-2">
+                        <Input
+                          aria-label={`Detail ${index + 1} label`}
+                          maxLength={40}
+                          value={row.label}
+                          placeholder={DETAIL_HINTS[index] ?? "Label"}
+                          onChange={(event) =>
+                            set("details", draft.details.map((item, i) => (i === index ? { ...item, label: event.target.value } : item)))
+                          }
+                          className="w-32 shrink-0"
+                        />
+                        <Input
+                          aria-label={`Detail ${index + 1} value`}
+                          maxLength={80}
+                          value={row.value}
+                          onChange={(event) =>
+                            set("details", draft.details.map((item, i) => (i === index ? { ...item, value: event.target.value } : item)))
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Remove detail ${index + 1}`}
+                          onClick={() => set("details", draft.details.filter((_, i) => i !== index))}
+                        >
+                          <XIcon />
+                        </Button>
+                      </div>
+                    ))}
+                    {draft.details.length < MAX_DETAILS ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="justify-self-start"
+                        onClick={() => set("details", [...draft.details, { label: "", value: "" }])}
+                      >
+                        <PlusIcon /> Add a detail
+                      </Button>
+                    ) : null}
+                  </div>
                 </Field>
                 <Field
                   id="prd-model"

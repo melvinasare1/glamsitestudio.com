@@ -99,6 +99,25 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "hair-studio",
+    name: "Hair Studio",
+    tagline: "A full-screen try-on shop for wigs.",
+    description:
+      "For salons that sell wigs. The whole page is the shop: your wigs stand on a turning ring, each worn by a real person in its product photo. Clients turn through them, add care products to complete the look and check out. Wigs with a 3D model can also be viewed in 3D. Booking and contact stay one click away.",
+    features: [
+      "Your wigs on a turning ring, worn by real people",
+      "Complete-the-look panel with your other products",
+      "Basket and secure checkout to your own Stripe account",
+      "Optional 3D view for wigs with a 3D model",
+    ],
+    // The page is the shop. Hero supplies the heading and intro over the
+    // try-on stage; booking and contact are header links, not scrolled sections.
+    sections: ["hero", "shop", "booking", "contact"],
+    businessTypes: ["salon", "lash-brow"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "barber",
     name: "Barber",
     tagline: "For barbershops and men's grooming.",

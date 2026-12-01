@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { dbError, fail, ownerContext, type ActionResult } from "@/lib/business";
 import { moveRow, parsePrice } from "@/lib/order";
+import type { ProductDetail } from "@glamsite/shared/types";
 
 export type ProductInput = {
   id?: string;
@@ -12,8 +13,13 @@ export type ProductInput = {
   price: string;
   thumbnailUrl: string;
   modelUrl: string;
+  spinFrames: string[];
+  details: ProductDetail[];
   isActive: boolean;
 };
+
+const MAX_SPIN_FRAMES = 72;
+const MAX_DETAILS = 12;
 
 const done = (): ActionResult => {
   revalidatePath("/products");
@@ -37,6 +43,14 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult> {
     currency: ctx.business.currency,
     thumbnail_url: input.thumbnailUrl.trim().slice(0, 2000),
     model_url: input.modelUrl.trim().slice(0, 2000) || null,
+    spin_frames: (Array.isArray(input.spinFrames) ? input.spinFrames : [])
+      .filter((url) => typeof url === "string" && /^https?:\/\//.test(url) && url.length <= 2000)
+      .slice(0, MAX_SPIN_FRAMES),
+    // Empty rows are dropped; the rest are trimmed to the column's limits.
+    details: (Array.isArray(input.details) ? input.details : [])
+      .map((row) => ({ label: String(row?.label ?? "").trim().slice(0, 40), value: String(row?.value ?? "").trim().slice(0, 80) }))
+      .filter((row) => row.label && row.value)
+      .slice(0, MAX_DETAILS),
     is_active: input.isActive,
   };
 

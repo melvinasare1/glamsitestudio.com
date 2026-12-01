@@ -3,6 +3,12 @@
 For the retail add-on's 3D wig try-on viewer (`apps/web/src/components/try-on/`). Read this before
 producing a base head/bust model or a wig model for the viewer.
 
+## Where 3D is used
+
+The Salon shop's "Try it on" button and Hair Studio's optional "View in 3D" button. Hair Studio's
+ring itself shows each wig's product photo (a person wearing it), not 3D, because realistic people
+and hair need a 3D artist per wig. Only build a 3D model to this spec for wigs worth that cost.
+
 ## Shared convention
 
 Every model shares one coordinate frame so a wig loads and attaches with zero per-product offset:

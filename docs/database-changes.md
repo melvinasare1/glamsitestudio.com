@@ -1,3 +1,39 @@
+## Not applied · `20261201110000_product_spin_and_details`
+
+**What:** adds `products.spin_frames` (ordered image URLs for a 360° photo
+spin, at most 72) and `products.details` (a JSON array of label/value specs,
+at most 12) for the Hair Studio template. Additive; existing table grants and
+RLS policies already cover new columns.
+
+**File:** `supabase/migrations/20261201110000_product_spin_and_details.sql`.
+**Undo:** `supabase/rollbacks/20261201110000_product_spin_and_details.down.sql`.
+Revert the dashboard product form and Hair Studio code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Not checked | Not checked (retail tables not on production yet) |
+| Applied | **Not applied** | **Not applied** |
+| Verified | Pending | Pending |
+
+## Not applied · `20261201100000_hair_studio_template`
+
+**What:** adds the `hair-studio` row to `public.templates`, allowing
+businesses to select the Hair Studio (3D wig try-on shop) template. No
+existing rows or business content are changed.
+
+**File:** `supabase/migrations/20261201100000_hair_studio_template.sql`.
+**Undo:** `supabase/rollbacks/20261201100000_hair_studio_template.down.sql`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Not checked | Not checked |
+| Applied | **Not applied** | **Not applied** |
+| Verified | Pending | Pending |
+
+**Release gate:** same as Heavenly Massage: check migration history, apply to
+staging first, verify the row, then production. Until then `/demo/hair-studio`
+works (it needs no database row), but a business can't switch to this template.
+
 ## Partially applied · `20261130100000_retail_products`
 
 **What:** adds `products`, `orders` and `order_items` tables for the retail
