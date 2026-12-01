@@ -4,7 +4,7 @@ import { SitePreview } from "./SitePreview";
 /** The 3 live templates. Each is a real template rendered with demo content. */
 const CARDS: { name: string; templateId: string }[] = [
   { name: "Hair Salon", templateId: "luxe" },
-  { name: "Barbershop", templateId: "barber" },
+  { name: "Wig Boutique", templateId: "hair-studio" },
   { name: "Massage & Wellness", templateId: "heavenly-massage" },
 ];
 
