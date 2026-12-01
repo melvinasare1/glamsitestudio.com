@@ -64,6 +64,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "atelier",
+    name: "Atelier",
+    tagline: "An editorial one-page site for colour, cut and curl studios.",
+    description:
+      "A fashion-led single-page site for independent hair salons of every texture. One bold brand colour carries the page, your work leads, and the price menu is built to be read on a phone: each category gets its own colour as clients switch between them. Booking is one tap from every screen.",
+    features: [
+      "Campaign-style opening with your best photo",
+      "Signature services, then a full price menu by category",
+      "Curated gallery, team with specialities, client reviews",
+      "Booking bar that follows clients on their phone",
+    ],
+    sections: ["hero", "services", "about", "team", "gallery", "reviews", "booking", "faqs", "visit", "contact"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",

@@ -17,9 +17,12 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Templates",
     links: [
+      { href: "/demo/atelier", label: "Colour & Curl Studio" },
       { href: "/demo/luxe", label: "Hair Salon" },
+      { href: "/demo/salon", label: "Beauty Salon" },
       { href: "/demo/hair-studio", label: "Wig Boutique" },
       { href: "/demo/heavenly-massage", label: "Massage & Wellness" },
+      { href: "/demo/barber", label: "Barbershop" },
       { href: "/#templates", label: "View all templates" },
     ],
   },

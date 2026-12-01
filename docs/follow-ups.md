@@ -189,3 +189,22 @@ in a chat. Include:
 3. **Trigger** to build it, if there is one. If there isn't, say so.
 
 Keep resolved items in place and mark them done, so we don't rediscover them.
+
+## Deferred after the Atelier template
+
+- ~~**Atelier's catalogue row isn't in staging or production yet.**~~ Done
+  1 Dec 2026: applied to both (see `docs/database-changes.md`).
+- ~~**Atelier isn't on the marketing home page or footer.**~~ Done
+  1 Dec 2026: the home page now shows all six templates, 3 to a row.
+- **Home page cards that look unfinished:** Barbershop still renders the
+  plain starter layout, and Wig Boutique's demo has no wig photos yet
+  (`docs/hair-studio-demo-photos.md`). Trigger: before promoting either.
+- **"View all templates" on the home page links to `/demo/salon`**, though
+  every template now shows in the gallery above it. Trigger: next home page
+  edit; point it at `#templates` or remove it.
+- **Atelier demo photos are hot-linked from Unsplash's CDN** (free licence).
+  Trigger: if Unsplash ever removes one, or we want a gallery thumbnail
+  rendered from the demo; then copy a set into `public/templates/atelier/`.
+- **"Book with {stylist}" opens the general booking link**; it can't
+  preselect the stylist. Trigger: platform booking (`/book`) accepts a staff
+  id in the URL.
