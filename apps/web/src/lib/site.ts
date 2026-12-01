@@ -4,6 +4,7 @@ import {
   businessFromRow,
   categoryFromRow,
   openingHoursFromRow,
+  productFromRow,
   serviceFromRow,
   staffFromRow,
 } from "@glamsite/shared/mappers";
@@ -21,7 +22,7 @@ function publicClient(): SupabaseClient | null {
 
 async function loadSections(supabase: SupabaseClient, slug: string, row: Record<string, unknown>): Promise<SiteData> {
   const businessId = row.id as string;
-  const [categories, services, staff, hours] = await Promise.all([
+  const [categories, services, staff, hours, products] = await Promise.all([
     supabase.from("service_categories").select("*").eq("business_id", businessId).order("position"),
     supabase.from("services").select("*").eq("business_id", businessId).eq("is_visible", true).order("position"),
     supabase
@@ -31,9 +32,10 @@ async function loadSections(supabase: SupabaseClient, slug: string, row: Record<
       .eq("is_visible", true)
       .order("position"),
     supabase.from("opening_hours").select("*").eq("business_id", businessId).order("weekday").order("opens_at"),
+    supabase.from("products").select("*").eq("business_id", businessId).eq("is_active", true).order("position"),
   ]);
 
-  for (const result of [categories, services, staff, hours]) {
+  for (const result of [categories, services, staff, hours, products]) {
     if (result.error) console.error("[site] section load failed", { slug, error: result.error.message });
   }
 
@@ -48,6 +50,7 @@ async function loadSections(supabase: SupabaseClient, slug: string, row: Record<
     services: (services.data ?? []).map(serviceFromRow),
     staff: (staff.data ?? []).map(staffFromRow),
     hours: (hours.data ?? []).map(openingHoursFromRow),
+    products: (products.data ?? []).map(productFromRow),
   };
 }
 

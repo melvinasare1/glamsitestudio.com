@@ -4,6 +4,7 @@ import { LuxeSite } from "./luxe/LuxeSite";
 import { SalonSite } from "./salon/SalonSite";
 import { StarterSite } from "./starter/StarterSite";
 import { HeavenlyMassageSite } from "./heavenly-massage/HeavenlyMassageSite";
+import { HairStudioSite } from "./hair-studio/HairStudioSite";
 
 type SiteComponent = (props: { data: SiteData; demo?: boolean }) => React.ReactNode;
 
@@ -16,6 +17,7 @@ const SITE_COMPONENTS: Record<string, SiteComponent> = {
   salon: SalonSite,
   barber: StarterSite,
   "heavenly-massage": HeavenlyMassageSite,
+  "hair-studio": HairStudioSite,
 };
 
 export function SiteRenderer({ data, demo = false }: { data: SiteData; demo?: boolean }) {

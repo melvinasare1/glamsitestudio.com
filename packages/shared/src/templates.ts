@@ -39,7 +39,10 @@ export type TemplateDefinition = {
   priceCents: number;
 };
 
-const ALL_PAGE_SECTIONS = SECTION_KEYS.filter((key) => key !== "brand" && key !== "seo");
+// "shop" is opt-in per template (currently just salon), not part of every
+// multipage template's default set -- see templateShowsSection and the
+// salon entry below.
+const ALL_PAGE_SECTIONS = SECTION_KEYS.filter((key) => key !== "brand" && key !== "seo" && key !== "shop");
 
 export const TEMPLATES: TemplateDefinition[] = [
   {
@@ -70,8 +73,10 @@ export const TEMPLATES: TemplateDefinition[] = [
       "Every section: services, team, gallery, FAQs and more",
       "Works for one stylist or a full team",
       "Online booking built in",
+      "Optional shop section with 3D wig try-on",
     ],
-    sections: ALL_PAGE_SECTIONS,
+    // Only template with the retail shop section for now -- see ALL_PAGE_SECTIONS.
+    sections: ["hero", "about", "services", "shop", "team", "gallery", "reviews", "faqs", "visit", "contact", "booking"],
     businessTypes: ["salon", "nails", "lash-brow", "makeup"],
     tier: "multipage",
     priceCents: 0,
@@ -90,6 +95,25 @@ export const TEMPLATES: TemplateDefinition[] = [
     ],
     sections: ["hero", "services", "about", "reviews", "visit", "faqs", "booking", "contact"],
     businessTypes: ["spa"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
+    id: "hair-studio",
+    name: "Hair Studio",
+    tagline: "A full-screen try-on shop for wigs.",
+    description:
+      "For salons that sell wigs. The whole page is the shop: your wigs stand on a turning ring, each worn by a real person in its product photo. Clients turn through them, add care products to complete the look and check out. Wigs with a 3D model can also be viewed in 3D. Booking and contact stay one click away.",
+    features: [
+      "Your wigs on a turning ring, worn by real people",
+      "Complete-the-look panel with your other products",
+      "Basket and secure checkout to your own Stripe account",
+      "Optional 3D view for wigs with a 3D model",
+    ],
+    // The page is the shop. Hero supplies the heading and intro over the
+    // try-on stage; booking and contact are header links, not scrolled sections.
+    sections: ["hero", "shop", "booking", "contact"],
+    businessTypes: ["salon", "lash-brow"],
     tier: "single-page",
     priceCents: 0,
   },

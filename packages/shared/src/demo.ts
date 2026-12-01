@@ -4,7 +4,7 @@
  */
 import { parseSiteContent, type SiteContent } from "./site-content";
 import { getTemplate } from "./templates";
-import type { Business, OpeningHours, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
+import type { Business, OpeningHours, Product, ProductDetail, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
 
 const DEMO_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -81,6 +81,33 @@ function person(id: string, name: string, role: string, bio: string, position: n
     isBookable: true,
     position,
     serviceIds: [],
+  };
+}
+
+function product(
+  id: string,
+  name: string,
+  priceCents: number,
+  position: number,
+  extra: Partial<Product> = {}
+): Product {
+  return {
+    id,
+    businessId: DEMO_ID,
+    name,
+    description: "",
+    category: "",
+    priceCents,
+    currency: "GBP",
+    thumbnailUrl: "",
+    modelUrl: null,
+    spinFrames: [],
+    details: [],
+    isActive: true,
+    position,
+    createdAt: "",
+    updatedAt: "",
+    ...extra,
   };
 }
 
@@ -197,6 +224,7 @@ function luxeDemo(): SiteData {
       person("p3", "Nia", "Colourist", "Expert in colour, custom treatments and hair transformations.", 2),
     ],
     hours: [...weekHours("09:00", "19:00", [1, 2, 3, 4]), ...weekHours("09:00", "17:00", [5])],
+    products: [],
   };
   data.business.address = { line1: "123 High Road", line2: "", city: "London", postcode: "N15 4AB", country: "GB" };
   data.business.email = "hello@luxehair.example";
@@ -220,6 +248,7 @@ function salonDemo(): SiteData {
       image: "/templates/salon/about.jpg",
     },
     services: { heading: "Services & prices", intro: "Every appointment starts with a consultation." },
+    shop: { heading: "Shop", intro: "Take the salon home with you, or try a wig on before you buy." },
     team: { heading: "Meet the team" },
     gallery: {
       heading: "Recent work",
@@ -269,6 +298,11 @@ function salonDemo(): SiteData {
       person("p3", "Grace", "Stylist", "Precision cuts and long-lasting blow dries.", 2),
     ],
     hours: [...weekHours("09:00", "18:00", [1, 2, 4]), ...weekHours("10:00", "20:00", [3]), ...weekHours("09:00", "17:00", [5])],
+    products: [
+      product("pr1", "Bob wig", 4999, 0, { category: "Wigs", modelUrl: "/models/wigs/bob/wig.glb" }),
+      product("pr2", "Long wave wig", 6999, 1, { category: "Wigs", modelUrl: "/models/wigs/long-wave/wig.glb" }),
+      product("pr3", "Silk press spray", 1499, 2, { category: "Hair care" }),
+    ],
   };
 }
 
@@ -316,6 +350,7 @@ function barberDemo(): SiteData {
       person("p2", "Kofi", "Barber", "Fades and designs.", 1),
     ],
     hours: [...weekHours("09:00", "19:00", [0, 1, 2, 3, 4]), ...weekHours("08:00", "18:00", [5]), ...weekHours("10:00", "16:00", [6])],
+    products: [],
   };
 }
 
@@ -399,14 +434,63 @@ function heavenlyMassageDemo(): SiteData {
       ...weekHours("10:00", "18:00", [5]),
       ...weekHours("10:00", "16:00", [6]),
     ],
+    products: [],
   };
   data.business.email = "hello@heavenlymassage.example";
   return data;
 }
 
+function hairStudioDemo(): SiteData {
+  const content: SiteContent = {
+    brand: { primaryColor: "#1c1714", accentColor: "#efe9e1", font: "elegant" },
+    hero: {
+      tagline: "Free UK delivery on every wig · Try before you buy",
+      headline: "Find your look.",
+      subheadline: "Five wigs, worn and ready. Turn the ring to find yours.",
+    },
+    shop: { heading: "The pieces", intro: "Complete the look" },
+    booking: { heading: "Want it fitted?", body: "Book a wig fitting and we'll cut and style it to you.", ctaLabel: "Book a fitting" },
+    contact: { heading: "Get in touch", instagram: "https://instagram.com/" },
+    seo: { description: "Wigs to see on before you buy, from Crown & Co, London." },
+  };
+  // Demo photos: AI-generated pictures of fictional women, cut out of their
+  // background (apps/web/scripts/prepare-look-photos.swift). Each wig has a
+  // portrait for the ring and 8 turnaround frames for its 360° spin.
+  // docs/hair-studio-demo-photos.md has the prompts.
+  const dir = "/templates/hair-studio";
+  const spin = (slug: string) => Array.from({ length: 8 }, (_, i) => `${dir}/${slug}/spin-${i}.png`);
+  const specs = (...rows: [string, string][]) => rows.map(([label, value]) => ({ label, value }));
+  const wig = (id: string, name: string, priceCents: number, position: number, slug: string, description: string, details: ProductDetail[]) =>
+    product(id, name, priceCents, position, {
+      category: "Wigs",
+      thumbnailUrl: `${dir}/${slug}/look.png`,
+      spinFrames: spin(slug),
+      description,
+      details,
+    });
+  return {
+    business: demoBusiness("hair-studio", "Crown & Co", content),
+    categories: [category("c1", "Fittings", 0)],
+    services: [service("s1", "c1", "Wig fitting & style", 60, 4500, 0)],
+    staff: [],
+    hours: [...weekHours("10:00", "18:00", [1, 2, 3, 4, 5]), ...weekHours("10:00", "16:00", [6])],
+    products: [
+      wig("hs1", "Sleek bob", 12900, 0, "bob", "Jaw-length, blunt cut, 100% human hair.", specs(["Length", "10 inches"], ["Texture", "Silky straight"], ["Lace", "HD 13×4 front"], ["Density", "180%"], ["Cap size", "Medium, adjustable"])),
+      wig("hs2", "Long body wave", 18900, 1, "long-wave", "Soft, loose waves that hold their shape.", specs(["Length", "24 inches"], ["Texture", "Body wave"], ["Lace", "HD 13×6 front"], ["Density", "200%"], ["Cap size", "Medium, adjustable"])),
+      wig("hs3", "Honey pixie", 9900, 2, "pixie", "Cropped and textured with a side-swept fringe.", specs(["Length", "4 inches"], ["Texture", "Textured pixie"], ["Colour", "Honey blonde"], ["Lace", "Closure 4×4"], ["Cap size", "Medium, adjustable"])),
+      wig("hs4", "Kinky afro", 14900, 3, "afro", "Full, rounded volume in natural 4C texture.", specs(["Length", "12 inches"], ["Texture", "4C kinky curly"], ["Lace", "Glueless 5×5"], ["Density", "250%"], ["Cap size", "Medium, adjustable"])),
+      wig("hs5", "Knotless braids", 16900, 4, "braids", "Waist-length, lightweight and pre-styled.", specs(["Length", "30 inches"], ["Style", "Knotless box braids"], ["Lace", "Full lace"], ["Weight", "Lightweight"], ["Cap size", "Medium, adjustable"])),
+      product("hs6", "Silk scarf", 2400, 5, { category: "Accessories", thumbnailUrl: `${dir}/scarf.png`, description: "Protects your wig overnight." }),
+      product("hs7", "Wig shampoo", 1600, 6, { category: "Hair care", thumbnailUrl: `${dir}/shampoo.png`, description: "Sulphate-free, gentle on fibres." }),
+      product("hs8", "Lace tint spray", 1200, 7, { category: "Hair care", thumbnailUrl: `${dir}/lace-tint.png`, description: "Blends the lace to your skin." }),
+    ],
+  };
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   luxe: luxeDemo,
   salon: salonDemo,
+  "hair-studio": hairStudioDemo,
   barber: barberDemo,
   "heavenly-massage": heavenlyMassageDemo,
 };

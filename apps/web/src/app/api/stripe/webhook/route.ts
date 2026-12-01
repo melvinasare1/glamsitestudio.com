@@ -7,14 +7,15 @@ import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { getDashboardUrl } from "@glamsite/shared/supabase/env";
 import { getStripe } from "@glamsite/shared/stripe";
 import { confirmBookingPayment } from "@/lib/booking";
+import { confirmOrderPayment } from "@/lib/shop";
 
 /**
  * Sign-up (apps/dashboard/src/app/signup/actions.ts) creates the business
- * directly, with no payment involved. The only Checkout flow that lands
- * here for a business is "launch" — the $1 for the first 3 months of hosting that
+ * directly, with no payment involved. The Checkout flows that land here for
+ * a business are "launch" — the $1 for the first 3 months of hosting that
  * makes a draft site public (apps/dashboard/src/app/(owner)/billing/actions.ts
- * startLaunchCheckout) — plus the booking-deposit flow below. Keeps
- * subscription_status in sync afterwards.
+ * startLaunchCheckout) — the booking-deposit flow, and the shop checkout
+ * flow below. Keeps subscription_status in sync afterwards.
  */
 export async function POST(request: NextRequest) {
   const signature = request.headers.get("stripe-signature");
@@ -55,6 +56,8 @@ export async function POST(request: NextRequest) {
         const session = event.data.object as Stripe.Checkout.Session;
         if (session.metadata?.appointmentId) {
           await confirmBookingPayment(session);
+        } else if (session.metadata?.orderId) {
+          await confirmOrderPayment(session);
         } else if (session.metadata?.businessId) {
           await confirmLaunchFromSession(session);
         }

@@ -14,6 +14,7 @@ import { HeroReveal } from "./HeroReveal";
 import { MobileMenu } from "./MobileMenu";
 import { PriceList, type PriceGroup } from "./PriceList";
 import { Rail } from "./Rail";
+import { ShopSection } from "./ShopSection";
 import { SmoothScroll } from "./SmoothScroll";
 
 /**
@@ -213,7 +214,7 @@ function HeroSection({
 }
 
 export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boolean }) {
-  const { business, categories, services, staff, hours } = data;
+  const { business, categories, services, staff, hours, products } = data;
   const content = business.content;
   const shown = new Set(visibleSections(business.templateId, content));
   const book = bookingHref(business);
@@ -260,6 +261,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
       })),
     }));
   const showPrices = shown.has("services") && priceGroups.length > 0;
+  const showShop = shown.has("shop") && products.length > 0;
   const showTeam = shown.has("team") && staff.length > 0;
   const galleryImages = sectionItems(content, "gallery", "images").filter((item) => item.image);
   const showGallery = shown.has("gallery") && galleryImages.length > 0;
@@ -286,6 +288,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
   const nav = [
     showAbout && { href: "#about", label: "About" },
     showPrices && { href: "#prices", label: "Prices" },
+    showShop && { href: "#shop", label: "Shop" },
     showTeam && { href: "#team", label: "Team" },
     showGallery && { href: "#gallery", label: "Gallery" },
     (showContact || showVisit) && { href: "#contact", label: "Contact" },
@@ -397,6 +400,17 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
               <PriceList groups={priceGroups} />
             </div>
           </section>
+        ) : null}
+
+        {showShop ? (
+          <ShopSection
+            heading={sectionText(content, "shop", "heading", "Shop")}
+            intro={sectionText(content, "shop", "intro")}
+            products={products}
+            currency={business.currency}
+            businessSlug={business.slug}
+            demo={demo}
+          />
         ) : null}
 
         {showTeam ? (

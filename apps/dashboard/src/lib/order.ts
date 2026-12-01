@@ -6,7 +6,7 @@ import type { ServerClient } from "./business";
  */
 export async function moveRow(
   supabase: ServerClient,
-  table: "services" | "service_categories" | "staff",
+  table: "services" | "service_categories" | "staff" | "products",
   rows: { id: string }[],
   id: string,
   delta: -1 | 1

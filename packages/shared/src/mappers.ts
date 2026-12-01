@@ -22,10 +22,15 @@ import type {
   Enquiry,
   HostingTier,
   OpeningHours,
+  Order,
+  OrderItem,
+  OrderStatus,
   PlatformReferral,
   PlatformReferralEarning,
   PlatformReferralPayoutDetails,
   PlatformReferralStatus,
+  Product,
+  ProductDetail,
   ReferralStatus,
   Service,
   ServiceCategory,
@@ -173,6 +178,68 @@ export function serviceFromRow(row: Row): Service {
     isBookable: bool(row.is_bookable, true),
     position: int(row.position),
     imageUrl: str(row.image_url),
+  };
+}
+
+/** Tolerant parse of products.details: keeps only {label, value} string pairs. */
+function productDetails(value: unknown): ProductDetail[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const { label, value: text } = item as { label?: unknown; value?: unknown };
+    return typeof label === "string" && typeof text === "string" && label.trim() && text.trim()
+      ? [{ label: label.trim(), value: text.trim() }]
+      : [];
+  });
+}
+
+export function productFromRow(row: Row): Product {
+  return {
+    id: str(row.id),
+    businessId: str(row.business_id),
+    name: str(row.name),
+    description: str(row.description),
+    category: str(row.category),
+    priceCents: int(row.price_cents),
+    currency: str(row.currency, "GBP"),
+    thumbnailUrl: str(row.thumbnail_url),
+    modelUrl: strOrNull(row.model_url),
+    spinFrames: Array.isArray(row.spin_frames) ? row.spin_frames.filter((url): url is string => typeof url === "string" && url !== "") : [],
+    details: productDetails(row.details),
+    isActive: bool(row.is_active, true),
+    position: int(row.position),
+    createdAt: str(row.created_at),
+    updatedAt: str(row.updated_at),
+  };
+}
+
+export function orderFromRow(row: Row): Order {
+  return {
+    id: str(row.id),
+    businessId: str(row.business_id),
+    clientName: str(row.client_name),
+    clientEmail: str(row.client_email),
+    status: oneOf<OrderStatus>(row.status, ["pending", "paid", "fulfilled", "refunded", "cancelled"], "pending"),
+    subtotalCents: int(row.subtotal_cents),
+    totalCents: int(row.total_cents),
+    currency: str(row.currency, "GBP"),
+    stripeCheckoutSessionId: strOrNull(row.stripe_checkout_session_id),
+    stripePaymentIntentId: strOrNull(row.stripe_payment_intent_id),
+    createdAt: str(row.created_at),
+    updatedAt: str(row.updated_at),
+  };
+}
+
+export function orderItemFromRow(row: Row): OrderItem {
+  return {
+    id: str(row.id),
+    orderId: str(row.order_id),
+    businessId: str(row.business_id),
+    productId: strOrNull(row.product_id),
+    nameSnapshot: str(row.name_snapshot),
+    priceCentsSnapshot: int(row.price_cents_snapshot),
+    quantity: int(row.quantity, 1),
+    createdAt: str(row.created_at),
   };
 }
 
