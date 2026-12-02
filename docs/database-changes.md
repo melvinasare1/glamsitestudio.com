@@ -1,3 +1,18 @@
+## Not yet applied · `20261201230000_lido_template`
+
+**What:** adds the `lido` row to `public.templates` (position 7), allowing
+businesses to select the Lido (café-shopfront one-page hair salon) template.
+Additive; no existing rows or business content are changed. Until it is
+applied, `/demo/lido` works but a business can't save Lido as its template.
+
+**File:** `supabase/migrations/20261201230000_lido_template.sql`.
+**Undo:** `supabase/rollbacks/20261201230000_lido_template.down.sql`.
+Revert the application code first.
+
+| | Staging | Production |
+| --- | --- | --- |
+| Applied | Not yet | Not yet |
+
 ## Applied · `20261201190000_exhibit_template`
 
 **What:** adds the `exhibit` row to `public.templates` (position 6), allowing

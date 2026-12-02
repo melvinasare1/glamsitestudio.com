@@ -223,3 +223,22 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 - **The services hang heading ("What we do") is fixed template copy**, not
   an owner field, like Atelier's "What we're known for". Trigger: an owner
   asks to rename it; then it needs a shared schema field, not a template one.
+
+## Deferred after the Lido template
+
+- **Lido's catalogue row isn't in staging or production yet.** Trigger: the
+  owner approves applying `20261201230000_lido_template` (staging first).
+- **Lido isn't on the marketing home page or footer.** The home page shows six
+  templates, 3 to a row. Trigger: decide which template it replaces there.
+- **Lido demo photos are hot-linked from Unsplash's CDN** (free licence, none
+  shared with another demo). Same trigger as Atelier's.
+- **The signature services heading ("What we're good at") is fixed template
+  copy**, like Exhibit's "What we do". Trigger: an owner asks to rename it.
+- **A full gallery lends its first photo to Lido's hero "window"** (7 or more
+  photos), since the schema has only one hero photo. Trigger: an owner wants a
+  different photo there; then it needs a shared hero field.
+- **Lido redesign (2 Dec 2026):** the first build's tile walls, tile buttons
+  and checkerboards were replaced; tiles now appear only as one slim tile row
+  under the hero photos and at the close. In stitched full-page screenshots
+  the map panel shows blank (headless Chrome and cross-site iframes); check
+  the map in a viewport shot or a real browser.
