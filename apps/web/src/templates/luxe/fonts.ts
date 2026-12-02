@@ -1,17 +1,18 @@
 import localFont from "next/font/local";
-import { Playfair_Display } from "next/font/google";
 
 /** Luxe type: Playfair Display headings, Montserrat body (from the Luxe style guide). */
-export const luxeSerif = Playfair_Display({
-  subsets: ["latin"],
+// Self-hosted (see src/fonts/README.md): Vercel builds can't reliably
+// download fonts from Google Fonts.
+export const luxeSerif = localFont({
+  src: [
+    { path: "../../fonts/playfair-display-latin-400-600.woff2", weight: "400 600", style: "normal" },
+    { path: "../../fonts/playfair-display-latin-400-600-italic.woff2", weight: "400 600", style: "italic" },
+  ],
   variable: "--lx-font-serif",
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  display: "swap",
   fallback: ["Playfair Display", "Georgia", "serif"],
 });
 
-// Montserrat ships with the site (see src/fonts/README.md): Vercel builds
-// couldn't reliably download it from Google Fonts.
 export const luxeSans = localFont({
   src: "../../fonts/montserrat-latin-400-600.woff2",
   variable: "--lx-font-sans",

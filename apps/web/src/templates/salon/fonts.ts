@@ -1,4 +1,4 @@
-import { Bricolage_Grotesque, Fraunces, Inter } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
  * Salon type: a confident modern grotesque for headings (the "modern"
@@ -6,25 +6,34 @@ import { Bricolage_Grotesque, Fraunces, Inter } from "next/font/google";
  * Display). Fraunces covers the "elegant" choice with its own distinct serif
  * so owners who pick it get genuinely different headings, not a relabelled
  * version of the default. Inter for body copy throughout.
+ *
+ * Self-hosted (see src/fonts/README.md): Vercel builds can't reliably
+ * download fonts from Google Fonts.
  */
-export const salonHeading = Bricolage_Grotesque({
-  subsets: ["latin"],
+export const salonHeading = localFont({
+  src: "../../fonts/bricolage-grotesque-latin-500-800.woff2",
   variable: "--sl-font-heading",
-  weight: ["500", "600", "700", "800"],
+  weight: "500 800",
+  style: "normal",
+  display: "swap",
   fallback: ["Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
 });
 
-export const salonSerif = Fraunces({
-  subsets: ["latin"],
+export const salonSerif = localFont({
+  src: [
+    { path: "../../fonts/fraunces-latin-500-600.woff2", weight: "500 600", style: "normal" },
+    { path: "../../fonts/fraunces-latin-500-600-italic.woff2", weight: "500 600", style: "italic" },
+  ],
   variable: "--sl-font-serif",
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
+  display: "swap",
   fallback: ["Fraunces", "Georgia", "serif"],
 });
 
-export const salonSans = Inter({
-  subsets: ["latin"],
+export const salonSans = localFont({
+  src: "../../fonts/inter-latin-400-600.woff2",
   variable: "--sl-font-sans",
-  weight: ["400", "500", "600"],
+  weight: "400 600",
+  style: "normal",
+  display: "swap",
   fallback: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
 });

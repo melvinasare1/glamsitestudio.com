@@ -1,11 +1,35 @@
 # Self-hosted fonts
 
-Fonts that Vercel's build machines can't reliably download from Google Fonts
-at build time, so they ship with the site instead of going through
-`next/font/google`.
+Every font on the public site ships with it and loads through
+`next/font/local`. None are fetched from Google Fonts at build time.
 
-- `montserrat-latin-400-600.woff2`: Montserrat (SIL Open Font License 1.1),
-  the Latin subset of the variable font covering weights 400–600, exactly as
-  Google Fonts serves it (fonts.gstatic.com, montserrat v31). Used by the Luxe
-  and Heavenly Massage templates. On Vercel, `next/font/google` crashed on it
-  with "Cannot read properties of null (reading '1')" (Dec 2026).
+On Vercel, `next/font/google` (Next 14.2) kept failing builds with
+"Cannot read properties of null (reading '1')". Google Fonts sends Vercel's
+build machines font addresses without a file extension, which Next can't
+parse. A different family failed on each run: Montserrat, then Instrument
+Serif, then Manrope (Dec 2026). Bundling one font at a time didn't fix it.
+
+All files are SIL Open Font License 1.1. Each is the Latin subset exactly as
+Google Fonts serves it (fonts.gstatic.com). Most are variable fonts covering
+the weight range in the file name.
+
+| File | Family | Used by |
+| --- | --- | --- |
+| `manrope-latin-400-800` | Manrope v23 | Marketing pages |
+| `instrument-serif-latin-400` (+ `-italic`) | Instrument Serif v5 | Marketing pages, Hair Studio |
+| `inter-latin-400-600` | Inter v20 | Hair Studio, Salon |
+| `montserrat-latin-400-600` | Montserrat v31 | Luxe, Heavenly Massage |
+| `playfair-display-latin-400-600` (+ `-italic`) | Playfair Display v40 | Luxe, Heavenly Massage |
+| `gloock-latin-400` | Gloock v8 | Atelier |
+| `archivo-latin-100-900` | Archivo v25 (width axis 62–125%) | Atelier |
+| `familjen-grotesk-latin-400-700` | Familjen Grotesk v11 | Exhibit |
+| `fragment-mono-latin-400` | Fragment Mono v6 | Exhibit |
+| `young-serif-latin-400` | Young Serif v2 | Lido |
+| `shrikhand-latin-400` | Shrikhand v17 | Lido |
+| `figtree-latin-300-900` | Figtree v9 | Lido |
+| `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
+| `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
+
+To add a font, download the Latin `woff2` from the Google Fonts CSS
+(`fonts.googleapis.com/css2?family=...`, using a browser user agent) and load
+it with `localFont` in the template's `fonts.ts`.

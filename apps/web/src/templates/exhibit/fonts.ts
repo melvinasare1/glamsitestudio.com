@@ -1,21 +1,28 @@
-import { Familjen_Grotesk, Fragment_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
  * Exhibit type. Familjen Grotesk is the wall vinyl: set huge and tight for
  * headlines, and plain for body copy. Fragment Mono (a Helvetica-derived
  * mono) is kept for catalogue data only: work numbers, durations, prices,
  * times. Never for prose.
+ *
+ * Self-hosted (see src/fonts/README.md): Vercel builds can't reliably
+ * download fonts from Google Fonts.
  */
-export const exhibitSans = Familjen_Grotesk({
-  subsets: ["latin"],
+export const exhibitSans = localFont({
+  src: "../../fonts/familjen-grotesk-latin-400-700.woff2",
   variable: "--ex-font-sans",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  style: "normal",
+  display: "swap",
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
 
-export const exhibitMono = Fragment_Mono({
-  subsets: ["latin"],
+export const exhibitMono = localFont({
+  src: "../../fonts/fragment-mono-latin-400.woff2",
   variable: "--ex-font-mono",
   weight: "400",
+  style: "normal",
+  display: "swap",
   fallback: ["ui-monospace", "Menlo", "monospace"],
 });
