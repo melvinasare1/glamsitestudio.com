@@ -1107,7 +1107,7 @@ function DemoSummaryList({ when, serviceLine, price, staffName }: DemoSummary) {
  */
 function DemoPayment({ onPay, onBack, ...summary }: DemoSummary & { onPay: () => void; onBack: () => void }) {
   return (
-    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-8 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
+    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-6 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
       <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: MUTED }}>
         Payment
       </p>
@@ -1115,7 +1115,7 @@ function DemoPayment({ onPay, onBack, ...summary }: DemoSummary & { onPay: () =>
         {summary.fullPayment ? "Pay for your appointment" : "Pay your deposit"}
       </h1>
 
-      <div className="mt-6 flex gap-3 rounded-xl border p-4 text-sm leading-6" style={{ borderColor: "var(--brand)", backgroundColor: "var(--accent)", color: "var(--accent-ink)" }} role="note">
+      <div className="mt-6 flex gap-3 rounded-xl p-4 text-sm leading-6" style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }} role="note">
         <Info className="mt-1 size-4 shrink-0" aria-hidden />
         <p>
           You&apos;re exploring a Glam Site Studios demo. No real payment will be taken. Continue to see how the booking confirmation works.
@@ -1141,7 +1141,7 @@ function DemoPayment({ onPay, onBack, ...summary }: DemoSummary & { onPay: () =>
           className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-8 font-medium text-[var(--brand-ink)] transition hover:opacity-90"
         >
           <Lock className="size-4" aria-hidden />
-          Continue with demo payment
+          Complete demo booking
         </button>
         <button
           type="button"
@@ -1176,9 +1176,9 @@ function DemoConfirmed({
   ].filter((step): step is string => step !== null);
 
   return (
-    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-8 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
-      <p className="mx-auto w-fit rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: SURFACE, color: SECONDARY }}>
-        Demo booking: nothing was booked, charged or emailed
+    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-6 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
+      <p className="mx-auto w-fit max-w-full rounded-full px-3 py-1 text-center text-xs font-semibold" style={{ backgroundColor: SURFACE, color: SECONDARY }}>
+        Demo: nothing booked or charged
       </p>
       <div className="mt-5 text-center">
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]" aria-hidden>

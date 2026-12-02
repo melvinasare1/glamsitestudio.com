@@ -8,6 +8,9 @@ import { BookingFlow } from "@/components/booking/BookingFlow";
 import { BookingFrame } from "@/components/booking/BookingFrame";
 import { ownerSignupHref } from "@/components/marketing/nav";
 
+/** The demo bar sits outside any template, where no font variable is set. */
+const DEMO_BAR_FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+
 type Props = { params: { template: string }; searchParams: { service?: string; staff?: string } };
 
 /**
@@ -48,7 +51,7 @@ export default function DemoBookPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <div className="bg-neutral-900 px-4 py-2 text-center text-xs text-white">
+      <div className="bg-neutral-900 px-4 py-2 text-center text-xs text-white" style={{ fontFamily: DEMO_BAR_FONT }}>
         Demo booking for the <strong>{template.name}</strong> template. Nothing is booked or paid for.{" "}
         <a href={homeHref} className="underline underline-offset-2">
           Back to the demo
