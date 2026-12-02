@@ -25,9 +25,6 @@ export const HOSTING_TIER_LABEL: Record<HostingTier, string> = {
 
 export const HOSTING_TIERS: readonly HostingTier[] = ["basic", "popular", "premium"];
 
-/** One-off done-for-you setup fee, in cents. */
-export const DONE_FOR_YOU_PRICE_CENTS = 9900;
-
 /** Glam Site booking add-on, in cents per month, on top of hosting. */
 export const BOOKING_ADDON_PRICE_CENTS = 1000;
 

@@ -12,7 +12,7 @@ import { confirmOrderPayment } from "@/lib/shop";
 /**
  * Sign-up (apps/dashboard/src/app/signup/actions.ts) creates the business
  * directly, with no payment involved. The Checkout flows that land here for
- * a business are "launch" — the $1 for the first 3 months of hosting that
+ * a business are "launch" — the $1 first month of hosting that
  * makes a draft site public (apps/dashboard/src/app/(owner)/billing/actions.ts
  * startLaunchCheckout) — the booking-deposit flow, and the shop checkout
  * flow below. Keeps subscription_status in sync afterwards.

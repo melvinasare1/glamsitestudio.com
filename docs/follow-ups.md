@@ -17,7 +17,7 @@ when its trigger is hit, or when we decide to. Keep resolved items, marked done.
 
 - **No way to upgrade hosting tier or add done-for-you design after
   launch.** Sign-up no longer asks for a plan, and launch is hard-coded to
-  Basic ($1 for the first 3 months). The Stripe Customer Portal's plan-switcher needs
+  Basic ($1 for the first month). The Stripe Customer Portal's plan-switcher needs
   pre-configured Products/Prices, which this app doesn't use (Checkout
   builds prices inline with `price_data`) — so "Manage billing" won't
   actually offer an upgrade yet. Trigger: first owner asks to upgrade, or
