@@ -1,4 +1,5 @@
-import { Montserrat, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
+import { Playfair_Display } from "next/font/google";
 
 export const heavenlySerif = Playfair_Display({
   subsets: ["latin"],
@@ -8,9 +9,13 @@ export const heavenlySerif = Playfair_Display({
   fallback: ["Playfair Display", "Georgia", "serif"],
 });
 
-export const heavenlySans = Montserrat({
-  subsets: ["latin"],
+// Montserrat ships with the site (see src/fonts/README.md): Vercel builds
+// couldn't reliably download it from Google Fonts.
+export const heavenlySans = localFont({
+  src: "../../fonts/montserrat-latin-400-600.woff2",
   variable: "--hm-font-sans",
-  weight: ["400", "500", "600"],
+  weight: "400 600",
+  style: "normal",
+  display: "swap",
   fallback: ["Montserrat", "ui-sans-serif", "system-ui", "sans-serif"],
 });
