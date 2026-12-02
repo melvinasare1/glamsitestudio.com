@@ -2,6 +2,7 @@
  * Demo businesses for template previews (/demo/{template}). Realistic enough
  * that a salon owner can picture their own site, never tied to a database row.
  */
+import { DEMO_SLUG } from "./domain";
 import { parseSiteContent, type SiteContent } from "./site-content";
 import { getTemplate } from "./templates";
 import type { Business, OpeningHours, Product, ProductDetail, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
@@ -13,7 +14,7 @@ function demoBusiness(templateId: string, name: string, content: SiteContent): B
     id: DEMO_ID,
     ownerId: DEMO_ID,
     name,
-    slug: "demo",
+    slug: DEMO_SLUG,
     templateId,
     status: "live",
     previewToken: "",

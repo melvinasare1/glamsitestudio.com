@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Calendar, Check, ChevronLeft, CreditCard, Tag, User } from "lucide-react";
+import { formatDayLong, formatDayNumber, type ShowcaseDates } from "@glamsite/shared/booking";
 import { demoSiteData } from "@glamsite/shared/demo";
 import { formatDuration, formatMoney, formatServicePrice } from "@glamsite/shared/format";
 import { sectionItems, sectionText } from "@glamsite/shared/site-content";
@@ -69,7 +70,8 @@ const STEPS: Step[] = [
   },
 ];
 
-export function BookingShowcase() {
+/** `dates` comes from the server page (showcaseDates) so the picture always shows upcoming days. */
+export function BookingShowcase({ dates }: { dates: ShowcaseDates }) {
   const [active, setActive] = useState(0);
   const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -108,7 +110,7 @@ export function BookingShowcase() {
               <p className="mt-3 max-w-md text-base leading-relaxed text-ivory/70">{step.body}</p>
             </div>
             <div aria-hidden className="mt-8 lg:hidden">
-              <Stage stepKey={step.key} />
+              <Stage stepKey={step.key} dates={dates} />
             </div>
           </li>
         ))}
@@ -123,7 +125,7 @@ export function BookingShowcase() {
                 active === index ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
               }`}
             >
-              <Stage stepKey={step.key} />
+              <Stage stepKey={step.key} dates={dates} />
             </div>
           ))}
         </div>
@@ -132,12 +134,12 @@ export function BookingShowcase() {
   );
 }
 
-function Stage({ stepKey }: { stepKey: string }) {
+function Stage({ stepKey, dates }: { stepKey: string; dates: ShowcaseDates }) {
   if (stepKey === "dashboard") {
     return (
       <div className="w-full max-w-[40rem]">
         <BrowserFrame address="dashboard.glamsitestudio.com/appointments">
-          <DashboardWeek />
+          <DashboardWeek dates={dates} />
         </BrowserFrame>
       </div>
     );
@@ -149,7 +151,7 @@ function Stage({ stepKey }: { stepKey: string }) {
           <SitePreview templateId="atelier" viewportWidth={390} viewportHeight={780} />
         </div>
       ) : (
-        <BookingScreen stepKey={stepKey} />
+        <BookingScreen stepKey={stepKey} dates={dates} />
       )}
     </PhoneFrame>
   );
@@ -159,7 +161,7 @@ const STEP_LABELS = ["Service", "Staff", "Time", "Details"];
 const STEP_INDEX: Record<string, number> = { service: 0, staff: 1, time: 2, details: 3, done: 4 };
 
 /** A phone-sized booking screen at 390px wide, scaled down to fit the frame. */
-function BookingScreen({ stepKey }: { stepKey: string }) {
+function BookingScreen({ stepKey, dates }: { stepKey: string; dates: ShowcaseDates }) {
   const current = STEP_INDEX[stepKey] ?? 0;
   return (
     <div className="absolute inset-0 flex flex-col bg-[#FAF9F7] pt-9 text-[11px] text-[#1f1a17]">
@@ -183,9 +185,9 @@ function BookingScreen({ stepKey }: { stepKey: string }) {
       <div className="flex-1 overflow-hidden px-4 pt-4">
         {stepKey === "service" ? <ServiceStep /> : null}
         {stepKey === "staff" ? <StaffStep /> : null}
-        {stepKey === "time" ? <TimeStep /> : null}
+        {stepKey === "time" ? <TimeStep dates={dates} /> : null}
         {stepKey === "details" ? <DetailsStep /> : null}
-        {stepKey === "done" ? <DoneStep /> : null}
+        {stepKey === "done" ? <DoneStep dates={dates} /> : null}
       </div>
     </div>
   );
@@ -263,26 +265,21 @@ function StaffStep() {
   );
 }
 
-const DAYS = [
-  { day: "Thu", n: "10" },
-  { day: "Fri", n: "11" },
-  { day: "Sat", n: "12" },
-  { day: "Tue", n: "15" },
-  { day: "Wed", n: "16" },
-];
 const TIMES = { Morning: ["9:00am", "9:30am", "10:00am"], Afternoon: ["12:30pm", "1:00pm"] };
 
-function TimeStep() {
+function TimeStep({ dates }: { dates: ShowcaseDates }) {
   return (
     <>
       <p className="text-[14px] font-semibold">Pick a time</p>
       <div className="mt-3 grid grid-cols-5 gap-1">
-        {DAYS.map(({ day, n }) => (
+        {dates.pickerDays.map((ymd) => {
+          const [day, n] = formatDayNumber(ymd).split(" ");
+          return (
           <span
-            key={day}
+            key={ymd}
             className="rounded-lg border px-1 py-1.5 text-center"
             style={
-              day === "Sat"
+              ymd === dates.booked
                 ? { backgroundColor: BRAND, borderColor: BRAND, color: "white" }
                 : { borderColor: "rgba(0,0,0,0.08)", backgroundColor: "white" }
             }
@@ -290,7 +287,8 @@ function TimeStep() {
             <span className="block text-[8.5px] opacity-70">{day}</span>
             <span className="block text-[12px] font-semibold">{n}</span>
           </span>
-        ))}
+          );
+        })}
       </div>
       {Object.entries(TIMES).map(([part, times]) => (
         <div key={part} className="mt-3.5">
@@ -345,7 +343,7 @@ function DetailsStep() {
   );
 }
 
-function DoneStep() {
+function DoneStep({ dates }: { dates: ShowcaseDates }) {
   return (
     <div className="pt-4 text-center">
       <span className="mx-auto flex size-11 items-center justify-center rounded-full text-white" style={{ backgroundColor: BRAND }}>
@@ -354,7 +352,7 @@ function DoneStep() {
       <p className="mt-3 font-editorial text-[20px] leading-tight">You&apos;re booked in!</p>
       <p className="mt-1 text-[9.5px] text-black/50">We&apos;ve sent a confirmation to your email.</p>
       <dl className="mt-4 grid gap-2 rounded-lg bg-white p-3 text-left">
-        <SummaryRow icon={Calendar}>Saturday 12 at 10:00am</SummaryRow>
+        <SummaryRow icon={Calendar}>{formatDayLong(dates.booked)} at 10:00am</SummaryRow>
         {CHOSEN ? (
           <SummaryRow icon={Tag}>
             {CHOSEN.name} · {formatDuration(CHOSEN.durationMinutes)}
@@ -382,11 +380,10 @@ function SummaryRow({ icon: Icon, children }: { icon: typeof Calendar; children:
   );
 }
 
-const WEEK = ["Tue 8", "Wed 9", "Thu 10", "Fri 11", "Sat 12"];
 const SIDEBAR = ["Overview", "Appointments", "Customers", "Booking", "Website", "Services", "Team"];
 
 /** The owner's view: the dashboard's Appointments week for one person, with the new booking on Saturday. */
-function DashboardWeek() {
+function DashboardWeek({ dates }: { dates: ShowcaseDates }) {
   const otherServices = ["at-bl2", "at-bl4", "at-col3", "at-bl3"].map(byId).filter((s): s is Service => Boolean(s));
   const others = [
     { day: 0, top: 12, h: 34, service: otherServices[0], client: CLIENTS[2] },
@@ -424,9 +421,9 @@ function DashboardWeek() {
           </div>
         </div>
         <div className="mt-3 grid h-[17.5rem] grid-cols-5 gap-1.5">
-          {WEEK.map((day, index) => (
-            <div key={day} className="relative rounded-md bg-[#fafafa]">
-              <p className="border-b border-black/5 px-1.5 py-1 text-[9px] font-semibold text-black/55">{day}</p>
+          {dates.ownerWeek.map((ymd, index) => (
+            <div key={ymd} className="relative rounded-md bg-[#fafafa]">
+              <p className="border-b border-black/5 px-1.5 py-1 text-[9px] font-semibold text-black/55">{formatDayNumber(ymd)}</p>
               {others
                 .filter((item) => item.day === index && item.service)
                 .map((item) => (

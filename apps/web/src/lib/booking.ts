@@ -30,7 +30,7 @@ import {
   type Slot,
 } from "@glamsite/shared/booking";
 import { canSendWithinQuota, isEmailTypeEnabled, monthlyEmailQuota, platformFeeCents } from "@glamsite/shared/billing";
-import { siteLink } from "@glamsite/shared/domain";
+import { canBookOnline, siteLink } from "@glamsite/shared/domain";
 import {
   clientBookingEmail,
   clientCancelledEmail,
@@ -95,6 +95,9 @@ function admin(): SupabaseClient | null {
 
 /** Everything needed to offer online booking for one live site. */
 export async function loadBookingSite(slug: string): Promise<LoadResult> {
+  // Template demos (and every other reserved slug) never reach the database
+  // or Stripe: the demo booking flow is simulated in the browser only.
+  if (!canBookOnline(slug)) return { ok: false, reason: "not_found" };
   const supabase = admin();
   if (!supabase) return { ok: false, reason: "unavailable" };
 

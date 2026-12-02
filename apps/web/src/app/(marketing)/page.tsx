@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, CalendarCheck, Check, Lock, Mail, Repeat2, TicketPercent } from "lucide-react";
 import { EMAIL_QUOTA_BY_TIER, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS } from "@glamsite/shared/billing";
+import { formatDayShort, showcaseDates } from "@glamsite/shared/booking";
 import { demoSiteData } from "@glamsite/shared/demo";
 import { sectionItems } from "@glamsite/shared/site-content";
 import { Accent, eyebrow, primaryButton, secondaryButton, sectionHeading } from "@/components/marketing/brand";
@@ -88,8 +89,15 @@ const FAQS: { q: string; a: string }[] = [
   },
 ];
 
+/**
+ * Rebuilt every few hours so the booking walkthrough's dates (showcaseDates:
+ * a Saturday at least two days out) never fall in the past.
+ */
+export const revalidate = 21600;
+
 export default function HomePage() {
   const signup = ownerSignupHref();
+  const dates = showcaseDates(new Date().toISOString().slice(0, 10));
   const sampleService = carmine.services.find((service) => service.id === "at-bl1");
   const sampleStylist = carmine.staff.find((person) => person.role.toLowerCase().includes("balayage"));
 
@@ -251,7 +259,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="mx-auto max-w-[82rem] px-5 pb-20 md:px-8 lg:pb-16">
-          <BookingShowcase />
+          <BookingShowcase dates={dates} />
           <div className="mt-16 flex flex-col gap-5 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between lg:mt-4">
             <p className="max-w-xl text-sm leading-relaxed text-ivory/65">
               Glam Site booking is a $10/month add-on on any plan. Already use Fresha, Booksy or Acuity? Keep your
@@ -310,7 +318,7 @@ export default function HomePage() {
           <div aria-hidden className="relative mx-auto w-full max-w-lg">
             <EmailCard
               from={carmine.business.name}
-              subject={sampleService ? `Booked: ${sampleService.name}, Sat 12 Dec, 10:00am` : "You're booked in"}
+              subject={sampleService ? `Booked: ${sampleService.name}, ${formatDayShort(dates.booked)}, 10:00am` : "You're booked in"}
               heading="You're booked in"
               body={`Hi ${carmineClients[1]?.split(" ")[0] || "there"}, your appointment with ${carmine.business.name} is confirmed.`}
               action="View or cancel booking"

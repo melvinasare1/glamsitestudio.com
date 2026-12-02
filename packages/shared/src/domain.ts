@@ -34,6 +34,19 @@ export function isReservedSlug(value: string): boolean {
   return RESERVED.has(value.trim().toLowerCase());
 }
 
+/** Every template demo's business uses this slug. It is reserved, so no real business can own it. */
+export const DEMO_SLUG = "demo";
+
+/**
+ * Whether the booking APIs may act for this slug at all. Reserved slugs
+ * (the demo's among them) are refused before any database or Stripe work,
+ * so a demo can never create a real appointment or payment, whatever a
+ * browser sends.
+ */
+export function canBookOnline(slug: string): boolean {
+  return Boolean(slug.trim()) && !isReservedSlug(slug);
+}
+
 /** "Bella's Hair & Beauty" → "bellas-hair-beauty" */
 export function slugify(value: string): string {
   return value

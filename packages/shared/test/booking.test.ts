@@ -5,8 +5,11 @@ import {
   addDays,
   availableSlots,
   canClientCancel,
+  demoAvailableSlots,
+  demoBusyPeriods,
   formatClock,
   pickStaff,
+  showcaseDates,
   staffForService,
   startOfWeek,
   weekdayOf,
@@ -135,4 +138,39 @@ test("clients can cancel online only before the cut-off", () => {
   assert.equal(canClientCancel(appt, { cancellationNoticeHours: 24 }, NOW), true);
   assert.equal(canClientCancel(appt, { cancellationNoticeHours: 48 }, NOW), false);
   assert.equal(canClientCancel({ ...appt, status: "cancelled" }, { cancellationNoticeHours: 0 }, NOW), false);
+});
+
+test("demo diaries are partly booked, stable, and only cover working hours", () => {
+  const staff = [{ staffId: "ama", blocks: [{ weekday: 1, start: "09:00", end: "19:00" }] }];
+  const week = (from: string) => demoBusyPeriods(staff, from, addDays(from, 6), LONDON);
+  const busy = week(TUE);
+  assert.deepEqual(week(TUE), busy, "same diary on every visit");
+  // Only Tuesday is worked: twenty half-hour pieces, roughly half taken.
+  assert.ok(busy.length > 3 && busy.length < 17, `expected a partly booked day, got ${busy.length}`);
+  for (const period of busy) {
+    assert.ok(period.startsAt >= "2026-11-03T09:00:00.000Z" && period.endsAt <= "2026-11-03T19:00:00.000Z");
+  }
+
+  const { busy: _ignored, ...rest } = input({ staff, rules: { slotIntervalMinutes: 30, minNoticeMinutes: 0, maxAdvanceDays: 60 } });
+  const slots = demoAvailableSlots(rest);
+  const all = availableSlots({ ...rest, busy: [] });
+  assert.ok(slots.length > 0 && slots.length < all.length, "some times free, some taken");
+  assert.deepEqual(slots, availableSlots({ ...rest, busy }), "the real engine decides which demo times are free");
+});
+
+test("showcase dates: the booked day is a Saturday at least two days ahead", () => {
+  for (let i = 0; i < 14; i++) {
+    const today = addDays("2026-12-02", i);
+    const { booked, pickerDays, ownerWeek } = showcaseDates(today);
+    assert.equal(weekdayOf(booked), 5, `${today} -> ${booked}`);
+    assert.ok(booked >= addDays(today, 2) && booked <= addDays(today, 8), `${today} -> ${booked}`);
+    assert.deepEqual(pickerDays.map(weekdayOf), [3, 4, 5, 1, 2]);
+    assert.deepEqual(ownerWeek.map(weekdayOf), [1, 2, 3, 4, 5]);
+    assert.equal(ownerWeek[4], booked);
+  }
+});
+
+test("showcase dates: a Thursday books that Saturday, a Friday the next one", () => {
+  assert.equal(showcaseDates("2026-12-03").booked, "2026-12-05");
+  assert.equal(showcaseDates("2026-12-04").booked, "2026-12-12");
 });

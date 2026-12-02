@@ -10,14 +10,28 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Info,
   Loader2,
+  Lock,
+  RotateCcw,
   Tag,
   User,
   Users,
   X,
 } from "lucide-react";
 import Image from "next/image";
-import { addDays, depositAmountCents, formatDayLong, formatDayShort, staffForService, type PaymentPolicy } from "@glamsite/shared/booking";
+import {
+  addDays,
+  bookableWindow,
+  demoAvailableSlots,
+  depositAmountCents,
+  formatDayLong,
+  formatDayShort,
+  staffForService,
+  type BookingRules,
+  type PaymentPolicy,
+  type StaffSchedule,
+} from "@glamsite/shared/booking";
 import { formatDuration, formatMoney, formatServicePrice, formatTime, groupServices } from "@glamsite/shared/format";
 import type { Service, ServiceCategory } from "@glamsite/shared/types";
 import { track } from "@/lib/track";
@@ -55,7 +69,41 @@ type Props = {
   bookingHeading: string;
   /** Landed here via Checkout's cancel_url: payment wasn't completed, nothing was booked. */
   paymentCancelled?: boolean;
+  /**
+   * Template demo: times come from a made-up diary run through the real
+   * availability engine, in the browser. Nothing is fetched, booked, paid
+   * for or emailed; the flow stops with a demo notice where payment would be.
+   */
+  demo?: DemoBooking;
 };
+
+export type DemoBooking = {
+  timeZone: string;
+  rules: Pick<BookingRules, "slotIntervalMinutes" | "minNoticeMinutes" | "maxAdvanceDays">;
+  /** Weekly hours for each person in `staff`. */
+  schedules: StaffSchedule[];
+  /** Where a salon owner starts their own site. */
+  signupHref: string;
+};
+
+type SlotPage = { slots?: SlotOption[]; first?: string; last?: string; error?: string };
+
+/** One page of demo times, shaped like the slots API's response. */
+function demoSlotPage(demo: DemoBooking, service: Service, staffIds: string[], from: string, to: string): SlotPage {
+  const window = bookableWindow(demo.timeZone, demo.rules);
+  const slots = demoAvailableSlots({
+    timeZone: demo.timeZone,
+    rules: demo.rules,
+    service: { durationMinutes: service.durationMinutes, bufferMinutes: service.bufferMinutes },
+    staff: demo.schedules.filter((schedule) => staffIds.includes(schedule.staffId)),
+    from,
+    to,
+  });
+  return { slots: slots.map(({ startsAt, date, time }) => ({ startsAt, date, time })), first: window.first, last: window.last };
+}
+
+/** Example client for template demos: example.com and an Ofcom drama number, so nothing real is ever entered. */
+const DEMO_CLIENT = { name: "Alex Morgan", email: "alex.morgan@example.com", phone: "07700 900123" };
 
 /** How many days of times we ask for at once. */
 const PAGE_DAYS = 28;
@@ -170,10 +218,11 @@ export function BookingFlow(props: Props) {
   /** The first day of the 7-day window shown in the time step. */
   const [weekStart, setWeekStart] = useState<string | null>(null);
 
+  // Demos start with example details filled in, so nobody types real ones.
   const [details, setDetails] = useState<Details>({
-    name: "",
-    email: "",
-    phone: "",
+    name: props.demo ? DEMO_CLIENT.name : "",
+    email: props.demo ? DEMO_CLIENT.email : "",
+    phone: props.demo ? DEMO_CLIENT.phone : "",
     notes: "",
     discountCode: "",
     agreed: false,
@@ -182,6 +231,8 @@ export function BookingFlow(props: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  /** Demo only: past the details form, at the simulated payment step or its confirmation. */
+  const [demoStage, setDemoStage] = useState<"payment" | "confirmed" | null>(null);
   const [showCancelledNotice, setShowCancelledNotice] = useState(props.paymentCancelled ?? false);
 
   const requestId = useRef(0);
@@ -205,10 +256,18 @@ export function BookingFlow(props: Props) {
         to: addDays(from, PAGE_DAYS - 1),
       });
       try {
-        const response = await fetch(`/api/booking/slots?${params}`, { cache: "no-store" });
-        const body = (await response.json()) as { slots?: SlotOption[]; first?: string; last?: string; error?: string };
+        let ok = true;
+        let body: SlotPage;
+        if (props.demo) {
+          const staffIds = effectiveStaff === "any" ? team.map((person) => person.id) : [effectiveStaff];
+          body = demoSlotPage(props.demo, service, staffIds, from, addDays(from, PAGE_DAYS - 1));
+        } else {
+          const response = await fetch(`/api/booking/slots?${params}`, { cache: "no-store" });
+          ok = response.ok;
+          body = (await response.json()) as SlotPage;
+        }
         if (id !== requestId.current) return;
-        if (!response.ok || !body.slots || !body.first || !body.last) {
+        if (!ok || !body.slots || !body.first || !body.last) {
           setLoadError(body.error ?? "Couldn't load times. Please try again.");
           return;
         }
@@ -227,7 +286,7 @@ export function BookingFlow(props: Props) {
         if (id === requestId.current) setLoading(false);
       }
     },
-    [props.slug, service, effectiveStaff]
+    [props.slug, props.demo, service, effectiveStaff, team]
   );
 
   // New service or person: start again from today.
@@ -283,6 +342,14 @@ export function BookingFlow(props: Props) {
     if (!service || !slot || !effectiveStaff) return;
     if (props.policyText.trim() && !details.agreed) {
       setFormError("Please confirm you've read the booking policy.");
+      return;
+    }
+    if (props.demo) {
+      // The real flow would create the booking and open Stripe Checkout here.
+      // Nothing leaves the browser: no booking, no Stripe, no email.
+      setFormError(null);
+      setDemoStage(depositCents ? "payment" : "confirmed");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     setSubmitting(true);
@@ -406,6 +473,38 @@ export function BookingFlow(props: Props) {
     );
   }
 
+  if (props.demo && demoStage && service && slot) {
+    const summary = {
+      businessName: props.businessName,
+      when: `${formatDayLong(slot.date)} at ${formatTime(slot.time)}`,
+      serviceLine: `${service.name} · ${formatDuration(service.durationMinutes)}`,
+      price: formatServicePrice(service, currency),
+      staffName: effectiveStaff === "any" ? "Whoever is free" : chosenPerson && askStaff ? chosenPerson.name : null,
+      amountDue: depositCents ? formatMoney(depositCents, currency) : null,
+      fullPayment: props.paymentPolicy === "full",
+    };
+    const restart = () => {
+      setDemoStage(null);
+      setSlot(null);
+      goTo("time");
+    };
+    return demoStage === "payment" ? (
+      <DemoPayment {...summary} onPay={() => {
+        setDemoStage("confirmed");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }} onBack={() => setDemoStage(null)} />
+    ) : (
+      <DemoConfirmed
+        {...summary}
+        clientEmail={details.email || DEMO_CLIENT.email}
+        autoConfirm={props.autoConfirm}
+        homeHref={props.homeHref}
+        signupHref={props.demo.signupHref}
+        onRestart={restart}
+      />
+    );
+  }
+
   const allGroups = groupServices(props.categories, services);
   const visibleGroups = categoryFilter === "all" ? allGroups : allGroups.filter((g) => g.category?.id === categoryFilter);
   const categoryTabs = allGroups.map((g) => g.category).filter((c): c is ServiceCategory => c !== null);
@@ -426,7 +525,8 @@ export function BookingFlow(props: Props) {
           </button>
         </div>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6">
+      {/* minmax(0,1fr) on phones too: an auto column lets long service names or the step row widen the page. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6">
         <div className="rounded-2xl border bg-white p-5 sm:p-8" style={{ borderColor: BORDER }} ref={panelRef}>
         {/* Header: heading + step tracker */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b pb-6" style={{ borderColor: BORDER }}>
@@ -482,7 +582,7 @@ export function BookingFlow(props: Props) {
                 </div>
               ) : null}
 
-              <div className="mt-5 grid gap-6">
+              <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6">
                 {visibleGroups.map((group) => (
                   <div key={group.category?.id ?? "other"}>
                     {categoryFilter === "all" && visibleGroups.length > 1 ? (
@@ -490,7 +590,7 @@ export function BookingFlow(props: Props) {
                         {group.category?.name ?? "Other services"}
                       </h3>
                     ) : null}
-                    <div className="grid gap-3">
+                    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
                       {group.services.map((item) => {
                         const selected = item.id === serviceId;
                         return (
@@ -500,7 +600,7 @@ export function BookingFlow(props: Props) {
                             onClick={() => {
                               setServiceId(item.id);
                               setStaffChoice(null);
-                              track("booking_started", { slug: props.slug, serviceId: item.id });
+                              if (!props.demo) track("booking_started", { slug: props.slug, serviceId: item.id });
                             }}
                             className="flex w-full items-center gap-4 rounded-xl border p-3.5 text-left transition sm:p-4"
                             style={{ borderColor: selected ? "var(--brand)" : BORDER, backgroundColor: selected ? "var(--accent)" : "#fff" }}
@@ -551,7 +651,7 @@ export function BookingFlow(props: Props) {
           {activeKey === "staff" ? (
             <div>
               <h2 className="text-lg font-semibold">Who would you like to see?</h2>
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                 <PersonRow
                   name="Anyone available"
                   detail="Shows the most available times"
@@ -691,6 +791,12 @@ export function BookingFlow(props: Props) {
           {activeKey === "details" ? (
             <div>
               <h2 className="text-lg font-semibold">Your details</h2>
+              {props.demo ? (
+                <p className="mt-4 flex gap-3 rounded-xl p-4 text-sm" style={{ backgroundColor: SURFACE, color: SECONDARY }}>
+                  <Info className="mt-0.5 size-4 shrink-0" style={{ color: "var(--brand)" }} aria-hidden />
+                  <span>This is a demo, so we&apos;ve filled in example details. Nothing you type here is saved or sent.</span>
+                </p>
+              ) : null}
               <form onSubmit={book} className="mt-5 grid gap-4" noValidate>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField label="Name" autoComplete="name" value={details.name} required onChange={(name) => setDetails((d) => ({ ...d, name }))} />
@@ -971,5 +1077,167 @@ function SummaryRow({ icon: Icon, children }: { icon: typeof Calendar; children:
       <Icon className="size-4 shrink-0" style={{ color: "var(--brand)" }} aria-hidden />
       <span>{children}</span>
     </div>
+  );
+}
+
+type DemoSummary = {
+  businessName: string;
+  when: string;
+  serviceLine: string;
+  price: string;
+  staffName: string | null;
+  amountDue: string | null;
+  fullPayment: boolean;
+};
+
+function DemoSummaryList({ when, serviceLine, price, staffName }: DemoSummary) {
+  return (
+    <dl className="mt-7 grid gap-4 rounded-xl p-5" style={{ backgroundColor: SURFACE }}>
+      <SummaryRow icon={Calendar}>{when}</SummaryRow>
+      <SummaryRow icon={Tag}>{serviceLine}</SummaryRow>
+      {staffName ? <SummaryRow icon={User}>With {staffName}</SummaryRow> : null}
+      <SummaryRow icon={Tag}>{price}</SummaryRow>
+    </dl>
+  );
+}
+
+/**
+ * Template demo: where a real client would go to Stripe Checkout. No card
+ * fields and no Stripe code: the button only moves the demo on.
+ */
+function DemoPayment({ onPay, onBack, ...summary }: DemoSummary & { onPay: () => void; onBack: () => void }) {
+  return (
+    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-6 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: MUTED }}>
+        Payment
+      </p>
+      <h1 className="mt-2 font-[family-name:var(--font-heading)] text-3xl leading-tight">
+        {summary.fullPayment ? "Pay for your appointment" : "Pay your deposit"}
+      </h1>
+
+      <div className="mt-6 flex gap-3 rounded-xl p-4 text-sm leading-6" style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }} role="note">
+        <Info className="mt-1 size-4 shrink-0" aria-hidden />
+        <p>
+          You&apos;re exploring a Glam Site Studios demo. No real payment will be taken. Continue to see how the booking confirmation works.
+        </p>
+      </div>
+
+      <DemoSummaryList {...summary} />
+
+      <div className="mt-5 flex items-baseline justify-between border-t pt-4" style={{ borderColor: BORDER }}>
+        <span className="text-sm font-medium">{summary.fullPayment ? "Due now" : "Deposit due now"}</span>
+        <span className="font-tabular text-lg font-semibold">{summary.amountDue}</span>
+      </div>
+
+      <p className="mt-5 text-sm leading-6" style={{ color: SECONDARY }}>
+        On a real site, this step opens a secure Stripe payment page and the money goes to the salon&apos;s own Stripe account.
+        In this demo there is no card form and nothing is charged.
+      </p>
+
+      <div className="mt-7 flex flex-col gap-2.5">
+        <button
+          type="button"
+          onClick={onPay}
+          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-8 font-medium text-[var(--brand-ink)] transition hover:opacity-90"
+        >
+          <Lock className="size-4" aria-hidden />
+          Complete demo booking
+        </button>
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-medium"
+          style={{ color: SECONDARY }}
+        >
+          Back to your details
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Template demo: the confirmation a real client sees, clearly marked as a demo. */
+function DemoConfirmed({
+  clientEmail,
+  autoConfirm,
+  homeHref,
+  signupHref,
+  onRestart,
+  ...summary
+}: DemoSummary & { clientEmail: string; autoConfirm: boolean; homeHref: string; signupHref: string; onRestart: () => void }) {
+  const nextSteps = [
+    summary.amountDue
+      ? `Your client pays the ${summary.amountDue} ${summary.fullPayment ? "in full" : "deposit"} by card through Stripe, and the money goes to your own Stripe account.`
+      : null,
+    autoConfirm
+      ? "The time is theirs straight away, and they get a confirmation email with a link to view or cancel."
+      : "You confirm the request from your dashboard, then they get a confirmation email.",
+    "The appointment appears in your dashboard, and you get an email about it.",
+  ].filter((step): step is string => step !== null);
+
+  return (
+    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-6 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
+      <p className="mx-auto w-fit max-w-full rounded-full px-3 py-1 text-center text-xs font-semibold" style={{ backgroundColor: SURFACE, color: SECONDARY }}>
+        Demo: nothing booked or charged
+      </p>
+      <div className="mt-5 text-center">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]" aria-hidden>
+          <Check className="size-8" strokeWidth={2} />
+        </span>
+        <h1 className="mt-5 font-[family-name:var(--font-heading)] text-3xl leading-tight">
+          {autoConfirm ? "You're booked in!" : "Request sent!"}
+        </h1>
+        <p className="mt-2 text-sm" style={{ color: SECONDARY }}>
+          {autoConfirm
+            ? `On a real site, a confirmation would go to ${clientEmail}.`
+            : `On a real site, ${summary.businessName} would confirm and email ${clientEmail}.`}
+        </p>
+      </div>
+
+      <DemoSummaryList {...summary} price={summary.amountDue ? `${summary.price} (${summary.amountDue} ${summary.fullPayment ? "paid" : "deposit paid"}, demo)` : summary.price} />
+
+      <div className="mt-7">
+        <h2 className="text-sm font-semibold">On your own site, this is what happens</h2>
+        <ol className="mt-3 grid gap-3">
+          {nextSteps.map((step, i) => (
+            <li key={step} className="flex gap-3 text-sm leading-6" style={{ color: SECONDARY }}>
+              <span
+                className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[11px] font-semibold text-[var(--accent-ink)]"
+                aria-hidden
+              >
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="mt-8 flex flex-col gap-2.5">
+        <a
+          href={signupHref}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 text-sm font-medium text-[var(--brand-ink)] transition hover:opacity-90"
+        >
+          Start your own site
+          <ArrowRight className="size-4" aria-hidden />
+        </a>
+        <button
+          type="button"
+          onClick={onRestart}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border text-sm font-medium hover:bg-[#FAF9F7]"
+          style={{ borderColor: BORDER }}
+        >
+          <RotateCcw className="size-4" aria-hidden />
+          Try another time
+        </button>
+        <a
+          href={homeHref}
+          className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-medium"
+          style={{ color: SECONDARY }}
+        >
+          Back to the demo site
+        </a>
+      </div>
+    </section>
   );
 }

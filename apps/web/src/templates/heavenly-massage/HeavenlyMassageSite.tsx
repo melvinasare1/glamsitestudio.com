@@ -27,7 +27,7 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
   const { business } = data;
   const { content } = business;
   const shown = new Set(visibleSections(business.templateId, content));
-  const book = demo ? "#booking" : bookingHref(business);
+  const book = bookingHref(business);
   // Only sections this template actually renders, and only while the owner
   // has them switched on — "Testimonials" and "Opening hours" are left out
   // entirely: this template has no reviews or opening-hours section to link to.
