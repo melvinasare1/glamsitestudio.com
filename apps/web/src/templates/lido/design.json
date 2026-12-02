@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T12:00:00Z",
+  "title": "Design System: Lido",
+  "scope": "src/templates/lido only; not the whole web app.",
+  "extensions": {
+    "colorMeta": {
+      "butter": {
+        "role": "primary",
+        "displayName": "Butter",
+        "canonical": "var(--lido-butter)",
+        "source": "owner primary colour, default #f5d77c",
+        "tonalRamp": [
+          "#3d3112",
+          "#6b5720",
+          "#9c8030",
+          "#cfab48",
+          "#f5d77c",
+          "#f8e3a3",
+          "#fbefc9",
+          "#fdf8e9"
+        ]
+      },
+      "on-butter": {
+        "role": "primary",
+        "displayName": "Text on Butter",
+        "canonical": "var(--lido-on-butter)",
+        "source": "plum ink or cream, whichever contrasts more with butter"
+      },
+      "riser": {
+        "role": "primary",
+        "displayName": "Riser Tile",
+        "canonical": "color-mix(in srgb, var(--lido-butter) 82%, var(--lido-peach))",
+        "source": "butter mixed 18% toward peach; two courses of 2.2:1 tiles in a running bond, 2px cream grout"
+      },
+      "plum": {
+        "role": "secondary",
+        "displayName": "Menu Plum",
+        "canonical": "#40202f",
+        "tonalRamp": [
+          "#1c0e15",
+          "#2e1722",
+          "#40202f",
+          "#5e3448",
+          "#7f5068",
+          "#a37b8f",
+          "#c9adbb",
+          "#ece0e6"
+        ]
+      },
+      "on-plum": {
+        "role": "secondary",
+        "displayName": "Text on Menu Plum",
+        "canonical": "#fff7ea"
+      },
+      "book": {
+        "role": "secondary",
+        "displayName": "Book",
+        "canonical": "var(--lido-book)",
+        "source": "plum ink when ink reads 3:1 or more on butter, otherwise cream"
+      },
+      "on-book": {
+        "role": "secondary",
+        "displayName": "Text on Book",
+        "canonical": "var(--lido-on-book)",
+        "source": "cream on plum book, ink on cream book"
+      },
+      "pop": {
+        "role": "secondary",
+        "displayName": "Pop",
+        "canonical": "var(--lido-pop)",
+        "source": "the main colour when it reads 3:1 or more on menu plum (#40202f), otherwise cream"
+      },
+      "on-pop": {
+        "role": "secondary",
+        "displayName": "Text on Pop",
+        "canonical": "var(--lido-on-pop)",
+        "source": "ink or cream by contrast with the main colour; ink on the cream fallback"
+      },
+      "peach": {
+        "role": "tertiary",
+        "displayName": "Peach",
+        "canonical": "var(--lido-peach)",
+        "source": "owner accent colour, default #f6b9a0",
+        "tonalRamp": [
+          "#3f2318",
+          "#6e3f2c",
+          "#a05e45",
+          "#d08a6d",
+          "#f6b9a0",
+          "#f9cfbe",
+          "#fbe2d8",
+          "#fdf3ee"
+        ]
+      },
+      "sage": {
+        "role": "tertiary",
+        "displayName": "Sage",
+        "canonical": "#c3cfa3",
+        "tonalRamp": [
+          "#2a3020",
+          "#465136",
+          "#65734f",
+          "#87966d",
+          "#a8b58b",
+          "#c3cfa3",
+          "#dbe3c8",
+          "#f1f4e8"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Café Cream",
+        "canonical": "#fff7ea",
+        "tonalRamp": [
+          "#3b3529",
+          "#655c4b",
+          "#8f8571",
+          "#b8ae99",
+          "#dbd2bf",
+          "#efe6d4",
+          "#f8f0e0",
+          "#fff7ea"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Plum Ink",
+        "canonical": "#3a1d2e",
+        "tonalRamp": [
+          "#1a0d14",
+          "#3a1d2e",
+          "#553245",
+          "#734d61",
+          "#946e81",
+          "#b595a5",
+          "#d6c1cb",
+          "#f1e8ec"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "color-mix(in srgb, var(--lido-ink) 14%, transparent)"
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Quiet",
+        "canonical": "color-mix(in srgb, currentColor 72%, transparent)"
+      },
+      "footer": {
+        "role": "neutral",
+        "displayName": "Footer",
+        "canonical": "var(--lido-footer)",
+        "source": "owner footer colour if a valid #rrggbb, otherwise plum ink"
+      },
+      "on-footer": {
+        "role": "neutral",
+        "displayName": "Text on Footer",
+        "canonical": "var(--lido-on-footer)",
+        "source": "plum ink or cream, whichever contrasts more with the footer"
+      },
+      "footer-mark": {
+        "role": "neutral",
+        "displayName": "Footer Mark",
+        "canonical": "var(--lido-footer-mark)",
+        "source": "butter when it reads 3:1 or more on the footer, otherwise the footer's text colour"
+      }
+    },
+    "typographyMeta": {
+      "sign": {
+        "displayName": "Painted Sign",
+        "purpose": "Fascia name in Shrikhand, sized by name length to fit one line, max 9.5rem. Decorative; the H1 carries the heading."
+      },
+      "sign-close": {
+        "displayName": "Closing Sign",
+        "purpose": "The close heading in Shrikhand."
+      },
+      "sign-footer": {
+        "displayName": "Footer Sign",
+        "purpose": "The footer name in Shrikhand, in the footer mark colour."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Business name in Shrikhand in the header when no logo is uploaded. Always shown below md; from md hidden while the hero sign is in view."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero H1. Family, weight and tracking are var(--lido-display*): Young Serif 400 / -0.015em (elegant), Figtree 700 / -0.03em (modern), shared rounded stack 700 / -0.03em (soft)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every section h2 except client words, balanced wrap."
+      },
+      "category": {
+        "displayName": "Category",
+        "purpose": "Price menu category title."
+      },
+      "form-heading": {
+        "displayName": "Form Heading",
+        "purpose": "Contact form heading in Visit."
+      },
+      "service-name": {
+        "displayName": "Service Name",
+        "purpose": "Signature list names."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "Lead client quote, max 24ch."
+      },
+      "menu-link": {
+        "displayName": "Menu Link",
+        "purpose": "Phone menu links."
+      },
+      "fact": {
+        "displayName": "Fact",
+        "purpose": "Story fact values and the Visit street."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Stylist names."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "\"Opening hours\" and the small client-words heading."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "First story paragraph, max 36ch."
+      },
+      "question": {
+        "displayName": "Question",
+        "purpose": "FAQ questions: 1.125rem on phones, 1.1875rem from sm."
+      },
+      "row": {
+        "displayName": "Menu Row",
+        "purpose": "Menu service names and prices (tabular)."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "Close body, supporting client quotes, hero intro from md."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs at 36-62ch, line-height 1.65-1.75."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "Price menu category tabs."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Stylist bios, signature preview description, hours list, viewer caption."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button labels; 0.9375rem in the header."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Header nav links; also the Menu toggle, stylist roles, signature and menu row descriptions."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Captions, fascia details, fact labels, counts, channel labels, footnote, footer lists and legal row, form labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Footer column labels (65%) and menu durations (tabular, 70%)."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Demo-only sample note beside invented content."
+      }
+    },
+    "shadows": [
+      {
+        "name": "header-hairline",
+        "value": "0 1px 0 color-mix(in srgb, var(--lido-ink) 10%, transparent)",
+        "purpose": "Scrolled header's bottom edge."
+      },
+      {
+        "name": "input-focus",
+        "value": "0 0 0 1px var(--lido-ink)",
+        "purpose": "Contact field focus, with the border turning ink."
+      }
+    ],
+    "textures": [
+      {
+        "name": "grain",
+        "value": "SVG feTurbulence fractalNoise, baseFrequency .85, 3 octaves; 220px tile; opacity 0.12; mix-blend-mode multiply",
+        "purpose": "Faint grain on the butter grounds only: fascia, client words, close."
+      },
+      {
+        "name": "riser",
+        "value": "two courses, each clamp(0.85rem, 0.7rem + 0.45vw, 1.1rem) high; tiles 2.2x the course wide in a running bond (second course offset half a tile); 2px cream grout from three linear-gradients; flat fill",
+        "purpose": "The one tiled form, under the hero window and at the close's foot."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "State changes: buttons, tab underline, nav underline, FAQ mark."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances: hero settle, row stagger, photo zoom."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(0.98) 160ms",
+        "purpose": "Button on :active."
+      },
+      {
+        "name": "button-arrow",
+        "value": "translateX(3px) 220ms",
+        "purpose": "Button arrow on hover, fine pointers only."
+      },
+      {
+        "name": "tab-underline",
+        "value": "transform and width 340ms ease",
+        "purpose": "Butter line sliding to the chosen menu tab."
+      },
+      {
+        "name": "row-stagger",
+        "value": "from translateY(6px) opacity 0, 420ms ease-out, min(i,10)*35ms",
+        "purpose": "Menu rows re-set after a tab change."
+      },
+      {
+        "name": "hero-settle",
+        "value": "from translateY(14px) opacity 0, 900ms ease-out, 150ms + i*120ms",
+        "purpose": "Hero photos, once on load."
+      },
+      {
+        "name": "sheet",
+        "value": "opacity 220ms; rows 420ms ease-out, 60ms + i*40ms",
+        "purpose": "Phone menu."
+      },
+      {
+        "name": "preview-crossfade",
+        "value": "opacity 420ms ease-out",
+        "purpose": "Signature services preview photo."
+      },
+      {
+        "name": "viewer-fade",
+        "value": "opacity 220ms (dialog), 320ms (image)",
+        "purpose": "Gallery viewer open and walk."
+      },
+      {
+        "name": "photo-zoom",
+        "value": "scale(1.03) 700ms ease-out",
+        "purpose": "Gallery photos on hover, fine pointers only."
+      },
+      {
+        "name": "faq",
+        "value": "plus rotate(45deg) 260ms; answer rises 300ms",
+        "purpose": "FAQ open."
+      },
+      {
+        "name": "nav-underline",
+        "value": "scaleX(0 to 1) from left, 240ms",
+        "purpose": "Header nav hover."
+      },
+      {
+        "name": "text-link",
+        "value": "text-decoration-color 40% to 100%, 180ms ease-out",
+        "purpose": "Text link hover."
+      },
+      {
+        "name": "wordmark",
+        "value": "max-width and margin 320ms ease, opacity 240ms ease-out",
+        "purpose": "Header wordmark collapsing and returning around the hero sign (md up)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "ownerColours": {
+      "primary": "Butter. Defaults #f5d77c. Fills fascia, client words, close; tab underline, today mark, selection; pop buttons and footer mark when it reads 3:1.",
+      "accent": "Peach. Defaults #f6b9a0. Photo placeholder fills, riser warmth, contact form --accent.",
+      "footer": "Stored footerColor if a valid hex, else plum ink #3a1d2e.",
+      "textOn": "Plum ink or cream by WCAG contrast, for butter, peach and footer.",
+      "book": "Plum ink with cream text when ink reads 3:1 or more on butter; otherwise cream with ink text.",
+      "footerMark": "Butter when it reads 3:1 or more on the footer; otherwise the footer's text colour.",
+      "contactForm": "--brand is plum ink; --accent is peach.",
+      "pop": "Main colour when it reads 3:1 or more on menu plum; otherwise cream with ink text."
+    },
+    "fontChoice": {
+      "elegant": "Young Serif 400, -0.015em (platform default).",
+      "modern": "Figtree 700, -0.03em.",
+      "soft": "Shared rounded stack (ui-rounded, SF Pro Rounded, Nunito, Varela Round) 700, -0.03em.",
+      "unchanged": "Shrikhand sign and Figtree text stay in every choice."
+    },
+    "photoProvenance": "Demo photos are free-licence Unsplash images hot-linked from images.unsplash.com, all listed in lidoDemo (packages/shared/src/demo.ts): hero, story (a glazed butter brick-tile wall), 11 gallery (the first doubles as the hero window's second photo), 6 service, 4 stylist portraits. photoSources requests widths 480-1920 from Unsplash's CDN; owner uploads go through next/image. No raster files ship in the template."
+  },
+  "components": [
+    {
+      "name": "Book Button",
+      "kind": "button",
+      "refersTo": "button-book",
+      "description": "The one button: plum, softly rounded, arrow travels on hover. Kept for booking.",
+      "html": "<a class=\"ds-btn ds-btn-book\" href=\"#\">Book your visit<svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 52px; padding: 0 24px; border-radius: 8px; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: 0.005em; text-decoration: none; transition: background-color 180ms cubic-bezier(0.2,0.8,0.2,1), transform 160ms cubic-bezier(0.2,0.8,0.2,1); } .ds-btn svg { transition: transform 220ms cubic-bezier(0.2,0.8,0.2,1); } .ds-btn:hover svg { transform: translateX(3px); } .ds-btn:active { transform: scale(0.98); } .ds-btn:focus-visible { outline: 2px solid #3a1d2e; outline-offset: 3px; } .ds-btn-book { background: #3a1d2e; color: #fff7ea; } .ds-btn-book:hover { background: color-mix(in srgb, #3a1d2e 86%, #fff7ea); }"
+    },
+    {
+      "name": "Pop Button",
+      "kind": "button",
+      "refersTo": "button-pop",
+      "description": "The same button on the plum menu and footer: the main colour, or cream with ink when the main colour won't show on plum.",
+      "html": "<div style=\"background:#40202f;padding:24px\"><a class=\"ds-btn-pop\" href=\"#\">Book your visit<svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a></div>",
+      "css": ".ds-btn-pop { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 52px; padding: 0 24px; border-radius: 8px; background: #f5d77c; color: #3a1d2e; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 1.1; text-decoration: none; transition: background-color 180ms cubic-bezier(0.2,0.8,0.2,1), transform 160ms cubic-bezier(0.2,0.8,0.2,1); } .ds-btn-pop svg { transition: transform 220ms cubic-bezier(0.2,0.8,0.2,1); } .ds-btn-pop:hover { background: color-mix(in srgb, #f5d77c 86%, #3a1d2e); } .ds-btn-pop:hover svg { transform: translateX(3px); } .ds-btn-pop:active { transform: scale(0.98); } .ds-btn-pop:focus-visible { outline: 2px solid #fff7ea; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "Underline at 40% that firms to full colour on hover.",
+      "html": "<a class=\"ds-link\" href=\"#\">See prices</a>",
+      "css": ".ds-link { display: inline-flex; align-items: center; min-height: 44px; color: #3a1d2e; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.32em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 180ms ease-out; } .ds-link:hover { text-decoration-color: currentColor; } .ds-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Fascia",
+      "kind": "custom",
+      "refersTo": "fascia",
+      "description": "The hero's butter shop sign: the name painted in Shrikhand with grain, details small at the right.",
+      "html": "<div class=\"ds-fascia\"><p class=\"ds-sign\">Lido</p><div class=\"ds-fascia-meta\"><p><b>Colour, cut &amp; curl salon</b></p><p>North Street, Bedminster, Bristol</p><p>Open today, 10am – 7pm</p></div></div>",
+      "css": ".ds-fascia { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 24px 32px 20px; background: #f5d77c; color: #3a1d2e; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-sign { margin: 0; font-family: Shrikhand, Georgia, serif; font-size: 152px; line-height: 0.86; letter-spacing: -0.01em; } .ds-fascia-meta { text-align: right; font-size: 15px; line-height: 1.375; padding-bottom: 14px; } .ds-fascia-meta p { margin: 0; } .ds-fascia-meta b { font-weight: 600; }"
+    },
+    {
+      "name": "Tile Riser",
+      "kind": "custom",
+      "description": "Two courses of flat butter-peach brick-shaped tiles in a running bond with cream grout, under the hero window and at the close.",
+      "html": "<div class=\"ds-riser\" aria-hidden=\"true\"></div>",
+      "css": ".ds-riser { --course: 16px; --brick: 35.2px; --grout: 2px; height: calc(var(--course) * 2); background-color: color-mix(in srgb, #f5d77c 82%, #f6b9a0); background-image: linear-gradient(#fff7ea var(--grout), transparent var(--grout)), linear-gradient(90deg, #fff7ea var(--grout), transparent var(--grout)), linear-gradient(90deg, #fff7ea var(--grout), transparent var(--grout)); background-size: 100% var(--course), var(--brick) var(--course), var(--brick) var(--course); background-position: 0 calc(var(--grout) / -2), 0 0, calc(var(--brick) / 2) var(--course); background-repeat: repeat-y, repeat-x, repeat-x; }"
+    },
+    {
+      "name": "Menu Tabs",
+      "kind": "nav",
+      "refersTo": "menu-tab",
+      "description": "Price menu categories on plum with a butter underline under the chosen one.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Cut &amp; style</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Colour</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Curls</button><span class=\"ds-ind\"></span></div>",
+      "css": ".ds-tabs { position: relative; display: flex; gap: 32px; padding: 0 24px; background: #40202f; color: #fff7ea; border-bottom: 1px solid color-mix(in srgb, #fff7ea 18%, transparent); font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-tab { min-height: 56px; background: none; border: 0; color: inherit; font: inherit; font-size: 16.5px; font-weight: 600; cursor: pointer; transition: color 180ms ease-out; } .ds-tab[aria-selected=\"false\"] { color: color-mix(in srgb, #fff7ea 62%, transparent); } .ds-tab[aria-selected=\"false\"]:hover { color: #fff7ea; } .ds-tab:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; } .ds-ind { position: absolute; left: 24px; bottom: -1px; width: 92px; height: 2px; background: #f5d77c; transition: transform 340ms cubic-bezier(0.2,0.8,0.2,1), width 340ms cubic-bezier(0.2,0.8,0.2,1); }"
+    },
+    {
+      "name": "Menu Row",
+      "kind": "card",
+      "refersTo": "price-menu",
+      "description": "Service and price joined by a dotted leader, description and duration below, cream hairlines on plum.",
+      "html": "<ul class=\"ds-menu\"><li class=\"ds-row\"><div class=\"ds-line\"><p class=\"ds-name\">Restyle cut</p><span class=\"ds-leader\"></span><p class=\"ds-price\">£72</p></div><div class=\"ds-sub\"><p>A new shape, planned around how your hair grows.</p><p>1 hr 15 min</p></div></li></ul>",
+      "css": ".ds-menu { list-style: none; margin: 0; padding: 24px; background: #40202f; color: #fff7ea; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-row { padding: 20px 0; border-top: 1px solid color-mix(in srgb, #fff7ea 16%, transparent); } .ds-row p { margin: 0; } .ds-line { display: flex; align-items: baseline; gap: 12px; } .ds-name, .ds-price { font-size: 18px; font-weight: 600; line-height: 1.375; } .ds-price { font-variant-numeric: tabular-nums; } .ds-leader { flex: 1; min-width: 24px; border-bottom: 1px dotted color-mix(in srgb, currentColor 40%, transparent); transform: translateY(-0.3em); } .ds-sub { display: flex; justify-content: space-between; gap: 24px; margin-top: 4px; font-size: 15.5px; line-height: 1.625; opacity: 0.7; } .ds-sub p:last-child { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }"
+    },
+    {
+      "name": "Contact Input",
+      "kind": "input",
+      "refersTo": "contact-input",
+      "description": "Shared contact form field restyled: 8px corners, a faint sage tint, ink focus ring.",
+      "html": "<label class=\"ds-field\"><span>Your name</span><input class=\"ds-input\" type=\"text\" placeholder=\"Ada\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; padding: 24px; background: #fff7ea; color: #3a1d2e; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-field span { font-size: 15px; font-weight: 600; } .ds-input { border: 1px solid color-mix(in srgb, #3a1d2e 22%, transparent); border-radius: 8px; background: color-mix(in srgb, #c3cfa3 18%, #fff7ea); padding: 12px; font-size: 16px; color: inherit; } .ds-input:focus { outline: none; border-color: #3a1d2e; box-shadow: 0 0 0 1px #3a1d2e; }"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Cream sticky bar: the painted wordmark (always below md; from md hidden while the hero sign is in view), nav with a drawn underline, Book at right.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-wm\">Lido</span><nav><a href=\"#\">Services</a><a href=\"#\">Our story</a><a href=\"#\">Our work</a><a href=\"#\">Team</a></nav><a class=\"ds-hbook\" href=\"#\">Book your visit</a></header>",
+      "css": ".ds-header { display: flex; align-items: center; gap: 40px; height: 72px; padding: 0 48px; background: #fff7ea; color: #3a1d2e; box-shadow: 0 1px 0 color-mix(in srgb, #3a1d2e 10%, transparent); font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-wm { font-family: Shrikhand, Georgia, serif; font-size: 28px; line-height: 0.86; } .ds-header nav { display: flex; gap: 32px; flex: 1; height: 100%; } .ds-header nav a { position: relative; display: flex; align-items: center; color: inherit; text-decoration: none; font-size: 15.5px; font-weight: 500; } .ds-header nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 20px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 240ms cubic-bezier(0.2,0.8,0.2,1); } .ds-header nav a:hover::after { transform: scaleX(1); } .ds-hbook { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: #3a1d2e; color: #fff7ea; font-size: 15px; font-weight: 600; text-decoration: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Corner Café Salon",
+    "overview": "Lido is an independent salon that moved into an old corner café and kept the 1960s butter-yellow tiles. The page reads like that shopfront: a butter fascia with the name painted huge across it, a photo window beneath, and a slim riser of flat brick-shaped tiles where the stall riser would be. After the opening, warm cream and plum ink carry the site; the tiles are its story, told in a few places, never its interface.\n\nButter yellow (the owner's main colour) is the signature and appears only in a few large moments: the fascia, the client words, the close. Deep plum is the one dark moment (the price menu, set like a café menu with dotted leaders) and the footer. Peach and sage are quiet tints behind photos, the map and form fields. Young Serif speaks the headlines softly and warmly; Figtree does everything else; Shrikhand is the hand-painted shop sign and appears only where a sign would.\n\nPhotography leads at large sizes. Sections separate by hairlines and changes of ground, not cards. Corners are gently softened (4px photos, 8px buttons), never pills. This build replaced the first Lido (rejected by the owner on 2 Dec 2026), whose glazed tile walls, tile buttons and checkerboards turned the tiles into a showroom.",
+    "keyCharacteristics": [
+      "Cream ground and plum ink most of the way down; butter only as whole regions.",
+      "One plum price menu; one plum footer.",
+      "Young Serif headlines, Figtree text, Shrikhand only for the painted sign.",
+      "Tiles appear as one flat two-course riser (hero, close) and in the story photograph. Nowhere else.",
+      "One button (plum Book, softly rounded, with a pop tone on plum), one underlined text link."
+    ],
+    "rules": [
+      {
+        "name": "The Few Big Moments Rule",
+        "body": "Butter owns whole regions (fascia, client words, close) or fills the pop button on plum. Beyond those it appears only as small state marks: the menu tab underline, today's square, selection. Never as body text, icon colour or decoration on cream.",
+        "section": "colors"
+      },
+      {
+        "name": "The Computed Ink Rule",
+        "body": "No text colour is hard-coded against an owner colour. Text on butter, peach and the footer is plum ink or cream by contrast (textOn in LidoSite.tsx); the Book button falls back to cream on a dark main colour; the pop button falls back to cream with ink when the main colour won't show on plum; the footer mark falls back to the footer's text colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Café Rule",
+        "body": "Cream (#fff7ea), plum ink (#3a1d2e), menu plum (#40202f) and sage (#c3cfa3) are not owner settings. Only butter (main), peach (accent) and the footer change.",
+        "section": "colors"
+      },
+      {
+        "name": "The Painted Sign Rule",
+        "body": "Shrikhand appears only where a painted sign would: the header wordmark, the fascia, the closing line, the footer name. Never for section headings, prices or buttons.",
+        "section": "typography"
+      },
+      {
+        "name": "The Font Choice Rule",
+        "body": "Headlines read --lido-display, --lido-display-weight and --lido-display-tracking, never a family directly. \"elegant\" (the platform default) keeps Young Serif at 400 and -0.015em; \"modern\" sets headlines in Figtree at 700 and -0.03em; \"soft\" uses the platform's shared rounded stack at 700 and -0.03em. Shrikhand and Figtree text stay in every choice.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rail Paint Rule",
+        "body": "Every horizontal rail (gallery, team) sets contain: paint. Without it, phones lay the whole page out wider than the screen and load it zoomed out.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairlines Not Cards Rule",
+        "body": "No cards, no drop shadows, no floating panels. A region separates by changing its ground or by a hairline.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Riser Rule",
+        "body": "The interface carries exactly two risers: under the hero's window and at the foot of the close. Tiles never become buttons, backgrounds, borders or patterns elsewhere.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do read every colour from the --lido-* variables and compute text colour for any owner-supplied ground.",
+      "Do keep butter to whole regions and small state marks; let cream and plum ink carry the rest.",
+      "Do use the pop tone for any button on a plum ground, never butter directly.",
+      "Do reserve Shrikhand for the wordmark, fascia, closing line and footer name.",
+      "Do set headlines through --lido-display* so the owner's font choice applies.",
+      "Do take every text size from the Typography hierarchy; add a named step before introducing a new one.",
+      "Do set prices, durations and hours with tabular figures.",
+      "Do give every horizontal rail contain: paint.",
+      "Do use the Book button for every booking action and the text link for everything else.",
+      "Do keep hover effects behind (hover: hover) and (pointer: fine) and presses at 0.98."
+    ],
+    "donts": [
+      "Don't add tiles anywhere beyond the two risers and photographs: no tile walls, tile buttons, tiled backgrounds or checkerboards.",
+      "Don't use pill shapes or round photos beyond 4px.",
+      "Don't add drop shadows or cards.",
+      "Don't set Shrikhand on section headings, prices or buttons.",
+      "Don't draw ratings as stars.",
+      "Don't add a fixed bottom booking bar; the header's Book button is always in reach.",
+      "Don't add template-only content fields; everything comes from the shared site-content schema."
+    ]
+  }
+}

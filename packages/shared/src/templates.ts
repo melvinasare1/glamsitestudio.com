@@ -98,6 +98,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "lido",
+    name: "Lido",
+    tagline: "A warm, characterful site for an independent neighbourhood salon.",
+    description:
+      "A friendly one-page site for independent hair salons with a story to tell. It opens like a shopfront: your name painted on a butter-yellow sign above your best photos. Warm cream pages, a soft serif and big photography carry the rest, with a café-style price menu, a swipeable gallery of your work and booking one tap away.",
+    features: [
+      "Shopfront opening with your name painted large and an 'open today' line",
+      "Signature services, then a café-style price menu by category",
+      "Swipeable gallery of your work with a full-screen viewer",
+      "Team, client words, FAQs, a map and booking one tap away",
+    ],
+    sections: ["hero", "about", "services", "gallery", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",

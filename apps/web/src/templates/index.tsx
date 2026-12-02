@@ -2,6 +2,7 @@ import { getTemplate } from "@glamsite/shared/templates";
 import type { SiteData } from "@glamsite/shared/types";
 import { AtelierSite } from "./atelier/AtelierSite";
 import { ExhibitSite } from "./exhibit/ExhibitSite";
+import { LidoSite } from "./lido/LidoSite";
 import { LuxeSite } from "./luxe/LuxeSite";
 import { SalonSite } from "./salon/SalonSite";
 import { StarterSite } from "./starter/StarterSite";
@@ -17,6 +18,7 @@ type SiteComponent = (props: { data: SiteData; demo?: boolean }) => React.ReactN
 const SITE_COMPONENTS: Record<string, SiteComponent> = {
   atelier: AtelierSite,
   exhibit: ExhibitSite,
+  lido: LidoSite,
   luxe: LuxeSite,
   salon: SalonSite,
   barber: StarterSite,

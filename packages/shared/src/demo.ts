@@ -996,9 +996,270 @@ function exhibitDemo(): SiteData {
   return data;
 }
 
+/**
+ * Lido demo: "Lido", a fictional colour, cut and curl salon on North Street,
+ * Bedminster, Bristol, in an old corner café that kept its yellow tiles.
+ * Photos are free-licence Unsplash images (Unsplash License; Unsplash+
+ * excluded) served from Unsplash's CDN, none shared with another demo. Facts and reviews are invented placeholders: the template
+ * labels them as samples in the demo and seedableContent strips them.
+ */
+function lidoDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#f5d77c", accentColor: "#f6b9a0", font: "elegant", footerColor: "#3a1d2e" },
+    hero: {
+      tagline: "Colour, cut & curl salon · Bedminster, Bristol",
+      headline: "Hair that feels like you on a really good day.",
+      subheadline:
+        "Six chairs, a wall of old yellow tiles and stylists who'd rather get it right than get it quick. Come in for a cut, a colour, or just a chat about what your hair could do next.",
+      image: photo("1629397685944-7073f5589754"),
+      ctaLabel: "Book your visit",
+    },
+    about: {
+      heading: "We kept the yellow tiles.",
+      body:
+        "When we took over the old corner café on North Street in 2019, the walls were covered in 1960s butter-yellow tiles. Everyone told us to rip them out. We kept every one, added six chairs and a very good kettle, and opened Lido.\n\n" +
+        "We think a salon should feel like the best bit of your week. So every visit starts with a proper chat: how your hair behaves, how much time you really spend on it, and what you'd love it to do. Then we plan the cut or colour around you, not around a photo.\n\n" +
+        "We work with every texture, from fine and straight to tight coils, and we'll always tell you honestly if a colour needs two visits instead of one.",
+      image: photo("1593854054082-0a521cfaf87f"),
+      facts: [
+        { value: "2019", label: "opened in an old corner café" },
+        { value: "6 chairs", label: "and one big yellow wall" },
+        { value: "All", label: "textures, straight to coily" },
+        { value: "15 min", label: "free consultations" },
+      ],
+    },
+    services: {
+      heading: "Prices",
+      intro: "Every appointment includes a consultation and a finish. Very long or thick hair can take a little longer, and we'll always confirm the price before we start.",
+    },
+    team: {
+      heading: "The people behind the chairs",
+      intro: "Book a favourite, or book the service and we'll pair you with the stylist who suits your hair best.",
+    },
+    gallery: {
+      heading: "Fresh from the chair",
+      images: [
+        { image: photo("1601583844062-7487c80b56b7"), caption: "Soft, grown-out bob" },
+        { image: photo("1707162740878-087394a935c7"), caption: "Shaped afro, picked out" },
+        { image: photo("1675034741473-afed58a142e8"), caption: "Saturday morning, chair two" },
+        { image: photo("1519713594620-c57c92a493c0"), caption: "Copper bob with a blunt line" },
+        { image: photo("1522337360788-8b13dee7a37e"), caption: "Honey balayage, grown out soft" },
+        { image: photo("1537532697849-8bf0a0b19a28"), caption: "Smoothing blow-dry" },
+        { image: photo("1779350676620-fde279b1d023"), caption: "Sleek chin-length bob" },
+        { image: photo("1519699047748-de8e457a634e"), caption: "Wash and go on 3C curls" },
+        { image: photo("1674553048338-03f6a90a68df"), caption: "Long, defined curls" },
+        { image: photo("1568046738123-300caca6d0ca"), caption: "Copper curls with a gloss" },
+        { image: photo("1472747624745-ce92d32d3c24"), caption: "Dutch braid for a wedding" },
+      ],
+    },
+    reviews: {
+      heading: "Overheard at the basins",
+      items: [
+        {
+          quote:
+            "I came in with a photo and left with something better, because Rosa actually asked how I wear my hair day to day. Three months on and it still falls right.",
+          name: "Priya S.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "Jess took me from brassy box dye to a soft honey blonde over two visits, and talked me out of doing it in one. Correct call.",
+          name: "Hannah W.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "First salon where my curls were cut dry and nobody reached for the straighteners. I actually like my hair now.",
+          name: "Chloé D.",
+          source: "Instagram",
+        },
+        {
+          quote: "Leila's private room means I can relax and take my scarf off. Best blow-dry I've had in Bristol.",
+          name: "Amira K.",
+          source: "Google",
+          rating: "5",
+        },
+      ],
+    },
+    booking: {
+      heading: "Your chair's waiting.",
+      body: "Pick a service, a stylist and a time in about a minute. Not sure what you need? Book a free fifteen-minute consultation and we'll work it out together.",
+      ctaLabel: "Book your visit",
+    },
+    faqs: {
+      heading: "Good to know",
+      items: [
+        {
+          question: "Do I need a consultation first?",
+          answer:
+            "Not for a cut or a blow-dry. For a big change, any colour on hair that's been dyed before, or extensions, we'd love to see you first. It's free, takes fifteen minutes, and you can book it online like any other appointment.",
+        },
+        {
+          question: "What should I do before my appointment?",
+          answer:
+            "Come with your hair as you normally wear it, so we can see how it behaves. For curl cuts, come with it dry and unstyled if you can. Bring photos of hair you love, and hair you don't.",
+        },
+        {
+          question: "Do you offer colour consultations?",
+          answer:
+            "Yes. We'll look at your hair in daylight, talk through the shade, the upkeep and the cost, and do a patch test. Colour services need a patch test at least 48 hours before your appointment.",
+        },
+        {
+          question: "Can I reschedule?",
+          answer:
+            "Of course. Use the link in your confirmation email or send us a WhatsApp. Moving your appointment is free up to 48 hours before.",
+        },
+        {
+          question: "Do you take a deposit?",
+          answer:
+            "Only for appointments over two hours, like balayage, braids and extensions. It's 20% of the service and comes straight off your bill on the day.",
+        },
+        {
+          question: "What's your cancellation policy?",
+          answer:
+            "Cancel or move for free up to 48 hours before. After that, or if you don't come, we keep the deposit. We know life happens, so if it's an emergency just let us know.",
+        },
+        {
+          question: "Where are you, and can I park?",
+          answer:
+            "On North Street in Bedminster, between the bakery and the bike shop. There's on-street parking on the side roads and the number 24 bus stops right outside.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Come and find us",
+      directions:
+        "Look for the yellow tiles on North Street, a ten-minute walk from Bedminster station. The entrance is step-free and the kettle is always on.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Ask us anything",
+      intro: "Questions about colour, a quote for braids, or not sure what to book? Send a message and one of the team will get back to you the same day.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+      whatsapp: "+44 7700 900461",
+    },
+    seo: {
+      description: "Lido is a warm, friendly colour, cut and curl salon on North Street in Bedminster, Bristol, for every hair type.",
+    },
+  };
+
+  const c = (id: string, name: string, position: number) => category(`li-${id}`, name, position);
+  const s = (
+    id: string,
+    cat: string,
+    name: string,
+    minutes: number,
+    pounds: number | null,
+    position: number,
+    extra: Partial<Service> = {}
+  ) => service(`li-${id}`, `li-${cat}`, name, minutes, pounds == null ? null : pounds * 100, position, extra);
+
+  const data: SiteData = {
+    business: demoBusiness("lido", "Lido", content),
+    categories: [
+      c("cut", "Cuts & styling", 0),
+      c("colour", "Colour", 1),
+      c("blonde", "Balayage", 2),
+      c("curl", "Curls", 3),
+      c("ext", "Braids & extensions", 4),
+      c("care", "Treatments", 5),
+    ],
+    services: [
+      s("cut1", "cut", "Restyle", 75, 72, 0, {
+        description: "A whole new shape, planned around how your hair grows and how long you want to spend on it.",
+        imageUrl: photo("1752770719951-bbe2c0175ae7"),
+      }),
+      s("cut2", "cut", "Cut & blow-dry", 60, 58, 1, { description: "Keep your shape fresh." }),
+      s("cut3", "cut", "Short cut", 45, 40, 2, { description: "Pixies, crops and grown-out fades." }),
+      s("cut4", "cut", "Blow-dry", 45, 36, 3, { description: "Smooth, bouncy or big. Lasts till Sunday." }),
+      s("cut5", "cut", "Silk press", 90, 65, 4, { priceIsFrom: true }),
+      s("cut6", "cut", "Fringe trim", 15, 8, 5, { description: "Between cuts, for existing clients." }),
+      s("cut7", "cut", "Occasion hair", 60, 55, 6, { priceIsFrom: true, description: "Updos, braids and waves for weddings and big nights." }),
+      s("col1", "colour", "Root colour", 90, 68, 0),
+      s("col2", "colour", "All-over colour", 120, 95, 1, {
+        priceIsFrom: true,
+        description: "One rich, glossy shade from root to tip, from soft pastels to deep coppers.",
+        imageUrl: photo("1769007783470-cf53b045bab1"),
+      }),
+      s("col3", "colour", "Gloss & tone", 45, 45, 2, { description: "Shine and a tone refresh between colours." }),
+      s("col4", "colour", "Pastel or vivid", 180, 150, 3, { priceIsFrom: true, description: "Pinks, peaches, lilacs. Lightening priced separately." }),
+      s("col5", "colour", "Colour correction", 180, null, 4, { description: "Priced at your consultation." }),
+      s("col6", "colour", "Colour consultation", 15, 0, 5, { description: "Shade, upkeep, cost and a patch test." }),
+      s("bl1", "blonde", "Balayage", 210, 175, 0, {
+        priceIsFrom: true,
+        description: "Hand-painted and soft at the root, so it grows out without a line.",
+        imageUrl: photo("1497433550656-7fb185be365e"),
+      }),
+      s("bl2", "blonde", "Face-framing pieces", 90, 95, 1),
+      s("bl3", "blonde", "Full head highlights", 180, 150, 2, { priceIsFrom: true }),
+      s("bl4", "blonde", "Balayage refresh", 120, 120, 3, { description: "Toner, a few new pieces and a cut." }),
+      s("cu1", "curl", "Curl cut", 90, 85, 0, {
+        description: "Cut dry, curl by curl, then washed and styled so you can see your pattern.",
+        imageUrl: photo("1594185230805-68f37369b450"),
+      }),
+      s("cu2", "curl", "Curl refresh", 60, 55, 1, { description: "Shape-up, deep condition and a defined finish." }),
+      s("cu3", "curl", "Afro shape-up", 60, 50, 2),
+      s("cu4", "curl", "Twist-out set", 90, 70, 3),
+      s("ex1", "ext", "Knotless braids", 300, 160, 0, {
+        priceIsFrom: true,
+        description: "Hair included, mid-back length. Neat parts and no tension on your edges.",
+        imageUrl: photo("1708170236215-b6edcad7f49a"),
+      }),
+      s("ex2", "ext", "Cornrows", 90, 55, 1, { priceIsFrom: true }),
+      s("ex3", "ext", "Tape-in extensions", 180, 320, 2, { priceIsFrom: true, description: "Colour-matched, fitted and cut to blend." }),
+      s("ex4", "ext", "Extensions consultation", 30, 0, 3, { description: "Colour match and plan." }),
+      s("ca1", "care", "Bond repair", 30, 30, 0, {
+        description: "Rebuilds strength after colour or heat. Add it to any appointment.",
+        imageUrl: photo("1717160675489-7779f2c91999"),
+      }),
+      s("ca2", "care", "Scalp treatment", 45, 40, 1, { description: "Gentle exfoliation and a long head massage." }),
+      s("ca3", "care", "Steam & moisture", 30, 26, 2),
+    ],
+    staff: [
+      {
+        ...person("li-p1", "Rosa Bell", "Founder · Cuts & curls", "Opened Lido in 2019 after twelve years in Bristol salons. Cuts curls dry, loves a big restyle, and still answers most of the DMs herself.", 0),
+        photoUrl: photo("1580489944761-15a19d654956"),
+        serviceIds: ["li-cut1", "li-cu1", "li-cu2"],
+      },
+      {
+        ...person("li-p2", "Jess Moreno", "Colour & balayage", "Hand-paints every balayage and will always tell you when it's a two-visit job. Happiest with a soft, grown-out honey blonde.", 1),
+        photoUrl: photo("1623156216293-022158290ebf"),
+        serviceIds: ["li-bl1", "li-col2", "li-col4"],
+      },
+      {
+        ...person("li-p3", "Leila Haddad", "Cuts & styling", "Precise bobs, curtain fringes and blow-dries that last. Offers women-only appointments in our private back room.", 2),
+        photoUrl: photo("1606416132922-22ab37c1231e"),
+        serviceIds: ["li-cut2", "li-cut4", "li-cut7"],
+      },
+      {
+        ...person("li-p4", "Tia Mensah", "Braids & extensions", "Knotless braids, cornrows and tape-ins. Gentle on edges, generous with snacks on the long sessions.", 3),
+        photoUrl: photo("1643956740911-62c19a5405f0"),
+        serviceIds: ["li-ex1", "li-ex2", "li-ex3"],
+      },
+    ],
+    hours: [
+      ...weekHours("10:00", "18:00", [1, 2]),
+      ...weekHours("10:00", "20:00", [3, 4]),
+      ...weekHours("09:00", "17:00", [5]),
+    ],
+    products: [],
+  };
+  data.business.email = "hello@lido.example";
+  data.business.phone = "0117 496 0218";
+  data.business.address = { line1: "84 North Street", line2: "", city: "Bedminster, Bristol", postcode: "BS3 1HF", country: "GB" };
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText =
+    "Appointments over two hours need a 20% deposit, which comes off your bill. Free changes up to 48 hours before your appointment; later cancellations and no-shows keep the deposit. Colour services need a patch test 48 hours ahead.";
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   exhibit: exhibitDemo,
+  lido: lidoDemo,
   luxe: luxeDemo,
   salon: salonDemo,
   "hair-studio": hairStudioDemo,
