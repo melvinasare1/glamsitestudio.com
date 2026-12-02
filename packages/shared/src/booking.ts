@@ -507,6 +507,33 @@ export function formatDayShort(ymd: string): string {
   );
 }
 
+/** Dates for the home page's booking walkthrough, which pictures a Tuesday-to-Saturday salon. */
+export type ShowcaseDates = {
+  /** The day the example client books: always a Saturday at least two days after `today`. */
+  booked: string;
+  /** Five open days in the time picker around it: Thu, Fri, Sat, then Tue and Wed. */
+  pickerDays: string[];
+  /** The owner's Tuesday-to-Saturday week that ends on the booked day. */
+  ownerWeek: string[];
+};
+
+/** Dates for the booking walkthrough, worked out from today so it never shows a past day. */
+export function showcaseDates(today: string): ShowcaseDates {
+  const SATURDAY = 5;
+  const earliest = addDays(today, 2);
+  const booked = addDays(earliest, (SATURDAY - weekdayOf(earliest) + 7) % 7);
+  return {
+    booked,
+    pickerDays: [-2, -1, 0, 3, 4].map((offset) => addDays(booked, offset)),
+    ownerWeek: [-4, -3, -2, -1, 0].map((offset) => addDays(booked, offset)),
+  };
+}
+
+/** "Sat 12" */
+export function formatDayNumber(ymd: string): string {
+  return formatDayShort(ymd).split(" ").slice(0, 2).join(" ");
+}
+
 /** "2:30pm" for an instant, in the business's time zone. */
 export function formatClock(instant: string | Date, timeZone: string): string {
   const { hm } = zonedParts(new Date(instant), safeTimeZone(timeZone));

@@ -9,6 +9,7 @@ import {
   demoBusyPeriods,
   formatClock,
   pickStaff,
+  showcaseDates,
   staffForService,
   startOfWeek,
   weekdayOf,
@@ -155,4 +156,21 @@ test("demo diaries are partly booked, stable, and only cover working hours", () 
   const all = availableSlots({ ...rest, busy: [] });
   assert.ok(slots.length > 0 && slots.length < all.length, "some times free, some taken");
   assert.deepEqual(slots, availableSlots({ ...rest, busy }), "the real engine decides which demo times are free");
+});
+
+test("showcase dates: the booked day is a Saturday at least two days ahead", () => {
+  for (let i = 0; i < 14; i++) {
+    const today = addDays("2026-12-02", i);
+    const { booked, pickerDays, ownerWeek } = showcaseDates(today);
+    assert.equal(weekdayOf(booked), 5, `${today} -> ${booked}`);
+    assert.ok(booked >= addDays(today, 2) && booked <= addDays(today, 8), `${today} -> ${booked}`);
+    assert.deepEqual(pickerDays.map(weekdayOf), [3, 4, 5, 1, 2]);
+    assert.deepEqual(ownerWeek.map(weekdayOf), [1, 2, 3, 4, 5]);
+    assert.equal(ownerWeek[4], booked);
+  }
+});
+
+test("showcase dates: a Thursday books that Saturday, a Friday the next one", () => {
+  assert.equal(showcaseDates("2026-12-03").booked, "2026-12-05");
+  assert.equal(showcaseDates("2026-12-04").booked, "2026-12-12");
 });

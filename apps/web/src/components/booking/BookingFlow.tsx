@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Info,
   Loader2,
+  Lock,
   RotateCcw,
   Tag,
   User,
@@ -100,6 +101,9 @@ function demoSlotPage(demo: DemoBooking, service: Service, staffIds: string[], f
   });
   return { slots: slots.map(({ startsAt, date, time }) => ({ startsAt, date, time })), first: window.first, last: window.last };
 }
+
+/** Example client for template demos: example.com and an Ofcom drama number, so nothing real is ever entered. */
+const DEMO_CLIENT = { name: "Alex Morgan", email: "alex.morgan@example.com", phone: "07700 900123" };
 
 /** How many days of times we ask for at once. */
 const PAGE_DAYS = 28;
@@ -214,10 +218,11 @@ export function BookingFlow(props: Props) {
   /** The first day of the 7-day window shown in the time step. */
   const [weekStart, setWeekStart] = useState<string | null>(null);
 
+  // Demos start with example details filled in, so nobody types real ones.
   const [details, setDetails] = useState<Details>({
-    name: "",
-    email: "",
-    phone: "",
+    name: props.demo ? DEMO_CLIENT.name : "",
+    email: props.demo ? DEMO_CLIENT.email : "",
+    phone: props.demo ? DEMO_CLIENT.phone : "",
     notes: "",
     discountCode: "",
     agreed: false,
@@ -226,8 +231,8 @@ export function BookingFlow(props: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
-  /** Demo only: the visitor reached the payment step. */
-  const [demoEnded, setDemoEnded] = useState(false);
+  /** Demo only: past the details form, at the simulated payment step or its confirmation. */
+  const [demoStage, setDemoStage] = useState<"payment" | "confirmed" | null>(null);
   const [showCancelledNotice, setShowCancelledNotice] = useState(props.paymentCancelled ?? false);
 
   const requestId = useRef(0);
@@ -341,8 +346,9 @@ export function BookingFlow(props: Props) {
     }
     if (props.demo) {
       // The real flow would create the booking and open Stripe Checkout here.
+      // Nothing leaves the browser: no booking, no Stripe, no email.
       setFormError(null);
-      setDemoEnded(true);
+      setDemoStage(depositCents ? "payment" : "confirmed");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -467,23 +473,34 @@ export function BookingFlow(props: Props) {
     );
   }
 
-  if (props.demo && demoEnded && service && slot) {
-    return (
-      <DemoEnd
-        businessName={props.businessName}
-        when={`${formatDayLong(slot.date)} at ${formatTime(slot.time)}`}
-        serviceLine={`${service.name} · ${formatDuration(service.durationMinutes)} · ${formatServicePrice(service, currency)}`}
-        staffName={effectiveStaff === "any" ? "whoever is free" : chosenPerson && askStaff ? chosenPerson.name : null}
-        amountDue={depositCents != null ? formatMoney(depositCents, currency) : null}
-        fullPayment={props.paymentPolicy === "full"}
+  if (props.demo && demoStage && service && slot) {
+    const summary = {
+      businessName: props.businessName,
+      when: `${formatDayLong(slot.date)} at ${formatTime(slot.time)}`,
+      serviceLine: `${service.name} · ${formatDuration(service.durationMinutes)}`,
+      price: formatServicePrice(service, currency),
+      staffName: effectiveStaff === "any" ? "Whoever is free" : chosenPerson && askStaff ? chosenPerson.name : null,
+      amountDue: depositCents ? formatMoney(depositCents, currency) : null,
+      fullPayment: props.paymentPolicy === "full",
+    };
+    const restart = () => {
+      setDemoStage(null);
+      setSlot(null);
+      goTo("time");
+    };
+    return demoStage === "payment" ? (
+      <DemoPayment {...summary} onPay={() => {
+        setDemoStage("confirmed");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }} onBack={() => setDemoStage(null)} />
+    ) : (
+      <DemoConfirmed
+        {...summary}
+        clientEmail={details.email || DEMO_CLIENT.email}
         autoConfirm={props.autoConfirm}
         homeHref={props.homeHref}
         signupHref={props.demo.signupHref}
-        onRestart={() => {
-          setDemoEnded(false);
-          setSlot(null);
-          goTo("time");
-        }}
+        onRestart={restart}
       />
     );
   }
@@ -777,7 +794,7 @@ export function BookingFlow(props: Props) {
               {props.demo ? (
                 <p className="mt-4 flex gap-3 rounded-xl p-4 text-sm" style={{ backgroundColor: SURFACE, color: SECONDARY }}>
                   <Info className="mt-0.5 size-4 shrink-0" style={{ color: "var(--brand)" }} aria-hidden />
-                  <span>This is a demo. Nothing you type here is saved or sent, so you can leave it blank.</span>
+                  <span>This is a demo, so we&apos;ve filled in example details. Nothing you type here is saved or sent.</span>
                 </p>
               ) : null}
               <form onSubmit={book} className="mt-5 grid gap-4" noValidate>
@@ -1063,33 +1080,94 @@ function SummaryRow({ icon: Icon, children }: { icon: typeof Calendar; children:
   );
 }
 
-/** Where a template demo stops: the step a real client would pay at. */
-function DemoEnd({
-  businessName,
-  when,
-  serviceLine,
-  staffName,
-  amountDue,
-  fullPayment,
+type DemoSummary = {
+  businessName: string;
+  when: string;
+  serviceLine: string;
+  price: string;
+  staffName: string | null;
+  amountDue: string | null;
+  fullPayment: boolean;
+};
+
+function DemoSummaryList({ when, serviceLine, price, staffName }: DemoSummary) {
+  return (
+    <dl className="mt-7 grid gap-4 rounded-xl p-5" style={{ backgroundColor: SURFACE }}>
+      <SummaryRow icon={Calendar}>{when}</SummaryRow>
+      <SummaryRow icon={Tag}>{serviceLine}</SummaryRow>
+      {staffName ? <SummaryRow icon={User}>With {staffName}</SummaryRow> : null}
+      <SummaryRow icon={Tag}>{price}</SummaryRow>
+    </dl>
+  );
+}
+
+/**
+ * Template demo: where a real client would go to Stripe Checkout. No card
+ * fields and no Stripe code: the button only moves the demo on.
+ */
+function DemoPayment({ onPay, onBack, ...summary }: DemoSummary & { onPay: () => void; onBack: () => void }) {
+  return (
+    <section className="mx-auto max-w-xl rounded-2xl border bg-white p-8 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: MUTED }}>
+        Payment
+      </p>
+      <h1 className="mt-2 font-[family-name:var(--font-heading)] text-3xl leading-tight">
+        {summary.fullPayment ? "Pay for your appointment" : "Pay your deposit"}
+      </h1>
+
+      <div className="mt-6 flex gap-3 rounded-xl border p-4 text-sm leading-6" style={{ borderColor: "var(--brand)", backgroundColor: "var(--accent)", color: "var(--accent-ink)" }} role="note">
+        <Info className="mt-1 size-4 shrink-0" aria-hidden />
+        <p>
+          You&apos;re exploring a Glam Site Studios demo. No real payment will be taken. Continue to see how the booking confirmation works.
+        </p>
+      </div>
+
+      <DemoSummaryList {...summary} />
+
+      <div className="mt-5 flex items-baseline justify-between border-t pt-4" style={{ borderColor: BORDER }}>
+        <span className="text-sm font-medium">{summary.fullPayment ? "Due now" : "Deposit due now"}</span>
+        <span className="font-tabular text-lg font-semibold">{summary.amountDue}</span>
+      </div>
+
+      <p className="mt-5 text-sm leading-6" style={{ color: SECONDARY }}>
+        On a real site, this step opens a secure Stripe payment page and the money goes to the salon&apos;s own Stripe account.
+        In this demo there is no card form and nothing is charged.
+      </p>
+
+      <div className="mt-7 flex flex-col gap-2.5">
+        <button
+          type="button"
+          onClick={onPay}
+          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-8 font-medium text-[var(--brand-ink)] transition hover:opacity-90"
+        >
+          <Lock className="size-4" aria-hidden />
+          Continue with demo payment
+        </button>
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-medium"
+          style={{ color: SECONDARY }}
+        >
+          Back to your details
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Template demo: the confirmation a real client sees, clearly marked as a demo. */
+function DemoConfirmed({
+  clientEmail,
   autoConfirm,
   homeHref,
   signupHref,
   onRestart,
-}: {
-  businessName: string;
-  when: string;
-  serviceLine: string;
-  staffName: string | null;
-  amountDue: string | null;
-  fullPayment: boolean;
-  autoConfirm: boolean;
-  homeHref: string;
-  signupHref: string;
-  onRestart: () => void;
-}) {
+  ...summary
+}: DemoSummary & { clientEmail: string; autoConfirm: boolean; homeHref: string; signupHref: string; onRestart: () => void }) {
   const nextSteps = [
-    amountDue
-      ? `Your client pays the ${amountDue} ${fullPayment ? "in full" : "deposit"} by card, securely through Stripe. The money goes straight to your own Stripe account.`
+    summary.amountDue
+      ? `Your client pays the ${summary.amountDue} ${summary.fullPayment ? "in full" : "deposit"} by card through Stripe, and the money goes to your own Stripe account.`
       : null,
     autoConfirm
       ? "The time is theirs straight away, and they get a confirmation email with a link to view or cancel."
@@ -1099,24 +1177,27 @@ function DemoEnd({
 
   return (
     <section className="mx-auto max-w-xl rounded-2xl border bg-white p-8 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
-      <div className="text-center">
+      <p className="mx-auto w-fit rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: SURFACE, color: SECONDARY }}>
+        Demo booking: nothing was booked, charged or emailed
+      </p>
+      <div className="mt-5 text-center">
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]" aria-hidden>
-          <Info className="size-8" strokeWidth={1.75} />
+          <Check className="size-8" strokeWidth={2} />
         </span>
-        <h1 className="mt-5 font-[family-name:var(--font-heading)] text-3xl leading-tight">This is where the demo stops</h1>
-        <p className="mt-2 text-sm leading-6" style={{ color: SECONDARY }}>
-          {businessName} is a demo business, so no appointment was booked and no payment was taken. Nothing was saved or emailed.
+        <h1 className="mt-5 font-[family-name:var(--font-heading)] text-3xl leading-tight">
+          {autoConfirm ? "You're booked in!" : "Request sent!"}
+        </h1>
+        <p className="mt-2 text-sm" style={{ color: SECONDARY }}>
+          {autoConfirm
+            ? `On a real site, a confirmation would go to ${clientEmail}.`
+            : `On a real site, ${summary.businessName} would confirm and email ${clientEmail}.`}
         </p>
       </div>
 
-      <dl className="mt-7 grid gap-4 rounded-xl p-5" style={{ backgroundColor: SURFACE }}>
-        <SummaryRow icon={Calendar}>{when}</SummaryRow>
-        <SummaryRow icon={Tag}>{serviceLine}</SummaryRow>
-        {staffName ? <SummaryRow icon={User}>With {staffName}</SummaryRow> : null}
-      </dl>
+      <DemoSummaryList {...summary} price={summary.amountDue ? `${summary.price} (${summary.amountDue} ${summary.fullPayment ? "paid" : "deposit paid"}, demo)` : summary.price} />
 
       <div className="mt-7">
-        <h2 className="text-sm font-semibold">On your own site, this is what happens next</h2>
+        <h2 className="text-sm font-semibold">On your own site, this is what happens</h2>
         <ol className="mt-3 grid gap-3">
           {nextSteps.map((step, i) => (
             <li key={step} className="flex gap-3 text-sm leading-6" style={{ color: SECONDARY }}>
@@ -1147,7 +1228,7 @@ function DemoEnd({
           style={{ borderColor: BORDER }}
         >
           <RotateCcw className="size-4" aria-hidden />
-          Pick another time
+          Try another time
         </button>
         <a
           href={homeHref}
