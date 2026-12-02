@@ -1,14 +1,11 @@
 import { LaptopFrame } from "./DeviceFrames";
 import { SitePreview } from "./SitePreview";
 
-/** The 6 live templates, 3 to a row on wide screens. Each is a real template rendered with demo content. */
+/** The three featured templates on the marketing landing page. */
 const CARDS: { name: string; templateId: string }[] = [
-  { name: "Colour & Curl Studio", templateId: "atelier" },
-  { name: "Hair Salon", templateId: "luxe" },
-  { name: "Beauty Salon", templateId: "salon" },
-  { name: "Wig Boutique", templateId: "hair-studio" },
-  { name: "Massage & Wellness", templateId: "heavenly-massage" },
-  { name: "Gallery Hair Studio", templateId: "exhibit" },
+  { name: "Colors & Curls", templateId: "atelier" },
+  { name: "Gallery Hair", templateId: "exhibit" },
+  { name: "Lido", templateId: "lido" },
 ];
 
 export function TemplateGallery() {
