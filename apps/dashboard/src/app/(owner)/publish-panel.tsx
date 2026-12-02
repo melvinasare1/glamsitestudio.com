@@ -41,8 +41,8 @@ export function PublishPanel({ ready, launched, pending: paymentPending }: { rea
         title="Launch your site"
         description={
           ready
-            ? "Everything essential is in place. Launch when you're happy. $1 for your first 3 months of hosting."
-            : "Finish the essentials below, or launch now and keep editing. $1 for your first 3 months of hosting."
+            ? "Everything essential is in place. Launch when you're happy. $1 for your first month of hosting."
+            : "Finish the essentials below, or launch now and keep editing. $1 for your first month of hosting."
         }
         actions={
           <div className="flex gap-2">
@@ -66,7 +66,7 @@ export function PublishPanel({ ready, launched, pending: paymentPending }: { rea
                 });
               }}
             >
-              {launchPending ? "Taking you to payment…" : "Launch: $1 for 3 months"}
+              {launchPending ? "Taking you to payment…" : "Launch: first month $1"}
             </Button>
           </div>
         }

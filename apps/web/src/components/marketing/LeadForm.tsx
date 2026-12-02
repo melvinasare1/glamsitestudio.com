@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { callSlotOptions } from "@glamsite/shared/call-slots";
+import { primaryButton } from "./brand";
 
 const input =
-  "w-full rounded-xl border border-hairline bg-white px-4 py-3 text-sm text-plum outline-none placeholder:text-mauve/60 focus:border-berry focus:ring-1 focus:ring-berry";
+  "w-full rounded-[0.35rem] border border-espresso/15 bg-white px-4 py-3 text-base text-espresso outline-none placeholder:text-smoke/70 focus:border-lacquer focus:ring-1 focus:ring-lacquer";
 
 /**
  * Done-for-you enquiries → /api/leads. No intake form: just enough to know
@@ -24,8 +25,12 @@ export function LeadForm() {
       setError("Pick a time for us to call.");
       return;
     }
-    setState("sending");
     const form = Object.fromEntries(new FormData(event.currentTarget).entries());
+    if (!String(form.email ?? "").trim() && !String(form.phone ?? "").trim()) {
+      setError("Add an email or a phone number so we can reach you.");
+      return;
+    }
+    setState("sending");
     try {
       const response = await fetch("/api/leads", {
         method: "POST",
@@ -46,7 +51,7 @@ export function LeadForm() {
   if (state === "sent") {
     const chosen = slots.find((slot) => slot.startsAt === callAt);
     return (
-      <p role="status" className="rounded-2xl bg-white p-6 text-plum">
+      <p role="status" className="rounded-[0.35rem] bg-white p-6 text-lg leading-relaxed text-espresso">
         Booked. We&apos;ll call {chosen ? `${chosen.dayLabel} at ${chosen.timeLabel}` : "you then"} to get your site
         started.
       </p>
@@ -56,32 +61,43 @@ export function LeadForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-5">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-1.5 text-sm font-medium">
           Your name
           <input name="name" required maxLength={120} autoComplete="name" className={input} />
         </label>
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-1.5 text-sm font-medium">
           Business name
           <input name="businessName" required maxLength={120} autoComplete="organization" className={input} />
         </label>
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-1.5 text-sm font-medium">
           Email
           <input name="email" type="email" maxLength={254} autoComplete="email" className={input} />
         </label>
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-1.5 text-sm font-medium">
           Phone or WhatsApp
           <input name="phone" type="tel" maxLength={40} autoComplete="tel" className={input} />
         </label>
       </div>
 
-      <div className="grid gap-1.5 text-sm">
-        <span>When should we call? (UK time)</span>
-        <div className="grid max-h-56 gap-2 overflow-y-auto rounded-xl border border-hairline bg-white p-2 sm:grid-cols-2">
+      <label className="grid gap-1.5 text-sm font-medium">
+        Anything else we should know?
+        <textarea
+          name="message"
+          rows={3}
+          maxLength={2000}
+          placeholder="Your Instagram, the services you offer, a website you like…"
+          className={`${input} resize-y`}
+        />
+      </label>
+
+      <fieldset className="grid gap-1.5 text-sm">
+        <legend className="mb-1.5 font-medium">When should we call? (UK time)</legend>
+        <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-[0.35rem] border border-espresso/15 bg-white p-2 sm:grid-cols-2">
           {slots.map((slot) => (
             <label
               key={slot.startsAt}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
-                callAt === slot.startsAt ? "bg-plum text-white" : "hover:bg-hairline/40"
+              className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[0.3rem] px-3 py-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lacquer ${
+                callAt === slot.startsAt ? "bg-espresso text-ivory" : "hover:bg-clay"
               }`}
             >
               <input
@@ -96,14 +112,18 @@ export function LeadForm() {
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      {error ? <p className="text-sm text-berry">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-lacquer">
+          {error}
+        </p>
+      ) : null}
       <button
         type="submit"
         disabled={state === "sending"}
-        className="justify-self-start rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-plum-soft disabled:opacity-60"
+        className={`${primaryButton} justify-self-start px-8 py-4 text-base disabled:opacity-60`}
       >
         {state === "sending" ? "Booking…" : "Book the call"}
       </button>

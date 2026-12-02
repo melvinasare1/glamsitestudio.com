@@ -88,10 +88,10 @@ export async function getOrCreateBookingAddonProduct(stripe: Stripe): Promise<St
   }
 }
 
-export const FIRST_MONTHS_AT_DOLLAR = 3;
+export const FIRST_MONTHS_AT_DOLLAR = 1;
 
 /**
- * The "$1 for the first N months" coupon depends on the hosting tier's
+ * The "$1 for the first month" coupon depends on the hosting tier's
  * price, so there's one coupon per tier, created on first use with a
  * deterministic id instead of requiring anyone to set them up by hand in
  * the Stripe dashboard.
@@ -107,7 +107,7 @@ export async function getOrCreateFirstMonthCoupon(stripe: Stripe, hostingPriceCe
       currency: "usd",
       duration: "repeating",
       duration_in_months: FIRST_MONTHS_AT_DOLLAR,
-      name: `First ${FIRST_MONTHS_AT_DOLLAR} months, $1`,
+      name: FIRST_MONTHS_AT_DOLLAR === 1 ? "First month, $1" : `First ${FIRST_MONTHS_AT_DOLLAR} months, $1`,
     });
   }
 }

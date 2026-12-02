@@ -16,6 +16,45 @@
   .font-tabular {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Marketing site: an underline that draws in on hover of the link or its group. */
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 250ms ease;
+  }
+  .group:hover .link-draw,
+  .link-draw:hover,
+  .nav-link:hover {
+    background-size: 100% 1px;
+  }
+  .nav-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 250ms ease, color 150ms ease;
+    padding-block: 0.25rem;
+  }
+
+  /* Marketing hero: enters once on load, children staggered by --enter-delay. */
+  .enter {
+    animation: enter-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
