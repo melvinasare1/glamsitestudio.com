@@ -1,3 +1,50 @@
+## Not yet applied · `20261201230000_lido_template`
+
+**What:** adds the `lido` row to `public.templates` (position 7), allowing
+businesses to select the Lido (café-shopfront one-page hair salon) template.
+Additive; no existing rows or business content are changed. Until it is
+applied, `/demo/lido` works but a business can't save Lido as its template.
+
+**File:** `supabase/migrations/20261201230000_lido_template.sql`.
+**Undo:** `supabase/rollbacks/20261201230000_lido_template.down.sql`.
+Revert the application code first.
+
+| | Staging | Production |
+| --- | --- | --- |
+| Applied | Not yet | Not yet |
+
+## Applied · `20261201190000_exhibit_template`
+
+**What:** adds the `exhibit` row to `public.templates` (position 6), allowing
+businesses to select the Exhibit (gallery-show one-page hair salon) template.
+Additive; no existing rows or business content are changed.
+
+**File:** `supabase/migrations/20261201190000_exhibit_template.sql`.
+**Undo:** `supabase/rollbacks/20261201190000_exhibit_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; templates luxe, salon, barber, heavenly-massage, hair-studio, atelier (positions 0–5); history ended at `20261201170000_atelier_template` | Same six templates; same history end |
+| Applied | 1 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 1 Dec 2026, same way, after staging verified |
+| Verified | `exhibit` present at position 6, `is_active` true, 7 templates; Supabase history ends at `20261201190000_exhibit_template`; `npm run test:db` passes | Same checks |
+
+## Applied · `20261201170000_atelier_template`
+
+**What:** adds the `atelier` row to `public.templates`, allowing businesses to
+select the Atelier (flagship one-page hair salon) template. No existing rows or
+business content are changed.
+
+**File:** `supabase/migrations/20261201170000_atelier_template.sql`.
+**Undo:** `supabase/rollbacks/20261201170000_atelier_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; templates luxe, salon, barber, heavenly-massage, hair-studio (positions 0–4) | Row absent; same five templates |
+| Applied | 1 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 1 Dec 2026, same way, after staging verified |
+| Verified | `atelier` present at position 5, `is_active` true | `atelier` present at position 5, `is_active` true; Supabase history ends at `20261201170000_atelier_template` |
+
 ## Applied · production catch-up (1 Dec 2026)
 
 **What:** production was missing every migration after

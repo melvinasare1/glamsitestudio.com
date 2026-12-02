@@ -69,7 +69,7 @@ export default async function BillingPage({ searchParams }: Props) {
             </>
           ) : (
             <p className="mt-5 text-sm text-muted-foreground">
-              Your site stays private until you launch it. $1 for your first 3 months, on whichever plan you pick
+              Your site stays private until you launch it. $1 for your first month, on whichever plan you pick
               below.
             </p>
           )}

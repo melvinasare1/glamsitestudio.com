@@ -1,29 +1,38 @@
+import { ArrowUpRight } from "lucide-react";
 import { LaptopFrame } from "./DeviceFrames";
+import { FEATURED_TEMPLATES } from "./nav";
 import { SitePreview } from "./SitePreview";
 
-/** The 3 live templates. Each is a real template rendered with demo content. */
-const CARDS: { name: string; templateId: string }[] = [
-  { name: "Hair Salon", templateId: "luxe" },
-  { name: "Barbershop", templateId: "barber" },
-  { name: "Massage & Wellness", templateId: "heavenly-massage" },
-];
-
+/** The 3 featured templates, one row on wide screens. Each is a real template rendered with demo content. */
 export function TemplateGallery() {
   return (
-    <ul className="mt-12 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-      {CARDS.map((card) => (
-        <li key={card.name}>
+    <ul className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-3 lg:mt-14">
+      {FEATURED_TEMPLATES.map((template, index) => (
+        <li key={template.templateId}>
           <div className="group relative">
-            <div className="rounded-2xl bg-gradient-to-br from-petal to-[#F3D9E3] p-6 sm:p-7">
-              <LaptopFrame>
-                <SitePreview templateId={card.templateId} viewportWidth={1280} viewportHeight={760} />
-              </LaptopFrame>
+            <div className="rounded-[0.35rem] bg-clay px-5 pb-6 pt-7 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_30px_60px_-40px_rgba(28,19,22,0.55)] sm:px-7">
+              <div className="transition-transform duration-500 group-hover:scale-[1.02]">
+                <LaptopFrame>
+                  <SitePreview templateId={template.templateId} viewportWidth={1280} viewportHeight={760} />
+                </LaptopFrame>
+              </div>
             </div>
-            <p className="mt-5 text-center text-lg font-bold text-plum">{card.name}</p>
+            <div className="mt-5 flex items-start justify-between gap-4 border-t border-espresso/15 pt-4">
+              <div>
+                <p className="text-xs font-semibold tabular-nums text-smoke">0{index + 1}</p>
+                <p className="mt-1 text-2xl font-extrabold tracking-[-0.04em] text-espresso">{template.name}</p>
+                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-smoke">{template.line}</p>
+              </div>
+              <span className="mt-5 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-lacquer">
+                <span className="link-draw">Try the live demo</span>
+                <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+              </span>
+            </div>
+            {/* One overlay link: the live preview has its own links, which can't sit inside another <a>. */}
             <a
-              href={`/demo/${card.templateId}`}
-              className="absolute inset-0"
-              aria-label={`Open the ${card.name} demo`}
+              href={`/demo/${template.templateId}`}
+              className="absolute inset-0 rounded-[0.35rem] focus-visible:outline-offset-8"
+              aria-label={`Try the live ${template.name} demo`}
             />
           </div>
         </li>

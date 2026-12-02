@@ -32,18 +32,21 @@ const config: Config = {
         },
         // CTA + secondary — sampled from the navy pill reference.
         navy: "#191A2D",
-        // Glam Site Studios marketing site: aubergine ink, porcelain page,
-        // petal surfaces, berry "lacquer" accent for actions.
-        plum: { DEFAULT: "#2B1631", soft: "#4A3150" },
-        porcelain: "#FFF9FB",
-        petal: { DEFAULT: "#F5E1E8", deep: "#EBCAD7" },
-        berry: { DEFAULT: "#B4235F", dark: "#921A4C" },
-        mauve: "#6F5B74",
-        hairline: "#E9D9E1",
+        // Glam Site Studios marketing site, "The Salon Edit": ivory page, clay
+        // surfaces, espresso ink, cherry-lacquer actions, champagne hairlines,
+        // one dark "night" section. Templates carry their own palettes.
+        ivory: "#FAF6F1",
+        clay: { DEFAULT: "#EFE3DA", deep: "#E4D3C6" },
+        espresso: { DEFAULT: "#1C1316", soft: "#3B2B30" },
+        smoke: "#6E6166",
+        lacquer: { DEFAULT: "#8E1F3A", dark: "#721630", soft: "#F5E6E6" },
+        champagne: { DEFAULT: "#C9A97F", soft: "#E9DCC8" },
+        night: "#221519",
+        line: "#E3D5C9",
       },
       fontFamily: {
         display: ["var(--font-display)"],
-        didone: ["var(--font-didone)", "Didot", "Bodoni 72", "Georgia", "serif"],
+        editorial: ["var(--font-editorial)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         body: ["var(--font-body)"],
         mono: ["var(--font-mono)"],

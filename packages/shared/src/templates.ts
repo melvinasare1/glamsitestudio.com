@@ -64,6 +64,57 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "atelier",
+    name: "Atelier",
+    tagline: "An editorial one-page site for colour, cut and curl studios.",
+    description:
+      "A fashion-led single-page site for independent hair salons of every texture. One bold brand colour carries the page, your work leads, and the price menu is built to be read on a phone: each category gets its own colour as clients switch between them. Booking is one tap from every screen.",
+    features: [
+      "Campaign-style opening with your best photo",
+      "Signature services, then a full price menu by category",
+      "Curated gallery, team with specialities, client reviews",
+      "Booking bar that follows clients on their phone",
+    ],
+    sections: ["hero", "services", "about", "team", "gallery", "reviews", "booking", "faqs", "visit", "contact"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
+    id: "exhibit",
+    name: "Exhibit",
+    tagline: "Your work, hung like a gallery show.",
+    description:
+      "A one-page site for contemporary hair studios that treat every cut as a piece of work. Big grotesk type on a gallery-white wall, your services hung on one line with their wall labels, and a price list laid out like an exhibition room sheet. One bold show colour carries every Book button.",
+    features: [
+      "Oversized opening with your best photo and a live 'open today' label",
+      "Services hung as works, then a price list you browse by room",
+      "Exhibition-style gallery with a full-screen viewer",
+      "Team, client words, visit details and booking one tap away",
+    ],
+    sections: ["hero", "services", "about", "gallery", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon", "barber"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
+    id: "lido",
+    name: "Lido",
+    tagline: "A warm, characterful site for an independent neighbourhood salon.",
+    description:
+      "A friendly one-page site for independent hair salons with a story to tell. It opens like a shopfront: your name painted on a butter-yellow sign above your best photos. Warm cream pages, a soft serif and big photography carry the rest, with a café-style price menu, a swipeable gallery of your work and booking one tap away.",
+    features: [
+      "Shopfront opening with your name painted large and an 'open today' line",
+      "Signature services, then a café-style price menu by category",
+      "Swipeable gallery of your work with a full-screen viewer",
+      "Team, client words, FAQs, a map and booking one tap away",
+    ],
+    sections: ["hero", "about", "services", "gallery", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",

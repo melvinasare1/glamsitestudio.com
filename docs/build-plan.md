@@ -52,6 +52,12 @@ Next in stage 2:
 - [x] Template 1 "Luxe" (hair), single-page size: `apps/web/src/templates/luxe`,
       demo at `/demo/luxe`, now the default template and the landing page preview.
       Schema additions: hero tagline, optional review star rating
+- [x] Template "Exhibit" (hair), single-page: `apps/web/src/templates/exhibit`,
+      demo salon "Section" at `/demo/exhibit`. A gallery-show design, distinct
+      from Atelier; no schema additions. Catalogue row on staging and production
+- [x] Template "Lido" (hair), single-page: `apps/web/src/templates/lido`,
+      demo salon "Lido" at `/demo/lido`. A café-shopfront design, distinct
+      from Atelier and Exhibit; no schema additions. Catalogue row not yet applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

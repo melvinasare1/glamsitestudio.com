@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: Atelier",
+  "scope": "src/templates/atelier only; not the whole web app.",
+  "extensions": {
+    "colorMeta": {
+      "brand": { "role": "primary", "displayName": "Carmine", "canonical": "var(--at-brand)", "source": "owner primary colour, default #9a1628", "tonalRamp": ["#2a0509", "#4a0a13", "#6e0f1c", "#9a1628", "#b9414f", "#d27680", "#e8b0b6", "#f7e3e5"] },
+      "brand-deep": { "role": "primary", "displayName": "Deep Carmine", "canonical": "var(--at-brand-deep)", "source": "brand mixed 18% toward #000000" },
+      "brand-on-ink": { "role": "primary", "displayName": "Carmine on Ink", "canonical": "var(--at-brand-on-ink)", "source": "brand nudged toward white in 10% steps until 4.5:1 on ink" },
+      "clay": { "role": "secondary", "displayName": "Rose Clay", "canonical": "var(--at-clay)", "source": "owner accent colour, default #ead9d3", "tonalRamp": ["#3a2a25", "#5c463f", "#80665d", "#a5887f", "#c6aca3", "#ead9d3", "#f3e9e5", "#fbf6f4"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1a0f10", "tonalRamp": ["#1a0f10", "#2e2223", "#463a3b", "#615657", "#827879", "#a59d9e", "#cbc5c5", "#ece8e8"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f6f4f3", "tonalRamp": ["#2b2827", "#4a4645", "#6c6867", "#918c8b", "#b6b2b1", "#d8d5d4", "#ebe8e7", "#f6f4f3"] },
+      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "rgba(26, 15, 16, 0.14)" },
+      "shade-copper": { "role": "tertiary", "displayName": "Copper", "canonical": "#7d3518" },
+      "shade-ash": { "role": "tertiary", "displayName": "Ash", "canonical": "#dcd8d4" },
+      "shade-honey": { "role": "tertiary", "displayName": "Honey", "canonical": "#c8955a" },
+      "shade-chestnut": { "role": "tertiary", "displayName": "Chestnut", "canonical": "#4a2c24" },
+      "shade-rose": { "role": "tertiary", "displayName": "Rose", "canonical": "#ead9d3" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline only. Family is var(--at-heading): Gloock (elegant), Archivo 600 at 112% width (modern), or the shared soft stack." },
+      "headline": { "displayName": "Headline", "purpose": "Every section h2, balanced wrap." },
+      "statement": { "displayName": "Statement", "purpose": "About statement and lead review, max 24ch." },
+      "title": { "displayName": "Title", "purpose": "Service rows, staff names, steps, address." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs at 38-56ch." },
+      "price": { "displayName": "Price", "purpose": "Menu prices, tabular figures." },
+      "label": { "displayName": "Label", "purpose": "Uppercase condensed caps for nav, tabs, durations, facts, names." },
+      "button": { "displayName": "Button", "purpose": "The one button family." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Business name when no logo is uploaded." }
+    },
+    "shadows": [
+      { "name": "header-hairline", "value": "0 1px 0 var(--at-rule)", "purpose": "Scrolled header's bottom edge; the only shadow in the system." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Default for movement: entrances, presses, zooms, sheets." },
+      { "name": "ease-in-out", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Menu shade change." },
+      { "name": "press", "value": "transform: scale(0.97) 160ms ease-out", "purpose": "Buttons and tabs on :active (icon links 0.94)." },
+      { "name": "photo-zoom", "value": "transform: scale(1.03) 700ms ease-out", "purpose": "Photo frames on hover, fine pointers only." },
+      { "name": "hero-photo", "value": "from scale(1.06) brightness(0.7), 1400ms ease-out", "purpose": "Hero entrance, photo." },
+      { "name": "hero-line", "value": "from translateY(0.45em) blur(6px) opacity 0, 900ms ease-out, delay 240ms + i*90ms", "purpose": "Hero entrance, headline, subline, actions." },
+      { "name": "hero-fade", "value": "opacity 700ms ease, delay 620ms", "purpose": "Hero facts row." },
+      { "name": "menu-shade", "value": "background-color, color 520ms ease-in-out", "purpose": "Menu field turns to the chosen category's shade." },
+      { "name": "menu-rows", "value": "from translateY(6px) opacity 0, 420ms ease-out, i*35ms", "purpose": "Price rows on tab change." },
+      { "name": "swatch-select", "value": "scale(1.35) 320ms ease-out", "purpose": "Selected tab's swatch." },
+      { "name": "menu-sheet", "value": "opacity 280ms; items translateY(14px) 420ms, i*40ms", "purpose": "Phone navigation sheet." },
+      { "name": "word-highlight", "value": "color 260ms ease; rest at 38% currentColor", "purpose": "About statement inks in on scroll." },
+      { "name": "text-link", "value": "background-size 320ms ease-out", "purpose": "Underline retracts on hover." },
+      { "name": "book-bar", "value": "translateY(110%) to 0, 360ms ease-out", "purpose": "Phone book bar shows when hero, close and footer are off screen." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Brand Button",
+      "kind": "button",
+      "refersTo": "button-brand",
+      "description": "The one button on paper grounds.",
+      "html": "<a class=\"ds-btn ds-btn-brand\" href=\"#\">Book an appointment</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 14px 24px; font-family: Archivo, system-ui, sans-serif; font-stretch: 85%; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.1; text-decoration: none; border-radius: 0; transition: transform 160ms cubic-bezier(0.23,1,0.32,1), background-color 200ms ease, color 200ms ease; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-btn-brand { background: #9a1628; color: #f6f4f3; } .ds-btn-brand:hover { background: #7e1221; }"
+    },
+    {
+      "name": "Light Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Paper button on the brand field or dark shades.",
+      "html": "<div style=\"background:#9a1628;padding:24px\"><a class=\"ds-btn-light\" href=\"#\">Book an appointment</a></div>",
+      "css": ".ds-btn-light { display: inline-flex; align-items: center; min-height: 48px; padding: 14px 24px; background: #f6f4f3; color: #1a0f10; font-family: Archivo, system-ui, sans-serif; font-stretch: 85%; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; border-radius: 0; transition: transform 160ms cubic-bezier(0.23,1,0.32,1), background-color 200ms ease; } .ds-btn-light:hover { background: #ffffff; } .ds-btn-light:active { transform: scale(0.97); } .ds-btn-light:focus-visible { outline: 2px solid #f6f4f3; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Ink button on light menu shades; turns brand on hover.",
+      "html": "<div style=\"background:#dcd8d4;padding:24px\"><a class=\"ds-btn-ink\" href=\"#\">Book an appointment</a></div>",
+      "css": ".ds-btn-ink { display: inline-flex; align-items: center; min-height: 48px; padding: 14px 24px; background: #1a0f10; color: #f6f4f3; font-family: Archivo, system-ui, sans-serif; font-stretch: 85%; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; border-radius: 0; transition: transform 160ms cubic-bezier(0.23,1,0.32,1), background-color 200ms ease; } .ds-btn-ink:hover { background: #9a1628; } .ds-btn-ink:active { transform: scale(0.97); } .ds-btn-ink:focus-visible { outline: 2px solid #1a0f10; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "Underlined link whose 1px underline retracts on hover.",
+      "html": "<a class=\"ds-textlink\" href=\"#\">See services &amp; prices</a>",
+      "css": ".ds-textlink { display: inline-flex; min-height: 44px; align-items: center; color: #1a0f10; font-family: Archivo, system-ui, sans-serif; font-weight: 500; text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-position: 0 calc(50% + 0.75em); background-repeat: no-repeat; background-size: 100% 1px; transition: background-size 320ms cubic-bezier(0.23,1,0.32,1); } .ds-textlink:hover { background-size: 0% 1px; background-position: 100% calc(50% + 0.75em); } .ds-textlink:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }"
+    },
+    {
+      "name": "Shade Tabs",
+      "kind": "nav",
+      "description": "Menu category tabs led by square swatch chips; the selected swatch scales up.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\"><span class=\"ds-swatch\" style=\"background:#9a1628\"></span>Cut &amp; style</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\"><span class=\"ds-swatch\" style=\"background:#1a0f10\"></span>Colour</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\"><span class=\"ds-swatch\" style=\"background:#c8955a\"></span>Balayage</button></div>",
+      "css": ".ds-tabs { display: flex; flex-direction: column; background: #9a1628; color: #f6f4f3; padding: 16px 24px; } .ds-tab { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 16px 0; background: none; color: inherit; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); font-family: Archivo, system-ui, sans-serif; font-stretch: 78%; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; cursor: pointer; transition: opacity 200ms ease, border-color 200ms ease, transform 160ms cubic-bezier(0.23,1,0.32,1); } .ds-tab:hover, .ds-tab[aria-selected=\"true\"] { opacity: 1; } .ds-tab[aria-selected=\"true\"] { border-color: currentColor; } .ds-tab:active { transform: scale(0.97); } .ds-tab:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-swatch { width: 12px; height: 12px; flex-shrink: 0; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); transition: transform 320ms cubic-bezier(0.23,1,0.32,1); } .ds-tab[aria-selected=\"true\"] .ds-swatch { transform: scale(1.35); }"
+    },
+    {
+      "name": "Price Row",
+      "kind": "card",
+      "description": "Service row on a shade field: heading-face name, condensed tabular price, label-style duration, hairlines.",
+      "html": "<ul class=\"ds-menu\"><li class=\"ds-row\"><p class=\"ds-row-name\">Restyle cut &amp; finish</p><p class=\"ds-row-price\">£85</p><p class=\"ds-row-desc\">A new shape, planned around how your hair grows.</p><p class=\"ds-row-dur\">1 hr 15 min</p></li></ul>",
+      "css": ".ds-menu { list-style: none; margin: 0; padding: 0 24px; background: #9a1628; color: #f6f4f3; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); } .ds-row { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; row-gap: 4px; padding: 24px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); } .ds-row p { margin: 0; } .ds-row-name { font-family: 'Gloock', Didot, Georgia, serif; font-size: 26px; line-height: 1.15; } .ds-row-price { text-align: right; font-family: Archivo, system-ui, sans-serif; font-stretch: 85%; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-row-desc { font-family: Archivo, system-ui, sans-serif; font-size: 15px; line-height: 1.6; opacity: 0.8; } .ds-row-dur { text-align: right; white-space: nowrap; font-family: Archivo, system-ui, sans-serif; font-stretch: 78%; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }"
+    },
+    {
+      "name": "Contact Input",
+      "kind": "input",
+      "description": "Shared contact form field in Atelier's square voice.",
+      "html": "<label class=\"ds-field\"><span>Your name</span><input class=\"ds-input\" type=\"text\" placeholder=\"Ada\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font-family: Archivo, system-ui, sans-serif; color: #1a0f10; } .ds-field span { font-size: 14px; font-weight: 500; } .ds-input { border-radius: 0; border: 1px solid rgba(26,15,16,0.14); background: #ffffff; font-size: 16px; padding: 12.8px 14.4px; caret-color: #9a1628; } .ds-input:focus-visible { outline: 2px solid #1a0f10; outline-offset: 3px; }"
+    },
+    {
+      "name": "Mobile Book Bar",
+      "kind": "custom",
+      "description": "Phone-only bar fixed to the bottom: Prices link plus full-width brand Book button.",
+      "html": "<div class=\"ds-bookbar\"><a class=\"ds-bookbar-link\" href=\"#\">Prices</a><a class=\"ds-bookbar-btn\" href=\"#\">Book an appointment</a></div>",
+      "css": ".ds-bookbar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f6f4f3; border-top: 1px solid rgba(26,15,16,0.14); font-family: Archivo, system-ui, sans-serif; } .ds-bookbar-link { min-height: 48px; display: flex; align-items: center; padding: 0 8px; color: #1a0f10; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; } .ds-bookbar-btn { flex: 1; display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 14px 24px; background: #9a1628; color: #f6f4f3; font-stretch: 85%; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; transition: transform 160ms cubic-bezier(0.23,1,0.32,1); } .ds-bookbar-btn:active { transform: scale(0.97); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Shade Chart",
+    "overview": "Atelier is built like a colour bar's shade system. One saturated brand colour owns whole regions (the hero field, the menu's first shade, the close) instead of appearing as a sprinkled accent; ink and a neutral paper carry everything else, and rose clay is the quiet second ground. The price menu is a literal shade chart: each category has a colour, and the menu's whole field turns to it when chosen.\n\nThe voice is fashion-editorial but practical: high-contrast Bodoni headlines over condensed Archivo caps for labels and prices, square corners, hairline rules, small square swatch chips as the only state marker. Density is generous (80 to 112px section rhythm) with real content always in view: prices, durations, people, reviews.\n\nEverything is owner content from the shared schema. Colours come from the owner's brand settings (Carmine defaults), the heading face from their font choice, photos in any aspect. The system is defined by how it recomputes legibility from whatever the owner picks, not by fixed values.",
+    "keyCharacteristics": [
+      "Whole-region colour fields, never brand-colour confetti.",
+      "Gloock for every heading; Archivo width axis for condensed caps.",
+      "Zero radius everywhere; depth from colour fields and hairlines, not shadows.",
+      "Swatch chips tie categories together across signature services, menu tabs and team specialities.",
+      "One button family, one text link."
+    ],
+    "rules": [
+      { "name": "The Computed Text Rule", "body": "No text colour is hard-coded against an owner colour. On any owner-supplied ground (brand, clay, footer, menu shade) text is ink or paper, whichever has more contrast (--at-on-brand, --at-on-clay, --at-on-footer, shade fg). Brand-coloured text is the brand nudged toward black or white in 10% steps until it reaches 4.5:1 on its ground (--at-brand-text on paper, --at-brand-on-ink on ink). With Carmine, brand text on paper stays #9a1628.", "section": "colors" },
+      { "name": "The Field Not Fleck Rule", "body": "The brand colour owns whole sections or solid buttons. Small uses (stars, quote marks, fact values, contact icons) only ever use the computed --at-brand-text.", "section": "colors" },
+      { "name": "The Owner Face Rule", "body": "Headings read --at-heading, never a family directly. Font choice \"elegant\" is Gloock at 400; \"modern\" swaps to Archivo at 600, 112% width; \"soft\" swaps to the platform's shared soft stack. Labels, buttons and body always stay Archivo.", "section": "typography" },
+      { "name": "The Width Axis Rule", "body": "Condensed caps come from Archivo's wdth axis, not a separate condensed family or faux scaling.", "section": "typography" },
+      { "name": "The Field Is the Surface Rule", "body": "No cards, no drop shadows, no floating panels. A region is separated by changing its ground or by a hairline.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do read every colour from the --at-* variables and compute text colour for any owner-supplied ground.",
+      "Do give a new region a whole ground (paper, clay, ink, brand or a shade) rather than a card on a ground.",
+      "Do use the label style (0.75rem, 600, 0.14em caps, 78% width) for every small piece of metadata, and tabular figures for prices and counts.",
+      "Do carry a category's shade as its swatch chip wherever that category is referenced.",
+      "Do frame owner photos with a fixed aspect and a clay fill; never assume their proportions.",
+      "Do keep hover effects behind (hover: hover) and (pointer: fine) and presses at 0.97."
+    ],
+    "donts": [
+      "Don't round any corner.",
+      "Don't add drop shadows or elevated cards.",
+      "Don't use the raw brand colour as small text; use --at-brand-text or --at-brand-on-ink.",
+      "Don't add template-only content fields; everything comes from the shared site-content schema.",
+      "Don't set a heading family directly; use --at-heading so the owner's font choice applies."
+    ]
+  }
+}

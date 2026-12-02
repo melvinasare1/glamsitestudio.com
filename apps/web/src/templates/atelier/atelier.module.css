@@ -1,0 +1,504 @@
+/*
+ * Atelier: what Tailwind utilities can't say on their own. Colours come from
+ * the CSS variables AtelierSite sets on .root (the owner's brand colours).
+ */
+
+.root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  font-family: var(--at-font-sans);
+  background: var(--at-paper);
+  color: var(--at-ink);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+.root ::selection {
+  background: var(--at-brand);
+  color: var(--at-on-brand);
+}
+
+.root :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.root input,
+.root textarea {
+  caret-color: var(--at-brand);
+}
+
+/* Anchored sections land below the sticky header. */
+.root section[id] {
+  scroll-margin-top: 64px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Buttons and links ---------- */
+
+.button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1.5rem;
+  font-family: var(--at-font-sans);
+  font-stretch: 85%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button[data-tone="brand"] {
+  background: var(--at-brand);
+  color: var(--at-on-brand);
+}
+
+.button[data-tone="light"] {
+  background: var(--at-paper);
+  color: var(--at-ink);
+}
+
+.button[data-tone="ink"] {
+  background: var(--at-ink);
+  color: var(--at-paper);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button[data-tone="brand"]:hover {
+    background: var(--at-brand-deep);
+  }
+  .button[data-tone="light"]:hover {
+    background: #ffffff;
+  }
+  .button[data-tone="ink"]:hover {
+    background: var(--at-brand);
+    color: var(--at-on-brand);
+  }
+}
+
+.textLink {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 500;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 calc(50% + 0.75em);
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  transition: background-size 320ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .textLink:hover {
+    background-size: 0% 1px;
+    background-position: 100% calc(50% + 0.75em);
+  }
+}
+
+.iconLink {
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+.iconLink:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconLink:hover {
+    opacity: 0.7;
+  }
+}
+
+/* Photo zoom inside a fixed frame on hover (pointer devices only). */
+.zoom img {
+  transition: transform 700ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .zoom:hover img,
+  .zoom:focus-visible img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Hero ---------- */
+
+/* The photo melts into the brand field: on phones along its bottom edge,
+   on wider screens along its left edge. */
+.heroPhoto {
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+@media (min-width: 1024px) {
+  .heroPhoto {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 22%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroPhoto {
+    animation: heroPhotoIn 1400ms var(--ease-out) both;
+  }
+
+  .heroLine {
+    animation: heroLineIn 900ms var(--ease-out) both;
+    animation-delay: calc(240ms + var(--i, 0) * 90ms);
+  }
+
+  .heroFade {
+    animation: heroFadeIn 700ms ease both;
+    animation-delay: 620ms;
+  }
+}
+
+@keyframes heroPhotoIn {
+  from {
+    transform: scale(1.06);
+    filter: brightness(0.7);
+  }
+}
+
+@keyframes heroLineIn {
+  from {
+    transform: translateY(0.45em);
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.menuSheet {
+  transition:
+    opacity 280ms var(--ease-out),
+    visibility 0s linear 280ms;
+}
+
+.menuSheet[data-open="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.menuSheet[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 280ms var(--ease-out),
+    visibility 0s;
+}
+
+.menuSheet li {
+  transition:
+    transform 420ms var(--ease-out),
+    opacity 420ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+
+.menuSheet[data-open="false"] li {
+  transform: translateY(14px);
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuSheet li,
+  .menuSheet[data-open="false"] li {
+    transform: none;
+  }
+}
+
+/* ---------- Signature services ---------- */
+
+.signatureImage {
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 480ms ease,
+    transform 900ms var(--ease-out);
+}
+
+.signatureImage[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- Word highlight (the about statement) ---------- */
+
+.word {
+  color: color-mix(in srgb, currentColor 38%, transparent);
+  transition: color 260ms ease;
+}
+
+.word[data-lit="true"] {
+  color: inherit;
+}
+
+.word[data-lit="true"][data-strong="true"] {
+  color: var(--at-brand-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    color: inherit;
+  }
+}
+
+/* ---------- Service menu ---------- */
+
+.menu {
+  transition:
+    background-color 520ms var(--ease-in-out),
+    color 520ms var(--ease-in-out);
+}
+
+.tabList {
+  scrollbar-width: none;
+}
+
+.tabList::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.tab:active {
+  transform: scale(0.97);
+}
+
+.swatch {
+  transition: transform 320ms var(--ease-out);
+}
+
+.tab[aria-selected="true"] .swatch {
+  transform: scale(1.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panelIn > li {
+    animation: rowIn 420ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Gallery ---------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.gallery > li {
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+
+.gallery > li:nth-child(3n + 1) {
+  grid-column: span 2;
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 768px) {
+  /* Two mirrored blocks of five tile a 12 × 20 grid exactly. */
+  .gallery {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: clamp(40px, 5.4vw, 86px);
+    grid-auto-flow: dense;
+    gap: 0.75rem;
+  }
+
+  .gallery > li,
+  .gallery > li:nth-child(3n + 1) {
+    aspect-ratio: auto;
+    grid-column: span var(--c);
+    grid-row: span var(--r);
+  }
+}
+
+.galleryCaption {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 260ms ease,
+    transform 360ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery > li:hover .galleryCaption {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Team ---------- */
+
+.teamRail {
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+@media (min-width: 640px) {
+  .teamRail {
+    scroll-padding-inline: 1.5rem;
+  }
+}
+
+.teamRail::-webkit-scrollbar {
+  display: none;
+}
+
+.teamRail > li {
+  scroll-snap-align: start;
+}
+
+/* ---------- FAQ ---------- */
+
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqIcon {
+  transition: transform 260ms var(--ease-out);
+}
+
+.faq[open] .faqIcon {
+  transform: rotate(45deg);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 320ms var(--ease-out),
+      content-visibility 320ms allow-discrete;
+  }
+
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content {
+    transition: none;
+  }
+}
+
+/* ---------- Close ---------- */
+
+/* The business name set across the full width; its size is fitted in JS-free CSS
+   by the number of characters passed in --chars. */
+.closeName {
+  font-size: min(calc((100vw - 2rem) / (var(--chars) * 0.62)), 15rem);
+}
+
+/* ---------- Phone booking bar ---------- */
+
+.bookBar {
+  transition:
+    transform 360ms var(--ease-out),
+    opacity 260ms ease;
+}
+
+.bookBar[data-shown="false"] {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Contact form (the shared ContactForm, in Atelier's square, condensed voice) ---------- */
+
+.form :global(input),
+.form :global(textarea) {
+  border-radius: 0;
+  border-color: var(--at-rule);
+  background: #ffffff;
+  font-size: 1rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.form :global(label) {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.form :global(button[type="submit"]) {
+  border-radius: 0;
+  min-height: 3rem;
+  padding: 0.875rem 1.5rem;
+  font-stretch: 85%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 160ms var(--ease-out), background-color 200ms ease;
+}
+
+.form :global(button[type="submit"]:active) {
+  transform: scale(0.97);
+}
+
+.form :global([role="status"]) {
+  border-radius: 0;
+}

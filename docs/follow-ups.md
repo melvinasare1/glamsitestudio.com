@@ -17,7 +17,7 @@ when its trigger is hit, or when we decide to. Keep resolved items, marked done.
 
 - **No way to upgrade hosting tier or add done-for-you design after
   launch.** Sign-up no longer asks for a plan, and launch is hard-coded to
-  Basic ($1 for the first 3 months). The Stripe Customer Portal's plan-switcher needs
+  Basic ($1 for the first month). The Stripe Customer Portal's plan-switcher needs
   pre-configured Products/Prices, which this app doesn't use (Checkout
   builds prices inline with `price_data`) — so "Manage billing" won't
   actually offer an upgrade yet. Trigger: first owner asks to upgrade, or
@@ -189,3 +189,56 @@ in a chat. Include:
 3. **Trigger** to build it, if there is one. If there isn't, say so.
 
 Keep resolved items in place and mark them done, so we don't rediscover them.
+
+## Deferred after the Atelier template
+
+- ~~**Atelier's catalogue row isn't in staging or production yet.**~~ Done
+  1 Dec 2026: applied to both (see `docs/database-changes.md`).
+- ~~**Atelier isn't on the marketing home page or footer.**~~ Done
+  1 Dec 2026: the home page now shows all six templates, 3 to a row.
+- **Home page cards that look unfinished:** Wig Boutique's demo has no wig
+  photos yet (`docs/hair-studio-demo-photos.md`). Barbershop, which still
+  renders the plain starter layout, left the home page on 1 Dec 2026.
+  Trigger: before promoting Wig Boutique, or returning Barbershop.
+- **"View all templates" on the home page links to `/demo/salon`**, though
+  every template now shows in the gallery above it. Trigger: next home page
+  edit; point it at `#templates` or remove it.
+- **Atelier demo photos are hot-linked from Unsplash's CDN** (free licence).
+  Trigger: if Unsplash ever removes one, or we want a gallery thumbnail
+  rendered from the demo; then copy a set into `public/templates/atelier/`.
+- **"Book with {stylist}" opens the general booking link**; it can't
+  preselect the stylist. Trigger: platform booking (`/book`) accepts a staff
+  id in the URL.
+
+## Deferred after the Exhibit template
+
+- ~~**Exhibit's catalogue row isn't in staging or production yet.**~~ Done
+  1 Dec 2026: applied to both (see `docs/database-changes.md`).
+- ~~**Exhibit isn't on the marketing home page or footer.**~~ Done
+  1 Dec 2026: "Gallery Hair Studio" (Exhibit) replaced Barbershop in the home
+  page gallery and the marketing footer. Barber stays selectable in the
+  dashboard and at `/demo/barber`.
+- **Exhibit demo photos are hot-linked from Unsplash's CDN** (free licence,
+  none shared with Atelier). Same trigger as Atelier's.
+- **The services hang heading ("What we do") is fixed template copy**, not
+  an owner field, like Atelier's "What we're known for". Trigger: an owner
+  asks to rename it; then it needs a shared schema field, not a template one.
+
+## Deferred after the Lido template
+
+- **Lido's catalogue row isn't in staging or production yet.** Trigger: the
+  owner approves applying `20261201230000_lido_template` (staging first).
+- **Lido isn't on the marketing home page or footer.** The home page shows six
+  templates, 3 to a row. Trigger: decide which template it replaces there.
+- **Lido demo photos are hot-linked from Unsplash's CDN** (free licence, none
+  shared with another demo). Same trigger as Atelier's.
+- **The signature services heading ("What we're good at") is fixed template
+  copy**, like Exhibit's "What we do". Trigger: an owner asks to rename it.
+- **A full gallery lends its first photo to Lido's hero "window"** (7 or more
+  photos), since the schema has only one hero photo. Trigger: an owner wants a
+  different photo there; then it needs a shared hero field.
+- **Lido redesign (2 Dec 2026):** the first build's tile walls, tile buttons
+  and checkerboards were replaced; tiles now appear only as one slim tile row
+  under the hero photos and at the close. In stitched full-page screenshots
+  the map panel shows blank (headless Chrome and cross-site iframes); check
+  the map in a viewport shot or a real browser.
