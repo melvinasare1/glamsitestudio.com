@@ -16,8 +16,8 @@ old code's `select("*")` breaks public sites and the dashboard once applied.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Table-level SELECT for anon and authenticated; columns match the repo; 1 business | Same grants and columns; 0 businesses. Apply after the code is merged and deployed |
-| Applied | | |
-| Verified | | |
+| Applied | 7 Dec 2026 09:32 UTC, history version `20261207093230`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
+| Verified | `anon` and `authenticated` lack SELECT on `preview_token`; `anon` still sees the 1 live business, 25 services and 1 staff; `select preview_token` as `anon` is denied; security advisor unchanged (only the intended no-policy notes and leaked-password warning) | |
 
 ## Staging only · `20261207100000_billing_interval_and_cancellation`
 
