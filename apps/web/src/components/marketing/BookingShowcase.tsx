@@ -352,7 +352,7 @@ function DoneStep({ dates }: { dates: ShowcaseDates }) {
       <p className="mt-3 font-editorial text-[20px] leading-tight">You&apos;re booked in!</p>
       <p className="mt-1 text-[9.5px] text-black/50">We&apos;ve sent a confirmation to your email.</p>
       <dl className="mt-4 grid gap-2 rounded-lg bg-white p-3 text-left">
-        <SummaryRow icon={Calendar}>{formatDayLong(dates.booked)} at 10:00am</SummaryRow>
+        <SummaryRow icon={Calendar}>{formatDayLong(dates.booked, "en-US")} at 10:00am</SummaryRow>
         {CHOSEN ? (
           <SummaryRow icon={Tag}>
             {CHOSEN.name} · {formatDuration(CHOSEN.durationMinutes)}

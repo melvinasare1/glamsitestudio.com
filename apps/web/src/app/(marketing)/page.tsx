@@ -332,7 +332,7 @@ export default function HomePage() {
           <div aria-hidden className="relative mx-auto w-full max-w-lg">
             <EmailCard
               from={carmine.business.name}
-              subject={sampleService ? `Booked: ${sampleService.name}, ${formatDayShort(dates.booked)}, 10:00am` : "You're booked in"}
+              subject={sampleService ? `Booked: ${sampleService.name}, ${formatDayShort(dates.booked, "en-US")}, 10:00am` : "You're booked in"}
               heading="You're booked in"
               body={`Hi ${carmineClients[1]?.split(" ")[0] || "there"}, your appointment with ${carmine.business.name} is confirmed.`}
               action="View or cancel booking"

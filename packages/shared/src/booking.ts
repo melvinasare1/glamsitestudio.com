@@ -491,18 +491,22 @@ export function canClientCancel(
 // Display
 // ---------------------------------------------------------------------------
 
-/** "Tuesday 4 November" in the business's time zone. */
-export function formatDayLong(ymd: string): string {
+/** "en-GB" gives "Tuesday 4 November"; "en-US" gives "Tuesday, November 4".
+ * Real sites use en-GB for now; the template demos use en-US. */
+export type DateLocale = "en-GB" | "en-US";
+
+/** "Tuesday 4 November" (en-GB) or "Tuesday, November 4" (en-US). */
+export function formatDayLong(ymd: string, locale: DateLocale = "en-GB"): string {
   const [y, m, d] = ymd.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, m - 1, d))
   );
 }
 
-/** "Tue 4 Nov" */
-export function formatDayShort(ymd: string): string {
+/** "Tue 4 Nov" (en-GB) or "Tue, Nov 4" (en-US) */
+export function formatDayShort(ymd: string, locale: DateLocale = "en-GB"): string {
   const [y, m, d] = ymd.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, m - 1, d))
   );
 }

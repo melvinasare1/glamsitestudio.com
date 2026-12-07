@@ -54,15 +54,17 @@ when its trigger is hit, or when we decide to. Keep resolved items, marked done.
   Clients never see the dashboard, and sign-in emails would still have to go
   through `dashboard.glamsitestudio.com`, so it adds setup and support for
   little gain. Trigger: an agency or chain asks to resell under its own brand.
-- **Live chat uses Tidio** (`apps/dashboard/src/app/layout.tsx`), picked for
-  zero setup cost while there are only a handful of owners. Trigger: Tidio's
-  per-conversation pricing starts to bite — look at a cheaper provider
-  (Crisp, Chatwoot self-hosted) once there's real support volume.
+- **Live chat uses Tawk.to** (free), on the marketing site
+  (`apps/web/src/components/marketing/TawkChat.tsx`) and in the dashboard
+  (`apps/dashboard/src/app/(owner)/layout.tsx`), one property and one inbox
+  (`packages/shared/src/support-chat.ts`). Replaced Tidio to save money while
+  we learn whether chat is worth paying for. Trigger: enough chat volume to
+  justify a paid tool or our own chat bot.
 
-- **Booking dates use UK format.** `formatDayLong`/`formatDayShort` in
-  `packages/shared/src/booking.ts` format with `en-GB` ("Monday 7 December")
-  for every site, US ones included. Trigger: first US owner, or add a
-  per-business locale derived from `businesses.country`.
+- **Booking dates: US style in demos only.** The template demos and the
+  homepage walkthrough format dates as en-US ("Tuesday, November 4"); real
+  sites keep en-GB (`DateLocale` in `packages/shared/src/booking.ts`).
+  Trigger: owners ask for US dates, then derive it from `businesses.country`.
 - **Done-for-you price isn't charged in Checkout.** The marketing page shows
   $99 ($49 until December 31, `DONE_FOR_YOU_*` in
   `packages/shared/src/billing.ts`), but sign-up Checkout has no done-for-you

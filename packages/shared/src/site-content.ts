@@ -391,7 +391,7 @@ export const SITE_SECTIONS: SectionDefinition[] = [
         key: "whatsapp",
         label: "WhatsApp number",
         type: "text",
-        placeholder: "e.g. +44 7700 900123",
+        placeholder: "e.g. +1 212 555 0123",
         maxLength: 30,
       },
     ],

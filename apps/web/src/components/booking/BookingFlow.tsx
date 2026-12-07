@@ -29,6 +29,7 @@ import {
   formatDayShort,
   staffForService,
   type BookingRules,
+  type DateLocale,
   type PaymentPolicy,
   type StaffSchedule,
 } from "@glamsite/shared/booking";
@@ -103,7 +104,7 @@ function demoSlotPage(demo: DemoBooking, service: Service, staffIds: string[], f
 }
 
 /** Example client for template demos: example.com and an Ofcom drama number, so nothing real is ever entered. */
-const DEMO_CLIENT = { name: "Alex Morgan", email: "alex.morgan@example.com", phone: "07700 900123" };
+const DEMO_CLIENT = { name: "Alex Morgan", email: "alex.morgan@example.com", phone: "(212) 555-0123" };
 
 /** How many days of times we ask for at once. */
 const PAGE_DAYS = 28;
@@ -161,6 +162,8 @@ function icsHref(title: string, location: string, startsAt: string, minutes: num
 
 export function BookingFlow(props: Props) {
   const { services, staff, currency } = props;
+  // The template demos are US salons, so they show US-style dates; real sites keep the default.
+  const dateLocale: DateLocale = props.demo ? "en-US" : "en-GB";
 
   const [serviceId, setServiceId] = useState<string | null>(() =>
     services.some((service) => service.id === props.initialServiceId) ? props.initialServiceId! : null
@@ -426,7 +429,7 @@ export function BookingFlow(props: Props) {
 
         <dl className="mt-7 grid gap-4 rounded-xl p-5" style={{ backgroundColor: SURFACE }}>
           <SummaryRow icon={Calendar}>
-            {formatDayLong(done.slot.date)} at {formatTime(done.slot.time)}
+            {formatDayLong(done.slot.date, dateLocale)} at {formatTime(done.slot.time)}
           </SummaryRow>
           <SummaryRow icon={Tag}>
             {bookedService.name} · {formatDuration(bookedService.durationMinutes)}
@@ -476,7 +479,7 @@ export function BookingFlow(props: Props) {
   if (props.demo && demoStage && service && slot) {
     const summary = {
       businessName: props.businessName,
-      when: `${formatDayLong(slot.date)} at ${formatTime(slot.time)}`,
+      when: `${formatDayLong(slot.date, dateLocale)} at ${formatTime(slot.time)}`,
       serviceLine: `${service.name} · ${formatDuration(service.durationMinutes)}`,
       price: formatServicePrice(service, currency),
       staffName: effectiveStaff === "any" ? "Whoever is free" : chosenPerson && askStaff ? chosenPerson.name : null,
@@ -711,7 +714,7 @@ export function BookingFlow(props: Props) {
                             type="button"
                             role="option"
                             aria-selected={selected}
-                            aria-label={`${formatDayLong(d)}${open ? "" : ", no times"}`}
+                            aria-label={`${formatDayLong(d, dateLocale)}${open ? "" : ", no times"}`}
                             disabled={!open}
                             onClick={() => setDay(d)}
                             className="flex flex-col items-center gap-1.5 rounded-xl border py-2.5 transition"
@@ -723,7 +726,7 @@ export function BookingFlow(props: Props) {
                                   : { borderColor: "#F0EEEB", backgroundColor: SURFACE, color: "#C5C0BA", textDecoration: "line-through" }
                             }
                           >
-                            <span className="text-[10px] tracking-wide">{formatDayShort(d).split(" ")[0]}</span>
+                            <span className="text-[10px] tracking-wide">{formatDayShort(d, dateLocale).split(/[ ,]/)[0]}</span>
                             <span className="font-tabular text-sm font-semibold leading-tight">{Number(dd)}</span>
                           </button>
                         );
@@ -924,7 +927,7 @@ export function BookingFlow(props: Props) {
                 onChange={staffChoice ? () => goTo("staff") : undefined}
               />
             ) : null}
-            <SidebarField label="Time" value={slot ? `${formatDayShort(slot.date)}, ${formatTime(slot.time)}` : null} onChange={slot ? () => goTo("time") : undefined} />
+            <SidebarField label="Time" value={slot ? `${formatDayShort(slot.date, dateLocale)}, ${formatTime(slot.time)}` : null} onChange={slot ? () => goTo("time") : undefined} />
             <SidebarField label="Your details" value={details.name ? details.name : null} />
           </div>
 

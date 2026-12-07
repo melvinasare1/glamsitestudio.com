@@ -3,6 +3,7 @@ import Script from "next/script";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { getWebUrl } from "@glamsite/shared/supabase/env";
+import { tawkSnippet } from "@glamsite/shared/support-chat";
 import { isAdminEmail } from "@/lib/admin";
 import { getDashboardSession } from "@/lib/business";
 
@@ -29,10 +30,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <DashboardShell user={session.user} business={session.business} pendingCount={count ?? 0} webUrl={getWebUrl()}>
       {children}
-      {/* Live chat support. Tidio for now — revisit once volume justifies a cheaper provider
-          (docs/follow-ups.md). Only loaded once an owner is signed in with a site, not on
-          login/signup/reset-password. */}
-      <Script src="https://code.tidio.co/u2xn0hjro3vpvokct80evnxhsmqt8qib.js" strategy="afterInteractive" async />
+      {/* Live chat support: Tawk.to (free), the same inbox as the marketing site's chat.
+          Only loaded once an owner is signed in with a site, not on login/signup/reset-password.
+          Passes the owner's business and email so we know who's asking. */}
+      <Script id="tawk-to" strategy="afterInteractive">
+        {tawkSnippet({ name: session.business.name, email: session.user.email ?? "" })}
+      </Script>
     </DashboardShell>
   );
 }

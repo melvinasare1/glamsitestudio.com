@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 
 declare global {
   interface Window {
-    tidioChatApi?: {
-      open: () => void;
-      messageFromVisitor: (message: string) => void;
+    /** Tawk.to's widget API, set by the chat script in the owner layout. */
+    Tawk_API?: {
+      maximize?: () => void;
     };
   }
 }
@@ -17,20 +17,19 @@ declare global {
 // Bless is everyone's account manager for now; revisit once we have more
 // than one person doing this (docs/follow-ups.md).
 const ACCOUNT_MANAGER_NAME = "Bless Asare";
-const GREETING = "Hi, I'd like to speak with Bless Asare, my account manager.";
 
 export function AccountManagerPanel() {
   const [unavailable, setUnavailable] = useState(false);
 
   function openChat() {
-    const api = window.tidioChatApi;
-    if (!api) {
+    // Tawk_API exists as an empty object until the widget finishes loading.
+    const maximize = window.Tawk_API?.maximize;
+    if (typeof maximize !== "function") {
       setUnavailable(true);
       return;
     }
     setUnavailable(false);
-    api.open();
-    api.messageFromVisitor(GREETING);
+    maximize();
   }
 
   return (
