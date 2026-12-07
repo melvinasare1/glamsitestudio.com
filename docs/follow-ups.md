@@ -319,3 +319,19 @@ See `docs/booking-reliability-audit.md`.
 - **Failed automatic refunds don't alert anyone.** Trigger: the first
   `refund … failed` log line.
 
+
+## Deferred after the switch to direct charges (7 Dec 2026)
+
+- **Connect onboarding is a redirect, not embedded.** Salons finish Stripe
+  onboarding on a Stripe-hosted page (`accountLinks`), where Stripe recommends
+  its embedded onboarding component inside our dashboard. Works as it is.
+  Trigger: owners drop off during onboarding, or ask to stay in the dashboard.
+- **Salons get the Express dashboard, not the full Stripe Dashboard.**
+  Stripe's default for software platforms like ours is the full dashboard
+  (owners can set their own Radar rules, invoices, reports). The dashboard
+  type is set when an account is created, so changing it means new accounts.
+  Trigger: an owner needs something only the full dashboard offers.
+- **No handling for delayed payment methods.** Checkout's
+  `checkout.session.async_payment_succeeded`/`_failed` aren't handled; card
+  payments are the only method salons take today. Trigger: turning on a bank
+  debit or other delayed method on salon checkouts.

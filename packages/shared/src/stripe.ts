@@ -2,6 +2,7 @@
  * Server-only Stripe client. Never import this from a "use client" file —
  * it reads STRIPE_SECRET_KEY, which must stay server-side.
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
 import Stripe from "stripe";
 
 let client: Stripe | null = null;
@@ -36,26 +37,52 @@ export function stripeObjectId(value: string | { id: string } | null | undefined
 }
 
 /**
- * Refund a booking deposit/payment collected via Connect (destination
- * charge: payment_intent_data.transfer_data in the Checkout session —
- * apps/web/src/lib/booking.ts). `reverse_transfer` pulls the transferred
- * amount back out of the salon's connected account instead of leaving the
- * platform to eat the loss; `refund_application_fee` gives back our cut of
- * whatever's refunded. Both default to false on Stripe's API, so a plain
- * `refunds.create` here would silently refund the client while the salon
- * keeps the money and we keep our fee.
+ * Salon payments (booking deposits, shop orders) are direct charges: the
+ * Checkout session, its payment and any refund live on the salon's own
+ * connected account, so the salon is the merchant of record and Stripe (not
+ * us) carries losses — matching how their accounts are configured
+ * (fees_collector and losses_collector "stripe", set at creation in
+ * apps/dashboard/src/app/(owner)/billing/actions.ts). Every Stripe call
+ * about one of those payments passes these options.
  */
-export async function refundConnectPayment(
-  stripe: Stripe,
+export function onSalonAccount(connectAccountId: string): Stripe.RequestOptions {
+  return { stripeAccount: connectAccountId };
+}
+
+/**
+ * The salon's connected account id, read from business_billing. Takes any
+ * Supabase client that can read the row: the admin client, or an owner's
+ * own session (owners have a select policy on business_billing).
+ */
+export async function salonConnectAccountId(client: SupabaseClient, businessId: string): Promise<string | null> {
+  const { data, error } = await client
+    .from("business_billing")
+    .select("stripe_connect_account_id")
+    .eq("business_id", businessId)
+    .maybeSingle();
+  if (error) throw new Error(`Couldn't read the salon's Stripe account: ${error.message}`);
+  return (data?.stripe_connect_account_id as string | null) ?? null;
+}
+
+/**
+ * Refund a booking deposit or shop payment taken on the salon's connected
+ * account. The refund comes out of the salon's balance (it was their sale);
+ * `refund_application_fee` gives back our 1% of whatever's refunded, which
+ * defaults to false on Stripe's API, so leaving it out would keep our fee
+ * on money the client got back.
+ */
+export async function refundSalonPayment(
+  client: SupabaseClient,
+  businessId: string,
   paymentIntentId: string,
   amountCents: number
 ): Promise<Stripe.Refund> {
-  return stripe.refunds.create({
-    payment_intent: paymentIntentId,
-    amount: amountCents,
-    reverse_transfer: true,
-    refund_application_fee: true,
-  });
+  const connectAccountId = await salonConnectAccountId(client, businessId);
+  if (!connectAccountId) throw new Error("This salon has no connected Stripe account to refund from.");
+  return getStripe().refunds.create(
+    { payment_intent: paymentIntentId, amount: amountCents, refund_application_fee: true },
+    onSalonAccount(connectAccountId)
+  );
 }
 
 const HOSTING_PRODUCT_ID = "glamsite-hosting";

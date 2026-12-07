@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { dbError, fail, ownerContext, type ActionResult } from "@/lib/business";
-import { getStripe, refundConnectPayment, stripeErrorMessage } from "@glamsite/shared/stripe";
+import { refundSalonPayment, stripeErrorMessage } from "@glamsite/shared/stripe";
 import type { OrderStatus } from "@glamsite/shared/types";
 
 /** Owners can only move an order forward to fulfilled, or cancel one that was never paid. Refunding a paid order is a separate action (refundOrder), since it moves real money. */
@@ -41,7 +41,7 @@ export async function setOrderStatus(id: string, status: OrderStatus): Promise<A
   return error ? dbError("update order status", error) : done();
 }
 
-/** Refunds a paid order back to the client, pulling the money back out of the salon's connected account -- see refundConnectPayment. */
+/** Refunds a paid order back to the client, from the salon's connected account, where the payment was taken -- see refundSalonPayment. */
 export async function refundOrder(id: string): Promise<ActionResult> {
   const ctx = await ownerContext();
   if (!ctx.ok) return ctx;
@@ -58,8 +58,7 @@ export async function refundOrder(id: string): Promise<ActionResult> {
   if (!order.stripe_payment_intent_id) return fail("This order has no payment to refund.");
 
   try {
-    const stripe = getStripe();
-    await refundConnectPayment(stripe, order.stripe_payment_intent_id as string, order.total_cents as number);
+    await refundSalonPayment(ctx.supabase, ctx.business.id, order.stripe_payment_intent_id as string, order.total_cents as number);
   } catch (error) {
     return fail(stripeErrorMessage(error, "Couldn't refund that order. Please try again."));
   }

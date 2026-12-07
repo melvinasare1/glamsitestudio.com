@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { confirmLaunchFromSession } from "@glamsite/shared/billing-sync";
-import { payoutFailedEmail, payoutFailedStaffNotifyEmail, sendEmail } from "@glamsite/shared/email";
+import { formatDayLong, safeTimeZone, zonedParts } from "@glamsite/shared/booking";
+import {
+  disputeOpenedEmail,
+  disputeOpenedStaffNotifyEmail,
+  payoutFailedEmail,
+  payoutFailedStaffNotifyEmail,
+  sendEmail,
+} from "@glamsite/shared/email";
 import { formatMoney } from "@glamsite/shared/format";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { getDashboardUrl } from "@glamsite/shared/supabase/env";
@@ -20,8 +27,9 @@ import { confirmOrderPayment } from "@/lib/shop";
 export async function POST(request: NextRequest) {
   const signature = request.headers.get("stripe-signature");
   // Two Stripe webhook endpoints share this URL: an "Account" endpoint for
-  // our own events (checkout.session.completed, subscriptions) and a
-  // "Connect" endpoint for connected-account events (account.updated,
+  // our own events (hosting checkout.session.completed, subscriptions) and a
+  // "Connect" endpoint for connected-account events (salon payments'
+  // checkout.session.completed, charge.dispute.created, account.updated,
   // payout.failed) -- Stripe only lets `connect` be set at creation, so
   // these can't be merged into one endpoint, and each has its own signing
   // secret. STRIPE_CONNECT_WEBHOOK_SECRET is optional locally (e.g. only
@@ -73,6 +81,9 @@ export async function POST(request: NextRequest) {
       case "payout.failed":
         await notifyPayoutFailed(event.data.object as Stripe.Payout, event.account);
         break;
+      case "charge.dispute.created":
+        await notifyDisputeOpened(event.data.object as Stripe.Dispute, event.account);
+        break;
       default:
         break;
     }
@@ -108,7 +119,56 @@ async function syncConnectAccount(account: Stripe.Account): Promise<void> {
  * so this alerts the owner (to actually get paid) and support (visibility).
  */
 async function notifyPayoutFailed(payout: Stripe.Payout, accountId: string | undefined): Promise<void> {
-  if (!accountId) return;
+  const salon = await salonForConnectAccount(accountId);
+  if (!salon) return;
+
+  const details = {
+    businessName: salon.name,
+    amount: formatMoney(payout.amount, (payout.currency || salon.currency).toUpperCase()),
+    reason: payout.failure_message || payout.failure_code || "no reason given",
+  };
+  const billingUrl = `${getDashboardUrl()}/billing`;
+  const inboxEmail = process.env.SUPPORT_INBOX_EMAIL;
+
+  const attempts: Promise<unknown>[] = [];
+  if (salon.ownerEmail) attempts.push(sendEmail({ to: salon.ownerEmail, ...payoutFailedEmail(details, billingUrl) }));
+  if (inboxEmail) attempts.push(sendEmail({ to: inboxEmail, ...payoutFailedStaffNotifyEmail(details) }));
+  await Promise.allSettled(attempts);
+}
+
+/**
+ * A salon's client disputed a booking or shop payment with their bank.
+ * Salon payments are direct charges, so the dispute sits on the salon's
+ * connected account and only the salon can answer it (in their Stripe
+ * Express dashboard): this tells the owner, with the deadline, and support.
+ */
+async function notifyDisputeOpened(dispute: Stripe.Dispute, accountId: string | undefined): Promise<void> {
+  const salon = await salonForConnectAccount(accountId);
+  if (!salon) return;
+
+  const dueBy = dispute.evidence_details?.due_by;
+  const details = {
+    businessName: salon.name,
+    amount: formatMoney(dispute.amount, (dispute.currency || salon.currency).toUpperCase()),
+    reason: dispute.reason.replace(/_/g, " "),
+    respondBy: dueBy ? formatDayLong(zonedParts(new Date(dueBy * 1000), salon.timeZone).ymd) : "",
+  };
+  const inboxEmail = process.env.SUPPORT_INBOX_EMAIL;
+
+  const attempts: Promise<unknown>[] = [];
+  if (salon.ownerEmail) attempts.push(sendEmail({ to: salon.ownerEmail, ...disputeOpenedEmail(details) }));
+  if (inboxEmail) attempts.push(sendEmail({ to: inboxEmail, ...disputeOpenedStaffNotifyEmail(details) }));
+  await Promise.allSettled(attempts);
+}
+
+/**
+ * The salon behind a connected-account event. Connect events carry the
+ * account id on `event.account`, not on the object itself.
+ */
+async function salonForConnectAccount(
+  accountId: string | undefined
+): Promise<{ name: string; ownerEmail: string; currency: string; timeZone: string } | null> {
+  if (!accountId) return null;
   const admin = createAdminClient();
 
   const { data: billing } = await admin
@@ -116,33 +176,26 @@ async function notifyPayoutFailed(payout: Stripe.Payout, accountId: string | und
     .select("business_id")
     .eq("stripe_connect_account_id", accountId)
     .maybeSingle();
-  if (!billing) return;
+  if (!billing) return null;
 
   const { data: business } = await admin
     .from("businesses")
-    .select("name, email, owner_id, currency")
+    .select("name, email, owner_id, currency, timezone")
     .eq("id", billing.business_id as string)
     .maybeSingle();
-  if (!business) return;
+  if (!business) return null;
 
-  let ownerEmail = (business.email as string).trim();
+  let ownerEmail = ((business.email as string | null) ?? "").trim();
   if (!ownerEmail) {
     const { data } = await admin.auth.admin.getUserById(business.owner_id as string);
     ownerEmail = data.user?.email ?? "";
   }
-
-  const details = {
-    businessName: business.name as string,
-    amount: formatMoney(payout.amount, (payout.currency || (business.currency as string)).toUpperCase()),
-    reason: payout.failure_message || payout.failure_code || "no reason given",
+  return {
+    name: business.name as string,
+    ownerEmail,
+    currency: business.currency as string,
+    timeZone: safeTimeZone(business.timezone as string | null),
   };
-  const billingUrl = `${getDashboardUrl()}/billing`;
-  const inboxEmail = process.env.SUPPORT_INBOX_EMAIL;
-
-  const attempts: Promise<unknown>[] = [];
-  if (ownerEmail) attempts.push(sendEmail({ to: ownerEmail, ...payoutFailedEmail(details, billingUrl) }));
-  if (inboxEmail) attempts.push(sendEmail({ to: inboxEmail, ...payoutFailedStaffNotifyEmail(details) }));
-  await Promise.allSettled(attempts);
 }
 
 async function syncSubscription(subscription: Stripe.Subscription): Promise<void> {

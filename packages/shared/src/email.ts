@@ -368,6 +368,50 @@ export function payoutFailedStaffNotifyEmail(d: PayoutFailedDetails): Rendered {
   };
 }
 
+export type DisputeOpenedDetails = {
+  businessName: string;
+  /** Already formatted, e.g. "£42.00". */
+  amount: string;
+  reason: string;
+  /** Already formatted, e.g. "Friday 19 December", or "" if Stripe gave no deadline. */
+  respondBy: string;
+};
+
+/** Where Express account owners sign in to their own Stripe dashboard. */
+export const STRIPE_EXPRESS_LOGIN_URL = "https://connect.stripe.com/express_login";
+
+/**
+ * To the salon owner, when a client disputes a payment taken on their
+ * account. Salon payments are direct charges, so the dispute is theirs to
+ * answer, in their own Stripe dashboard.
+ */
+export function disputeOpenedEmail(d: DisputeOpenedDetails): Rendered {
+  const deadline = d.respondBy ? ` Respond by ${d.respondBy}, or the client keeps the money.` : "";
+  const intro = `A client has disputed a payment of ${escapeHtml(d.amount)} with their bank (reason: ${escapeHtml(
+    d.reason
+  )}). The amount and a dispute fee are held from your Stripe balance until it's settled.${escapeHtml(deadline)}`;
+  return {
+    subject: `A client disputed a ${d.amount} payment`,
+    html: layout("A payment was disputed", intro, "", { label: "Respond in Stripe", href: STRIPE_EXPRESS_LOGIN_URL }),
+    text: `A payment was disputed\n\nA client has disputed a payment of ${d.amount} with their bank (reason: ${d.reason}). The amount and a dispute fee are held from your Stripe balance until it's settled.${deadline}\n\n${STRIPE_EXPRESS_LOGIN_URL}`,
+  };
+}
+
+/** To our support inbox, for visibility when a salon's client disputes a payment. */
+export function disputeOpenedStaffNotifyEmail(d: DisputeOpenedDetails): Rendered {
+  const table = rows([
+    ["Business", d.businessName],
+    ["Amount", d.amount],
+    ["Reason", d.reason],
+    ["Respond by", d.respondBy || "not given"],
+  ]);
+  return {
+    subject: `Dispute opened: ${d.businessName}`,
+    html: layout("Connect dispute opened", "A salon's client disputed a payment.", table.html),
+    text: `Connect dispute opened\n\n${table.text}`,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Done-for-you lead templates
 // ---------------------------------------------------------------------------

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { STATUS_LABELS, formatClock, formatDayLong, safeTimeZone, zonedParts } from "@glamsite/shared/booking";
 import { sitePath } from "@glamsite/shared/domain";
 import { formatAddress, formatMoney } from "@glamsite/shared/format";
-import { getStripe } from "@glamsite/shared/stripe";
+import { getStripe, onSalonAccount, salonConnectAccountId } from "@glamsite/shared/stripe";
+import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { BookingFrame } from "@/components/booking/BookingFrame";
 import { CancelAppointment } from "@/components/booking/CancelAppointment";
 import { PaymentProcessingPoll } from "@/components/booking/PaymentProcessingPoll";
@@ -30,7 +31,14 @@ export default async function AppointmentPage({ params, searchParams }: Props) {
 
   if (searchParams.session_id && managed.appointment.depositStatus === "pending") {
     try {
-      const session = await getStripe().checkout.sessions.retrieve(searchParams.session_id);
+      // The session lives on the salon's own account (a direct charge).
+      const connectAccountId = await salonConnectAccountId(createAdminClient(), managed.business.id);
+      if (!connectAccountId) throw new Error("salon has no connected Stripe account");
+      const session = await getStripe().checkout.sessions.retrieve(
+        searchParams.session_id,
+        undefined,
+        onSalonAccount(connectAccountId)
+      );
       if (session.metadata?.appointmentId === managed.appointment.id && session.payment_status === "paid") {
         await confirmBookingPayment(session);
         const refreshed = await getAppointmentByToken(params.token);

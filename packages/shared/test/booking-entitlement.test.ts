@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import {
   bookingAddonPriceCents,
-  bookingPaymentIntentData,
+  salonPaymentIntentData,
   canUseExternalBookingLink,
   canUseGlamSiteBooking,
   hasLegacyBookingAddonCharge,
@@ -62,12 +62,14 @@ test("referral spend counts a legacy add-on only when it's really billed", () =>
   assert.equal(bookingAddonPriceCents("year"), 10000);
 });
 
-test("booking payments keep the 1% platform fee on a Stripe Connect destination charge", () => {
+test("salon payments are direct charges on the salon's account and keep the 1% platform fee", () => {
   delete process.env.PLATFORM_FEE_BPS;
-  assert.deepEqual(bookingPaymentIntentData(5000, "acct_salon"), {
-    application_fee_amount: 50,
-    transfer_data: { destination: "acct_salon" },
-  });
-  const booking = repo("apps/web/src/lib/booking.ts");
-  assert.match(booking, /payment_intent_data: bookingPaymentIntentData\(/);
+  assert.deepEqual(salonPaymentIntentData(5000), { application_fee_amount: 50 });
+  for (const path of ["apps/web/src/lib/booking.ts", "apps/web/src/lib/shop.ts"]) {
+    const source = repo(path);
+    assert.match(source, /payment_intent_data: salonPaymentIntentData\(/, path);
+    assert.match(source, /onSalonAccount\(connectAccountId/, path);
+    // A destination charge would make us the merchant of record again.
+    assert.doesNotMatch(source, /transfer_data|on_behalf_of/, path);
+  }
 });

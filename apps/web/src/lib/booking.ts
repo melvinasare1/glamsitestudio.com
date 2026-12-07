@@ -34,7 +34,7 @@ import {
   type Slot,
 } from "@glamsite/shared/booking";
 import {
-  bookingPaymentIntentData,
+  salonPaymentIntentData,
   canSendWithinQuota,
   isEmailTypeEnabled,
   monthlyEmailQuota,
@@ -49,7 +49,7 @@ import {
   type BookingEmailDetails,
 } from "@glamsite/shared/email";
 import { formatAddress, formatServicePrice } from "@glamsite/shared/format";
-import { getStripe, refundConnectPayment, stripeObjectId } from "@glamsite/shared/stripe";
+import { getStripe, onSalonAccount, refundSalonPayment, stripeObjectId } from "@glamsite/shared/stripe";
 import {
   appointmentFromRow,
   billingFromRow,
@@ -686,29 +686,34 @@ export async function createBooking(site: BookingSite, request: BookingRequest):
     if (collectPayment) {
       try {
         const stripe = getStripe();
-        const session = await stripe.checkout.sessions.create({
-          mode: "payment",
-          customer_email: request.email,
-          line_items: [
-            {
-              price_data: {
-                currency: business.currency.toLowerCase(),
-                product_data: { name: `${service.name} at ${business.name}` },
-                unit_amount: finalAmountCents as number,
+        // A direct charge on the salon's own account: they're the merchant
+        // of record, and we take our 1% as the application fee.
+        const session = await stripe.checkout.sessions.create(
+          {
+            mode: "payment",
+            customer_email: request.email,
+            line_items: [
+              {
+                price_data: {
+                  currency: business.currency.toLowerCase(),
+                  product_data: { name: `${service.name} at ${business.name}` },
+                  unit_amount: finalAmountCents as number,
+                },
+                quantity: 1,
               },
-              quantity: 1,
-            },
-          ],
-          payment_intent_data: bookingPaymentIntentData(finalAmountCents as number, connectAccountId as string),
-          metadata: { appointmentId: data.id, finalStatus },
-          // Closes before the hold lapses, so nobody pays for a released slot.
-          expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_EXPIRY_MINUTES * 60,
-          // session_id lets the appointment page confirm the payment itself
-          // on first load instead of only trusting the webhook's timing
-          // (confirmBookingPayment is idempotent, so both running is fine).
-          success_url: siteLink(business, `/appointment/${token}?session_id={CHECKOUT_SESSION_ID}`, getWebUrl()),
-          cancel_url: siteLink(business, "/book?cancelled=1", getWebUrl()),
-        });
+            ],
+            payment_intent_data: salonPaymentIntentData(finalAmountCents as number),
+            metadata: { appointmentId: data.id, finalStatus },
+            // Closes before the hold lapses, so nobody pays for a released slot.
+            expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_EXPIRY_MINUTES * 60,
+            // session_id lets the appointment page confirm the payment itself
+            // on first load instead of only trusting the webhook's timing
+            // (confirmBookingPayment is idempotent, so both running is fine).
+            success_url: siteLink(business, `/appointment/${token}?session_id={CHECKOUT_SESSION_ID}`, getWebUrl()),
+            cancel_url: siteLink(business, "/book?cancelled=1", getWebUrl()),
+          },
+          onSalonAccount(connectAccountId as string)
+        );
         if (!session.url) throw new Error("Checkout session has no url");
         await supabase
           .from("appointments")
@@ -812,7 +817,7 @@ async function refundLostBooking(
 
   if (paymentIntentId && amount > 0) {
     try {
-      await refundConnectPayment(getStripe(), paymentIntentId, amount);
+      await refundSalonPayment(admin, row.business_id as string, paymentIntentId, amount);
     } catch (refundError) {
       // Put the record back so the webhook's retry (we answer 500) claims it and tries again.
       await admin
@@ -1019,7 +1024,7 @@ export async function cancelByToken(token: string): Promise<{ ok: true } | { ok:
   const refundable = (claimed.deposit_cents as number) - ((claimed.refund_cents as number | null) ?? 0);
   if (claimed.deposit_status === "paid" && refundable > 0 && paymentIntentId) {
     try {
-      await refundConnectPayment(getStripe(), paymentIntentId, refundable);
+      await refundSalonPayment(supabase, business.id, paymentIntentId, refundable);
       const { error: recordError } = await supabase
         .from("appointments")
         .update({ deposit_status: "refunded", refund_cents: claimed.deposit_cents, refunded_at: new Date().toISOString() })
