@@ -12,7 +12,7 @@ export function PromoBanner() {
   return (
     <div className="relative bg-night text-white">
       <div className="mx-auto flex min-h-[58px] max-w-[82rem] items-center justify-center px-12 py-3 text-center md:px-16">
-        <p className="text-[12px] font-bold leading-relaxed tracking-[0.01em] text-white sm:text-sm">
+        <p className="text-[11px] font-bold uppercase leading-relaxed tracking-[0.09em] text-white sm:text-xs">
           <span>Your first month for $1 on any plan.</span>{" "}
           <span>Offer ends December 31, 2026.</span>{" "}
           <a
