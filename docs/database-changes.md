@@ -1,3 +1,24 @@
+## Staging only · `20261207120000_hide_private_business_columns`
+
+**What:** security fix. `anon` and `authenticated` could select every column
+of a live business, including `preview_token` (opens the owner's unpublished
+draft). Table-level `SELECT` on `public.businesses` is replaced by a column
+grant of every column except `preview_token`. Row policies are unchanged.
+`select *` on `businesses` now fails for those roles, so the app selects
+`BUSINESS_COLUMNS` (`packages/shared/src/mappers.ts`) and the dashboard reads
+the owner's own token with the service role.
+
+**File:** `supabase/migrations/20261207120000_hide_private_business_columns.sql`.
+**Undo:** `supabase/rollbacks/20261207120000_hide_private_business_columns.down.sql`
+(no code revert needed). **Order:** deploy the code first, then apply; the
+old code's `select("*")` breaks public sites and the dashboard once applied.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Table-level SELECT for anon and authenticated; columns match the repo; 1 business | Same grants and columns; 0 businesses. Apply after the code is merged and deployed |
+| Applied | 7 Dec 2026 09:32 UTC, history version `20261207093230`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
+| Verified | `anon` and `authenticated` lack SELECT on `preview_token`; `anon` still sees the 1 live business, 25 services and 1 staff; `select preview_token` as `anon` is denied; security advisor unchanged (only the intended no-policy notes and leaked-password warning) | |
+
 ## Staging only · `20261207100000_billing_interval_and_cancellation`
 
 **What:** yearly billing and the cancel flow. Adds `billing_interval`

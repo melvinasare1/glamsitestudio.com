@@ -23,6 +23,23 @@ export const HOSTING_TIER_LABEL: Record<HostingTier, string> = {
   premium: "Signature",
 };
 
+/** Done-for-you setup (we build the site), one-off, in cents. */
+export const DONE_FOR_YOU_PRICE_CENTS = 9900;
+/** Launch offer price for done-for-you setup, until DONE_FOR_YOU_OFFER_ENDS_AT. */
+export const DONE_FOR_YOU_OFFER_CENTS = 4900;
+/** End of December 31, 2026 in US Pacific time, so the offer lasts the whole day everywhere in the US. */
+export const DONE_FOR_YOU_OFFER_ENDS_AT = "2027-01-01T08:00:00Z";
+export const DONE_FOR_YOU_OFFER_ENDS_LABEL = "December 31";
+
+export function doneForYouOfferActive(now: Date = new Date()): boolean {
+  return now.getTime() < new Date(DONE_FOR_YOU_OFFER_ENDS_AT).getTime();
+}
+
+/** What done-for-you setup costs right now: the offer price until it ends, then the full price. */
+export function doneForYouPriceCents(now: Date = new Date()): number {
+  return doneForYouOfferActive(now) ? DONE_FOR_YOU_OFFER_CENTS : DONE_FOR_YOU_PRICE_CENTS;
+}
+
 export const HOSTING_TIERS: readonly HostingTier[] = ["basic", "popular", "premium"];
 
 /**

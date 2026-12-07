@@ -11,9 +11,9 @@ export const WEEKDAYS: { value: Weekday; label: string; short: string }[] = [
 ];
 
 export const CURRENCIES = [
+  { code: "USD", label: "$ US dollar", symbol: "$" },
   { code: "GBP", label: "£ British pound", symbol: "£" },
   { code: "EUR", label: "€ Euro", symbol: "€" },
-  { code: "USD", label: "$ US dollar", symbol: "$" },
   { code: "CAD", label: "C$ Canadian dollar", symbol: "C$" },
 ] as const;
 

@@ -97,7 +97,7 @@
       "name": "Price Row",
       "kind": "card",
       "description": "Service row on a shade field: heading-face name, condensed tabular price, label-style duration, hairlines.",
-      "html": "<ul class=\"ds-menu\"><li class=\"ds-row\"><p class=\"ds-row-name\">Restyle cut &amp; finish</p><p class=\"ds-row-price\">£85</p><p class=\"ds-row-desc\">A new shape, planned around how your hair grows.</p><p class=\"ds-row-dur\">1 hr 15 min</p></li></ul>",
+      "html": "<ul class=\"ds-menu\"><li class=\"ds-row\"><p class=\"ds-row-name\">Restyle cut &amp; finish</p><p class=\"ds-row-price\">$85</p><p class=\"ds-row-desc\">A new shape, planned around how your hair grows.</p><p class=\"ds-row-dur\">1 hr 15 min</p></li></ul>",
       "css": ".ds-menu { list-style: none; margin: 0; padding: 0 24px; background: #9a1628; color: #f6f4f3; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); } .ds-row { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; row-gap: 4px; padding: 24px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); } .ds-row p { margin: 0; } .ds-row-name { font-family: 'Gloock', Didot, Georgia, serif; font-size: 26px; line-height: 1.15; } .ds-row-price { text-align: right; font-family: Archivo, system-ui, sans-serif; font-stretch: 85%; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-row-desc { font-family: Archivo, system-ui, sans-serif; font-size: 15px; line-height: 1.6; opacity: 0.8; } .ds-row-dur { text-align: right; white-space: nowrap; font-family: Archivo, system-ui, sans-serif; font-stretch: 78%; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }"
     },
     {

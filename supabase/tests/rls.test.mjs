@@ -32,6 +32,11 @@ grant all on storage.objects to anon, authenticated, service_role;
 grant select on storage.buckets to anon, authenticated, service_role;
 `;
 
+// The column list user-scoped clients select (packages/shared/src/mappers.ts);
+// must stay within what the migrations grant to anon and authenticated.
+const BUSINESS_COLUMNS = readFileSync(new URL("../../packages/shared/src/mappers.ts", import.meta.url), "utf8")
+  .match(/BUSINESS_COLUMNS =\s*"([^"]+)"/)[1];
+
 const db = new PGlite({ extensions: { btree_gist } });
 await db.exec(supabaseStub);
 await db.exec(baseline);
@@ -103,6 +108,17 @@ await as("anon", null, async () => {
   check("anon cannot insert enquiries", Boolean(await rejects(() => db.query(
     "insert into public.enquiries (business_id, name, message) values ('10000000-0000-0000-0000-00000000000a','x','hi')"))));
   check("anon cannot update a business", Boolean(await rejects(() => db.query("update public.businesses set name = 'x'"))));
+  check("anon cannot read preview tokens", Boolean(await rejects(() => db.query("select preview_token from public.businesses"))));
+  check("anon cannot select * from businesses", Boolean(await rejects(() => db.query("select * from public.businesses"))));
+  const pub = await db.query(`select ${BUSINESS_COLUMNS} from public.businesses`);
+  check("anon can select BUSINESS_COLUMNS (what the site loads)", pub.rows.length === 1 && pub.rows[0].slug === "salon-a");
+});
+
+// Owners can't read preview tokens with their own key either (only server code can)
+await as("authenticated", A, async () => {
+  check("owner cannot read preview tokens directly", Boolean(await rejects(() => db.query("select preview_token from public.businesses"))));
+  const own = await db.query(`select ${BUSINESS_COLUMNS} from public.businesses where owner_id = '${A}'`);
+  check("owner can select BUSINESS_COLUMNS for their own business", own.rows.length === 1);
 });
 
 // Owner B (draft salon)

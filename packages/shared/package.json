@@ -17,6 +17,7 @@
     "./shop": "./src/shop.ts",
     "./site-content": "./src/site-content.ts",
     "./stripe": "./src/stripe.ts",
+    "./support-chat": "./src/support-chat.ts",
     "./templates": "./src/templates.ts",
     "./types": "./src/types.ts",
     "./supabase/client": "./src/supabase/client.ts",
