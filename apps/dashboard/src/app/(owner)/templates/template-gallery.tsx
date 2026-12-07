@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { TEMPLATES, TEMPLATE_TIER_LABEL, type TemplateBusinessType, type TemplateTier } from "@glamsite/shared/templates";
+import { TEMPLATES, TEMPLATE_TIER_LABEL, isLaunchTemplateId, type TemplateBusinessType, type TemplateTier } from "@glamsite/shared/templates";
 import { TemplatePreviewFrame } from "@/components/template-preview-frame";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ type TierFilter = "all" | TemplateTier;
 
 const TIER_FILTERS: TemplateTier[] = ["single-page", "multipage", "premium"];
 
-/** Filterable gallery of every template, with switching built in. */
+/** Filterable gallery of the launch templates, with switching built in. */
 export function TemplateGallery({ templateId, demoBaseUrl }: { templateId: string; demoBaseUrl: string }) {
   const router = useRouter();
   const [businessType, setBusinessType] = useState<TemplateBusinessType>("all");
@@ -40,6 +40,8 @@ export function TemplateGallery({ templateId, demoBaseUrl }: { templateId: strin
 
   const templates = useMemo(() => {
     const filtered = TEMPLATES.filter((item) => {
+      // Launch templates only, plus whatever this site is already on.
+      if (!isLaunchTemplateId(item.id) && item.id !== templateId) return false;
       if (businessType !== "all" && !item.businessTypes.includes(businessType) && !item.businessTypes.includes("all"))
         return false;
       if (tier !== "all" && item.tier !== tier) return false;

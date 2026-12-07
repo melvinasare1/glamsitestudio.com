@@ -26,7 +26,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 
 const TRADES = ["Hair salons", "Barbers", "Nails", "Lashes & brows", "Makeup artists", "Wigs & extensions", "Beauty salons"];
 
-// The Colors & Curls demo salon, used for the booking and email examples.
+// The Atelier demo salon, used for the booking and email examples.
 const carmine = demoSiteData("atelier");
 const carmineClients = sectionItems(carmine.business.content, "reviews", "items").map((item) => String(item.name ?? ""));
 

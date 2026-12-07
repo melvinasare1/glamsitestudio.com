@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { slugProblem, slugify } from "@glamsite/shared/domain";
 import { CURRENCIES } from "@glamsite/shared/format";
+import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { dbError, fail, ownerContext, type ActionResult } from "@/lib/business";
 import { COUNTRIES, TIMEZONES } from "./options";
 
@@ -65,6 +67,31 @@ export async function saveDetails(input: DetailsInput): Promise<ActionResult> {
     .eq("id", ctx.business.id);
   if (error) return dbError("save details", error);
 
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * Changes the site's {slug}.glamsitestudio.com address. Slugs go through
+ * server code with the admin client (owners have no column grant on slug, see
+ * the baseline migration), after ownerContext() has scoped it to this owner's
+ * business (rule 7). The unique index on slug is the real guard against two
+ * sites taking the same address at once.
+ */
+export async function saveSlug(rawSlug: string): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+
+  const slug = slugify(rawSlug);
+  if (slug === ctx.business.slug) return { ok: true };
+  const problem = slugProblem(slug);
+  if (problem) return fail(problem);
+
+  const { error } = await createAdminClient().from("businesses").update({ slug }).eq("id", ctx.business.id);
+  if (error) {
+    if (error.code === "23505") return fail("That address is taken. Try another.");
+    return dbError("save slug", error);
+  }
   revalidatePath("/", "layout");
   return { ok: true };
 }

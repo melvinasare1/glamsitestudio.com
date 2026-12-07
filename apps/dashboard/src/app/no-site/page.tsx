@@ -4,6 +4,7 @@ import { AdminSignOutButton } from "@/components/admin-sign-out-button";
 import { AuthFrame } from "@/components/auth-frame";
 import { isAdminEmail } from "@/lib/admin";
 import { getDashboardSession } from "@/lib/business";
+import { createDraftBusiness } from "@/lib/create-business";
 
 export const dynamic = "force-dynamic";
 
@@ -18,19 +19,24 @@ export default async function NoSitePage() {
   if (session.business) redirect("/");
   if (isAdminEmail(session.user.email)) redirect("/admin");
 
+  // A login with no site (usually a sign-up that failed halfway): create the
+  // draft site now so they can carry on alone. The screen below only shows
+  // if that fails too.
+  if (session.user.email && (await createDraftBusiness(session.user.id, session.user.email))) redirect("/");
+
   return (
-    <AuthFrame kicker="Glam Site Studios" title="Your site isn't set up yet">
+    <AuthFrame kicker="Glam Site Studios" title="We couldn't set up your site">
       <p className="mt-6 text-sm text-ink-700">
-        You&apos;re signed in as {session.user.email}, but there&apos;s no website linked to this account. If you
-        bought a template, contact us and we&apos;ll connect it. Otherwise, start from the{" "}
-        <a href="/signup" className="font-medium underline underline-offset-4">
-          sign-up page
-        </a>
-        .
+        You&apos;re signed in as {session.user.email}, but we couldn&apos;t create your website just now. Try again
+        in a moment. If it keeps happening, email{" "}
+        <a href="mailto:hello@glamsitestudio.com" className="font-medium underline underline-offset-4">
+          hello@glamsitestudio.com
+        </a>{" "}
+        and we&apos;ll set it up for you.
       </p>
       <div className="mt-6 flex items-center gap-4 text-sm">
         <Link href="/" className="font-medium underline underline-offset-4">
-          Check again
+          Try again
         </Link>
         <AdminSignOutButton />
       </div>

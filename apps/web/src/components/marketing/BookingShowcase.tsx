@@ -14,7 +14,7 @@ import { SitePreview } from "./SitePreview";
  * The booking story on the home page. Every screen is drawn from the real
  * booking flow (apps/web/src/components/booking/BookingFlow.tsx: its steps,
  * headings and buttons) and the dashboard's Appointments board, filled with
- * the Colors & Curls template's demo salon, "Carmine". Nothing here books or
+ * the Atelier template's demo salon, "Carmine". Nothing here books or
  * fetches: it is a picture of the product, so the stage is aria-hidden and
  * the step text carries the meaning.
  */
