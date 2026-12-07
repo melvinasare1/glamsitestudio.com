@@ -19,7 +19,7 @@ import {
 } from "@glamsite/shared/email";
 import { formatAddress, formatMoney } from "@glamsite/shared/format";
 import { appointmentFromRow } from "@glamsite/shared/mappers";
-import { refundConnectPayment, getStripe, stripeErrorMessage } from "@glamsite/shared/stripe";
+import { refundSalonPayment, stripeErrorMessage } from "@glamsite/shared/stripe";
 import { getWebUrl } from "@glamsite/shared/supabase/env";
 import type { AppointmentStatus, Business } from "@glamsite/shared/types";
 import { dbError, fail, ownerContext, type ActionResult, type ServerClient } from "@/lib/business";
@@ -261,8 +261,8 @@ export async function markDepositPaid(id: string): Promise<ActionResult> {
  * appointment_deposit_events, so two partial refunds are both kept on
  * record instead of the second overwriting the first. If the payment went
  * through Stripe Connect (online booking), this actually calls Stripe —
- * pulling the amount back from the salon's balance and giving back our
- * platform fee (refundConnectPayment) — so the owner doesn't also have to
+ * taking the amount from the salon's balance and giving back our
+ * platform fee (refundSalonPayment) — so the owner doesn't also have to
  * do it by hand in the Stripe dashboard. If the deposit was collected in
  * person (cash, card machine) there's no payment intent to refund through
  * Stripe; this just records that the owner refunded it themselves.
@@ -290,7 +290,7 @@ export async function refundDeposit(id: string, refundCents: number): Promise<Ac
   const paymentIntentId = current.stripe_payment_intent_id as string | null;
   if (paymentIntentId) {
     try {
-      await refundConnectPayment(getStripe(), paymentIntentId, amount);
+      await refundSalonPayment(supabase, business.id, paymentIntentId, amount);
     } catch (error) {
       return fail(stripeErrorMessage(error, "Couldn't refund through Stripe. Please try again."));
     }

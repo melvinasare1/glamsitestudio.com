@@ -84,7 +84,7 @@ Supabase project; **Preview** and **Development** values point at staging.
 | `SUPPORT_INBOX_EMAIL` | — | yes | Where support tickets go |
 | `STRIPE_SECRET_KEY` | stage 3 | stage 3 | Sensitive. Test key on Preview |
 | `STRIPE_WEBHOOK_SECRET` | stage 3 | — | Sensitive. One per environment, for the "Account" endpoint's events |
-| `STRIPE_CONNECT_WEBHOOK_SECRET` | stage 5 | — | Sensitive. Separate secret for the Connect endpoint's events (`account.updated`, `payout.failed`). Optional locally if you don't run `stripe listen --forward-connect-to` |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | stage 5 | — | Sensitive. Separate secret for the Connect endpoint's events (salon `checkout.session.completed`, `charge.dispute.created`, `account.updated`, `payout.failed`). Optional locally if you don't run `stripe listen --forward-connect-to` |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | stage 3 | stage 3 | |
 | `PLATFORM_FEE_BPS` | stage 5 | — | Optional, basis points (1% = 100), default 100. Booking Checkout + webhook only run on web |
 
@@ -111,13 +111,22 @@ removed with MoMo billing in stage 2.
   Webhook endpoint, on the web app: `/api/stripe/webhook`.
 - Customer Portal: the billing page's "Manage billing" button opens it
   directly against the business's `stripe_customer_id`.
-- Connect (stage 5): Express accounts; salons onboard from the dashboard.
-  Our cut of a booking payment is Stripe's `application_fee_amount` on a
-  destination charge, computed by `platformFeeCents()` in
-  `packages/shared/src/billing.ts` from `PLATFORM_FEE_BPS` (default 100 =
-  1%) — change the rate by updating the env var, no redeploy needed.
-- Connect webhook setup: Express account events (`account.updated`,
-  `payout.failed`) come from *connected* accounts, not the platform. In the
+- Connect (stage 5): Express accounts (Accounts v2, Merchant
+  configuration, Stripe sets the salon's fees and covers losses); salons
+  onboard from the dashboard. Booking deposits and shop orders are **direct
+  charges**: the Checkout session, payment, refunds and disputes all live on
+  the salon's own connected account, so the salon is the merchant of record
+  and its name is on the client's statement (`onSalonAccount` in
+  `packages/shared/src/stripe.ts`). Our cut is Stripe's
+  `application_fee_amount` (`salonPaymentIntentData()`), computed by
+  `platformFeeCents()` in `packages/shared/src/billing.ts` from
+  `PLATFORM_FEE_BPS` (default 100 = 1%) — change the rate by updating the
+  env var, no redeploy needed. Refunds give the fee back
+  (`refundSalonPayment`). Changed from destination charges on 7 Dec 2026.
+- Connect webhook setup: salon payment events (`checkout.session.completed`
+  for bookings and shop orders, `charge.dispute.created`) and Express
+  account events (`account.updated`, `payout.failed`) come from *connected*
+  accounts, not the platform. In the
   Stripe **Dashboard** (Preview/Production, a registered endpoint), that
   needs a second, separate webhook endpoint with "Listen to events on
   connected accounts" (`connect: true`) checked — only settable at creation,
@@ -142,14 +151,19 @@ removed with MoMo billing in stage 2.
   account, bad details). Emails the owner (link to Billing to fix it) and
   `SUPPORT_INBOX_EMAIL`, since the money just sits in their Stripe balance
   until they do.
-- Production webhook endpoints (live mode, both at `https://glamsitestudio.com/api/stripe/webhook`),
-  set up 7 Nov 2026: Account endpoint `we_1UXUbTCQYXxSrNIj2Py0XpHo`
-  (`checkout.session.completed`, `customer.subscription.updated`/`.deleted`)
-  and Connect endpoint `we_1UZEqFCQYXxSrNIjodX8CBTE` (`account.updated`,
-  `payout.failed`), both signing secrets already in the `glamsitestudio.com`
-  Vercel project's production env (`STRIPE_WEBHOOK_SECRET`,
-  `STRIPE_CONNECT_WEBHOOK_SECRET`) — env vars only take effect on a project's
-  *next* deployment, not retroactively on one already running. There's also
-  a third, unrelated live endpoint on this Stripe account
-  (`we_1UGRFWCQYXxSrNIjRq7nSr2i`, pointed at `clean-city-backend-plum.vercel.app`)
-  left alone deliberately; it predates this project and isn't ours to touch.
+- `charge.dispute.created`: a salon's client disputed a payment. The
+  dispute is on the salon's account, so only they can answer it; emails the
+  owner (amount, reason, deadline, link to their Stripe Express login) and
+  `SUPPORT_INBOX_EMAIL`.
+- Stripe account: Glam Site Studios has its own Stripe account (rule 2),
+  set up 7 Dec 2026, with a sandbox for local development and Preview. The
+  endpoints and keys used before then were on an older personal account
+  that isn't part of this project.
+- Production webhook endpoints (live mode, both at `https://glamsitestudio.com/api/stripe/webhook`):
+  an Account endpoint (`checkout.session.completed`,
+  `customer.subscription.updated`/`.deleted`) and a Connect endpoint
+  (`checkout.session.completed`, `charge.dispute.created`, `account.updated`,
+  `payout.failed`). Signing secrets are in the `glamsitestudio.com` Vercel
+  project's production env (`STRIPE_WEBHOOK_SECRET`,
+  `STRIPE_CONNECT_WEBHOOK_SECRET`) — env vars only take effect on a
+  project's *next* deployment, not retroactively on one already running.

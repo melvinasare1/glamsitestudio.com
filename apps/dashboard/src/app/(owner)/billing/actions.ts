@@ -306,48 +306,29 @@ export async function startConnectOnboarding(): Promise<PortalResult> {
   const admin = createAdminClient();
   let accountId = billingRow?.stripe_connect_account_id as string | null | undefined;
 
-  // createBooking's Checkout session (apps/web/src/lib/booking.ts) is a
-  // destination charge with no `on_behalf_of` -- we stay the merchant of
-  // record and just transfer the salon's cut out. Per Stripe's own v2
-  // Accounts docs that calls for the Recipient configuration, not Merchant
-  // (Merchant is for when the connected account itself is the merchant of
-  // record, e.g. direct charges). Request both: Merchant/card_payments is
-  // what Express's own dashboard needs to show the owner their payment
-  // activity, Recipient/stripe_balance.stripe_transfers is what actually
-  // lets the transfer into their balance succeed -- without it Checkout
-  // fails with "insufficient_capabilities_for_transfer".
-  const recipientCapability = {
-    configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
-  } as const;
-
   try {
     const stripe = getStripe();
     if (!accountId) {
-      // Accounts v1's `type: "express"` is no longer accepted on this platform
-      // (it defaulted to the platform as losses collector, which Stripe now
-      // rejects). Accounts v2 replaces `type` with explicit `dashboard` +
-      // `defaults.responsibilities`; Express Dashboard + Stripe as losses
-      // collector ("Managed Risk") is still in preview, hence the pinned
-      // Stripe-Version override on just this call. See
-      // https://docs.stripe.com/connect/risk-management/connected-accounts-with-managed-risk
-      const account = await stripe.v2.core.accounts.create(
-        {
-          contact_email: ctx.business.email || undefined,
-          display_name: ctx.business.name,
-          dashboard: "express",
-          identity: { country: ctx.business.address.country.toLowerCase() },
-          configuration: {
-            merchant: {
-              capabilities: { card_payments: { requested: true } },
-            },
-            ...recipientCapability.configuration,
-          },
-          defaults: {
-            responsibilities: { fees_collector: "stripe", losses_collector: "stripe" },
+      // Salon payments are direct charges (onSalonAccount in
+      // @glamsite/shared/stripe): the salon is the merchant of record, so the
+      // account only needs the Merchant configuration. Stripe sets the
+      // salon's processing fees and covers losses on the account; both
+      // responsibilities are fixed at creation and can't be changed later.
+      // See https://docs.stripe.com/connect/integration-recommendations
+      const account = await stripe.v2.core.accounts.create({
+        contact_email: ctx.business.email || undefined,
+        display_name: ctx.business.name,
+        dashboard: "express",
+        identity: { country: ctx.business.address.country.toLowerCase() },
+        configuration: {
+          merchant: {
+            capabilities: { card_payments: { requested: true } },
           },
         },
-        { apiVersion: "2026-10-28.preview" }
-      );
+        defaults: {
+          responsibilities: { fees_collector: "stripe", losses_collector: "stripe" },
+        },
+      });
       accountId = account.id;
       const { error } = await admin
         .from("business_billing")
@@ -357,11 +338,6 @@ export async function startConnectOnboarding(): Promise<PortalResult> {
         console.error("[dashboard] save Stripe Connect account", error);
         return { ok: false, error: "Something went wrong saving that. Please try again." };
       }
-    } else {
-      // An account from before the Recipient configuration was requested
-      // (or one that otherwise never got it) -- idempotent to re-request on
-      // an account that already has it.
-      await stripe.v2.core.accounts.update(accountId, recipientCapability);
     }
 
     const returnUrl = `${getDashboardUrl()}/billing`;

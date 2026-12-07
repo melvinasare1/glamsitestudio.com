@@ -154,6 +154,9 @@ rewritten onto this repo's own salon tables. Ternarie itself is untouched
 - [x] Discount codes (percent or fixed amount off, optional expiry and
       redemption limit) a client can enter at checkout; applied to the
       amount charged on the salon's connected account, 3 Nov 2026
+- [x] Salon payments switched to direct charges (the salon is the merchant
+      of record; Stripe covers losses on their account); dispute alerts to
+      the owner, 7 Dec 2026
 
 ### Phase 3 · Refunds and no-show rules (done, 7 Nov 2026)
 

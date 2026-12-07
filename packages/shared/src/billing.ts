@@ -138,19 +138,15 @@ export function platformFeeCents(amountCents: number): number {
 }
 
 /**
- * The Stripe Connect part of a booking payment's Checkout session: a
- * destination charge to the salon's own connected account, with our 1%
- * (platformFeeCents) taken as the application fee. Used by createBooking in
- * apps/web/src/lib/booking.ts; kept here so the fee can't silently drop out.
+ * The payment_intent_data for a salon payment's Checkout session (booking
+ * deposits in apps/web/src/lib/booking.ts, shop orders in
+ * apps/web/src/lib/shop.ts). The session itself is created on the salon's
+ * connected account (a direct charge, onSalonAccount in ./stripe), so the
+ * only Connect part here is our 1% (platformFeeCents) as the application
+ * fee. Kept in one place so the fee can't silently drop out of either flow.
  */
-export function bookingPaymentIntentData(
-  amountCents: number,
-  connectAccountId: string
-): { application_fee_amount: number; transfer_data: { destination: string } } {
-  return {
-    application_fee_amount: platformFeeCents(amountCents),
-    transfer_data: { destination: connectAccountId },
-  };
+export function salonPaymentIntentData(amountCents: number): { application_fee_amount: number } {
+  return { application_fee_amount: platformFeeCents(amountCents) };
 }
 
 export function monthlyEmailQuota(tier: HostingTier): number {

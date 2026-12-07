@@ -1,8 +1,8 @@
 import type Stripe from "stripe";
-import { platformFeeCents } from "@glamsite/shared/billing";
+import { salonPaymentIntentData } from "@glamsite/shared/billing";
 import { businessFromRow, orderFromRow, orderItemFromRow } from "@glamsite/shared/mappers";
 import { siteLink } from "@glamsite/shared/domain";
-import { getStripe, stripeObjectId } from "@glamsite/shared/stripe";
+import { getStripe, onSalonAccount, stripeObjectId } from "@glamsite/shared/stripe";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { getWebUrl } from "@glamsite/shared/supabase/env";
 import type { Business, Order, OrderItem } from "@glamsite/shared/types";
@@ -13,9 +13,9 @@ export type CheckoutOutcome = { ok: true; url: string } | { ok: false; error: st
 
 /**
  * A client checks out their basket on a live site. Mirrors createBooking's
- * Connect destination-charge pattern (apps/web/src/lib/booking.ts) -- same
+ * Connect direct-charge pattern (apps/web/src/lib/booking.ts) -- same
  * admin-client write path (visitors have no Supabase session), same
- * transfer_data/application_fee_amount shape, same metadata-routed webhook.
+ * salonPaymentIntentData on the salon's own account, same metadata-routed webhook.
  */
 export async function createOrderCheckout(slug: string, items: CheckoutItem[]): Promise<CheckoutOutcome> {
   if (!items.length) return { ok: false, error: "Your basket is empty.", status: 400 };
@@ -99,24 +99,24 @@ export async function createOrderCheckout(slug: string, items: CheckoutItem[]): 
 
   try {
     const stripe = getStripe();
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      line_items: lines.map((line) => ({
-        price_data: {
-          currency: business.currency.toLowerCase(),
-          product_data: { name: line.name },
-          unit_amount: line.priceCents,
-        },
-        quantity: line.quantity,
-      })),
-      payment_intent_data: {
-        application_fee_amount: platformFeeCents(totalCents),
-        transfer_data: { destination: connectAccountId },
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: "payment",
+        line_items: lines.map((line) => ({
+          price_data: {
+            currency: business.currency.toLowerCase(),
+            product_data: { name: line.name },
+            unit_amount: line.priceCents,
+          },
+          quantity: line.quantity,
+        })),
+        payment_intent_data: salonPaymentIntentData(totalCents),
+        metadata: { orderId },
+        success_url: siteLink(business, `/shop/confirmation/${orderId}?session_id={CHECKOUT_SESSION_ID}`, getWebUrl()),
+        cancel_url: siteLink(business, "/#shop", getWebUrl()),
       },
-      metadata: { orderId },
-      success_url: siteLink(business, `/shop/confirmation/${orderId}?session_id={CHECKOUT_SESSION_ID}`, getWebUrl()),
-      cancel_url: siteLink(business, "/#shop", getWebUrl()),
-    });
+      onSalonAccount(connectAccountId)
+    );
     if (!session.url) throw new Error("Checkout session has no url");
     await admin
       .from("orders")
