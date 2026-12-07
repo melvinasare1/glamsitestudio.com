@@ -59,6 +59,19 @@ when its trigger is hit, or when we decide to. Keep resolved items, marked done.
   per-conversation pricing starts to bite — look at a cheaper provider
   (Crisp, Chatwoot self-hosted) once there's real support volume.
 
+- **New businesses still default to GBP.** Template demos now show US
+  dollars (`packages/shared/src/demo.ts`), but `businesses.currency` and the
+  mappers in `packages/shared/src/mappers.ts` still default to `'GBP'`, so a
+  new owner starts in pounds until they change it in the dashboard. Trigger:
+  decide whether new sign-ups should start in USD (needs a migration and a
+  rollback script).
+- **Call-time picker removed from the contact form.** The marketing form
+  (`apps/web/src/components/marketing/LeadForm.tsx`) now promises a reply
+  within 5 minutes instead of asking for a UK-hours call slot. `/api/leads`
+  still accepts an optional `callAt` and `packages/shared/src/call-slots.ts`
+  is kept for it. Trigger: delete both if no form sends `callAt` by the next
+  marketing-site change.
+
 ## Resolved
 
 - **Done-for-you had no fulfillment flow.** The landing page's "done for

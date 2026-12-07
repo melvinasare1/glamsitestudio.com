@@ -24,7 +24,7 @@ function demoBusiness(templateId: string, name: string, content: SiteContent): B
     phone: "020 7946 0123",
     address: { line1: "12 Park Road", line2: "", city: "London", postcode: "N8 8TE", country: "GB" },
     timezone: "Europe/London",
-    currency: "GBP",
+    currency: "USD",
     taxRatePercent: null,
     policiesText: null,
     termsText: null,
@@ -99,7 +99,7 @@ function product(
     description: "",
     category: "",
     priceCents,
-    currency: "GBP",
+    currency: "USD",
     thumbnailUrl: "",
     modelUrl: null,
     spinFrames: [],
@@ -640,10 +640,10 @@ function atelierDemo(): SiteData {
     cat: string,
     name: string,
     minutes: number,
-    pounds: number | null,
+    dollars: number | null,
     position: number,
     extra: Partial<Service> = {}
-  ) => service(`at-${id}`, `at-${cat}`, name, minutes, pounds == null ? null : pounds * 100, position, extra);
+  ) => service(`at-${id}`, `at-${cat}`, name, minutes, dollars == null ? null : dollars * 100, position, extra);
 
   const data: SiteData = {
     business: demoBusiness("atelier", "Carmine", content),
@@ -895,10 +895,10 @@ function exhibitDemo(): SiteData {
     cat: string,
     name: string,
     minutes: number,
-    pounds: number | null,
+    dollars: number | null,
     position: number,
     extra: Partial<Service> = {}
-  ) => service(`ex-${id}`, `ex-${cat}`, name, minutes, pounds == null ? null : pounds * 100, position, extra);
+  ) => service(`ex-${id}`, `ex-${cat}`, name, minutes, dollars == null ? null : dollars * 100, position, extra);
 
   const data: SiteData = {
     business: demoBusiness("exhibit", "Section", content),
@@ -1153,10 +1153,10 @@ function lidoDemo(): SiteData {
     cat: string,
     name: string,
     minutes: number,
-    pounds: number | null,
+    dollars: number | null,
     position: number,
     extra: Partial<Service> = {}
-  ) => service(`li-${id}`, `li-${cat}`, name, minutes, pounds == null ? null : pounds * 100, position, extra);
+  ) => service(`li-${id}`, `li-${cat}`, name, minutes, dollars == null ? null : dollars * 100, position, extra);
 
   const data: SiteData = {
     business: demoBusiness("lido", "Lido", content),
