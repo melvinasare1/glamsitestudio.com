@@ -10,16 +10,16 @@ export const marketingNav = [
 
 export const SUPPORT_EMAIL = "hello@glamsitestudio.com";
 
-/** The three templates the home page features, by template id. Names are marketing names only. */
+/** The three templates the home page features, by template id. Names match the dashboard. */
 export const FEATURED_TEMPLATES = [
   {
     templateId: "atelier",
-    name: "Colors & Curls",
+    name: "Atelier",
     line: "Fashion-led, for every texture. One bold colour, your work up front.",
   },
   {
     templateId: "exhibit",
-    name: "Gallery Hair",
+    name: "Exhibit",
     line: "Big type on gallery white, with a price list like an exhibition sheet.",
   },
   {

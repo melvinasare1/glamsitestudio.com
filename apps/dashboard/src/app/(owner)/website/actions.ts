@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { demoSiteData, seedableContent } from "@glamsite/shared/demo";
 import { isSectionKey, parseSectionValues } from "@glamsite/shared/site-content";
-import { isTemplateId } from "@glamsite/shared/templates";
+import { isLaunchTemplateId, isTemplateId } from "@glamsite/shared/templates";
 import { dbError, fail, ownerContext, type ActionResult, type ServerClient } from "@/lib/business";
 
 /** Save one section of the site content. Other sections are left exactly as stored. */
@@ -115,6 +115,11 @@ export async function saveTemplate(templateId: string): Promise<SaveTemplateResu
   if (!isTemplateId(templateId)) return { ok: false, error: "Unknown template." };
   const ctx = await ownerContext();
   if (!ctx.ok) return ctx;
+  // Only the launch templates are on offer; a site already on an older one
+  // keeps it but can't switch to another retired one.
+  if (!isLaunchTemplateId(templateId) && templateId !== ctx.business.templateId) {
+    return { ok: false, error: "That template isn't available." };
+  }
 
   const { error } = await ctx.supabase
     .from("businesses")

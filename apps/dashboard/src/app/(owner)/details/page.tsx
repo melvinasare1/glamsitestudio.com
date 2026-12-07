@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { platformHostForSlug } from "@glamsite/shared/domain";
 import { PageBody, PageHeader, Panel } from "@/components/page";
 import { requireBusiness } from "@/lib/business";
 import { DetailsForm } from "./details-form";
+import { SlugForm } from "./slug-form";
 
 export const dynamic = "force-dynamic";
 
@@ -14,16 +14,13 @@ export default async function DetailsPage() {
       <PageBody>
         <DetailsForm business={business} />
         <Panel title="Web address">
-          <p className="text-sm">
-            Your site is at <span className="font-medium">{platformHostForSlug(business.slug)}</span>
-            {business.customDomain ? (
-              <>
-                {" "}and <span className="font-medium">{business.customDomain}</span>
-                {business.customDomainVerified ? "" : " (waiting for DNS)"}
-              </>
-            ) : null}
-            .
-          </p>
+          <SlugForm slug={business.slug} isLive={business.status === "live"} />
+          {business.customDomain ? (
+            <p className="mt-4 text-sm">
+              Your site is also at <span className="font-medium">{business.customDomain}</span>
+              {business.customDomainVerified ? "" : " (waiting for DNS)"}.
+            </p>
+          ) : null}
           <p className="mt-2 text-sm text-muted-foreground">
             Connecting your own domain from here is coming soon. Until then, your dedicated account manager will set
             it up for you. Just send the domain you&apos;d like to use from{" "}

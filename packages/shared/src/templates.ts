@@ -186,7 +186,23 @@ export const TEMPLATES: TemplateDefinition[] = [
   },
 ];
 
-export const DEFAULT_TEMPLATE_ID = "luxe";
+/**
+ * The templates on sale: the only ones the home page shows, new sites start
+ * on, and owners can switch to. The rest stay in TEMPLATES so existing sites
+ * and /demo pages keep working.
+ */
+export const LAUNCH_TEMPLATE_IDS = ["atelier", "exhibit", "lido"] as const;
+
+export const DEFAULT_TEMPLATE_ID: string = LAUNCH_TEMPLATE_IDS[0];
+
+export function isLaunchTemplateId(value: unknown): value is string {
+  return typeof value === "string" && (LAUNCH_TEMPLATE_IDS as readonly string[]).includes(value);
+}
+
+/** A launch template at random, for a brand-new site. */
+export function randomLaunchTemplateId(): string {
+  return LAUNCH_TEMPLATE_IDS[Math.floor(Math.random() * LAUNCH_TEMPLATE_IDS.length)];
+}
 
 export function getTemplate(id: string | null | undefined): TemplateDefinition {
   return TEMPLATES.find((template) => template.id === id) ?? TEMPLATES[0];

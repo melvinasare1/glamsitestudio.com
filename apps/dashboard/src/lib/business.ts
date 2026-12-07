@@ -1,8 +1,10 @@
 import { unstable_noStore as noStore } from "next/cache";
+import { redirect } from "next/navigation";
 import { billingFromRow, businessFromRow, emailNotificationSettingsFromRow, emailUsageFromRow } from "@glamsite/shared/mappers";
 import { isSupabaseConfigured } from "@glamsite/shared/supabase/env";
 import { createClient } from "@glamsite/shared/supabase/server";
 import type { Business, BusinessBilling, EmailNotificationSettings, EmailUsage, OwnerUser } from "@glamsite/shared/types";
+import { isAdminEmail } from "@/lib/admin";
 
 export type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -67,10 +69,16 @@ export async function getDashboardSession(): Promise<DashboardSession | null> {
   };
 }
 
-/** The business for the current page; owner pages are only rendered once one exists. */
+/**
+ * The business for the current page. Redirects rather than throwing: the
+ * owner layout and its page render in parallel, so a page can run for a
+ * signed-in user with no business even though the layout would turn them
+ * away, and a throw here used to surface as the generic error page.
+ */
 export async function requireBusiness(): Promise<{ session: DashboardSession; business: Business }> {
   const session = await getDashboardSession();
-  if (!session?.business) throw new Error("No business is linked to this account.");
+  if (!session) redirect("/login");
+  if (!session.business) redirect(isAdminEmail(session.user.email) ? "/admin" : "/no-site");
   return { session, business: session.business };
 }
 
