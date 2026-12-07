@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import Script from "next/script";
-import { AuthFrame } from "@/components/auth-frame";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { getWebUrl } from "@glamsite/shared/supabase/env";
@@ -13,22 +12,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = await getDashboardSession();
   if (!session) redirect("/login");
 
-  if (!session.business) {
-    if (isAdminEmail(session.user.email)) redirect("/admin");
-
-    return (
-      <AuthFrame kicker="Glam Site Studios" title="Your site isn't set up yet">
-        <p className="mt-6 text-sm text-ink-700">
-          You&apos;re signed in as {session.user.email}, but there&apos;s no website linked to this account. If you
-          bought a template, contact us and we&apos;ll connect it. Otherwise, start from the{" "}
-          <a href="/signup" className="font-medium underline underline-offset-4">
-            sign-up page
-          </a>
-          .
-        </p>
-      </AuthFrame>
-    );
-  }
+  // Next.js renders this layout and the page at the same time, so returning a
+  // screen here doesn't stop the page from running. Redirect instead: owner
+  // pages do the same through requireBusiness(), and /no-site lives outside
+  // this layout, so there's no loop.
+  if (!session.business) redirect(isAdminEmail(session.user.email) ? "/admin" : "/no-site");
 
   const supabase = await createClient();
   const { count } = await supabase
