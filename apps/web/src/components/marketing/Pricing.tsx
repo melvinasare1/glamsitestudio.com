@@ -57,7 +57,7 @@ export function Pricing() {
             through your own Stripe account, discount codes and client referrals. No add-on and no extra monthly fee.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-smoke">
-            Already use Fresha, Booksy or another booking app? Add your booking link instead, free on every plan.
+            Clients book on your own website, and every appointment lands in your dashboard.
           </p>
         </div>
       </div>
@@ -75,7 +75,7 @@ export function Pricing() {
         </p>
       </div>
 
-      <AddOns />
+      <AddOns signupHref={signup} />
     </>
   );
 }

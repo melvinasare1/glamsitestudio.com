@@ -271,9 +271,14 @@ with no Stripe item.
   live subscriber ever has the item, decide whether to remove it for them
   with a one-off script (and whether to refund the unused part) and email
   them first.
-- **The "Coming soon" add-ons on the homepage** (SMS & Reminders, Reviews &
-  Reputation, Marketing Campaigns, Loyalty & Rewards) have no product,
-  price or checkout. Trigger: the first one is built; give it a price in
-  `shared/billing` and a dashboard purchase flow, then drop its badge.
+- **The homepage add-ons** (SMS & Reminders, Reviews & Reputation,
+  Marketing Campaigns, Loyalty & Rewards) are shown without a "coming soon"
+  label and with a "Get started for $1" button to sign-up, but none of them
+  exists in the product yet and none has a price or checkout. Trigger: the
+  first one is built; give it a price in `shared/billing` and a dashboard
+  purchase flow.
+- **External booking links are no longer promoted** on the homepage; the
+  "My booking page" option still works in the dashboard for anyone already
+  using it. Trigger: decide whether to retire it.
 - **The legacy columns could be dropped** once no row has an add-on item.
   Trigger: tidy-up pass; needs a migration and rollback.

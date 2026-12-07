@@ -14,7 +14,7 @@ type Mode = "none" | "link" | "glamsite";
 
 const OPTIONS: { value: Mode; title: string; body: string }[] = [
   { value: "glamsite", title: "Glam Site booking", body: "Clients pick a service, a person and a time on your site. Bookings land in Appointments and both of you get emails. Included in every plan; a 1% platform fee applies to payments taken online." },
-  { value: "link", title: "My booking page", body: "Book buttons open the booking tool you already use: Fresha, Booksy, Calendly, Square and so on. Free on every plan." },
+  { value: "link", title: "My booking page", body: "Book buttons open the booking tool you already use: Fresha, Booksy, Calendly, Square and so on." },
   { value: "none", title: "No online booking", body: "Book buttons take clients to your contact details and message form." },
 ];
 

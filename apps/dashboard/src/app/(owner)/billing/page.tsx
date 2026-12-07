@@ -133,7 +133,7 @@ export default async function BillingPage({ searchParams }: Props) {
             <p className="text-sm text-muted-foreground">
               {session?.business?.bookingMode === "glamsite"
                 ? "On. Clients book services, staff and times on your site, and pay through your own Stripe account."
-                : "Online booking, appointments, your client list, deposits and payments, discount codes and client referrals are all part of your plan. Already use Fresha or Booksy? You can link that instead, free."}
+                : "Online booking, appointments, your client list, deposits and payments, discount codes and client referrals are all part of your plan."}
             </p>
             <Link href="/booking" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
               {session?.business?.bookingMode === "glamsite" ? "Booking settings" : "Set up booking"}
