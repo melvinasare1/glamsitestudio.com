@@ -103,7 +103,7 @@ function demoSlotPage(demo: DemoBooking, service: Service, staffIds: string[], f
   return { slots: slots.map(({ startsAt, date, time }) => ({ startsAt, date, time })), first: window.first, last: window.last };
 }
 
-/** Example client for template demos: example.com and an Ofcom drama number, so nothing real is ever entered. */
+/** Example client for template demos: example.com and a 555 number reserved for fiction, so nothing real is ever entered. */
 const DEMO_CLIENT = { name: "Alex Morgan", email: "alex.morgan@example.com", phone: "(212) 555-0123" };
 
 /** How many days of times we ask for at once. */

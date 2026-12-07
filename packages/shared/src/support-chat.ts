@@ -10,7 +10,10 @@ export type ChatVisitor = { name: string; email: string };
 /** The Tawk.to embed snippet. With a visitor, the chat shows us who's asking
  * (the signed-in owner) without making them type their details. */
 export function tawkSnippet(visitor?: ChatVisitor): string {
-  const preset = visitor ? `Tawk_API.visitor=${JSON.stringify({ name: visitor.name, email: visitor.email })};\n` : "";
+  // Escape "<" so an owner-typed business name can't close the inline <script> tag.
+  const preset = visitor
+    ? `Tawk_API.visitor=${JSON.stringify({ name: visitor.name, email: visitor.email }).replace(/</g, "\\u003c")};\n`
+    : "";
   return `var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
 ${preset}(function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
