@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   description: "How Glam Site Studios collects, uses and protects your information.",
 };
 
+// Change this whenever the policy below changes.
+const LAST_UPDATED = "7 December 2026";
+
 const SECTIONS: [string, string][] = [
   [
     "What we collect",
@@ -44,7 +47,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-20 md:px-8 md:py-28">
       <h1 className="font-editorial text-4xl leading-tight md:text-5xl">Privacy Policy</h1>
-      <p className="mt-4 text-sm text-smoke">Last updated {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long" })}</p>
+      <p className="mt-4 text-sm text-smoke">Last updated {LAST_UPDATED}</p>
       <p className="mt-8 leading-relaxed text-smoke">
         This is a plain-language summary of how Glam Site Studios handles your information. It's an early
         version of our policy, written to be read rather than skimmed past — if anything here is unclear,
