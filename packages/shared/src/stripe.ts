@@ -111,3 +111,22 @@ export async function getOrCreateFirstMonthCoupon(stripe: Stripe, hostingPriceCe
     });
   }
 }
+
+/**
+ * The cancel flow's one-time "stay" offer: a percentage off the next invoice
+ * only. Deterministic id per percentage, created on first use, same as
+ * getOrCreateFirstMonthCoupon.
+ */
+export async function getOrCreateRetentionCoupon(stripe: Stripe, percentOff: number): Promise<Stripe.Coupon> {
+  const id = `retention-${percentOff}-off-once`;
+  try {
+    return await stripe.coupons.retrieve(id);
+  } catch {
+    return await stripe.coupons.create({
+      id,
+      percent_off: percentOff,
+      duration: "once",
+      name: percentOff === 100 ? "A free month on us" : `${percentOff}% off your next month`,
+    });
+  }
+}

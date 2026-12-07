@@ -148,12 +148,35 @@ async function notifyPayoutFailed(payout: Stripe.Payout, accountId: string | und
 async function syncSubscription(subscription: Stripe.Subscription): Promise<void> {
   const admin = createAdminClient();
   const currentPeriodEnd = subscription.items.data[0]?.current_period_end;
-  const { error } = await admin
+  const interval = subscription.items.data[0]?.price?.recurring?.interval;
+  const ended = subscription.status === "canceled";
+  const { data: rows, error } = await admin
     .from("business_billing")
     .update({
       subscription_status: subscription.status,
       current_period_end: currentPeriodEnd ? new Date(currentPeriodEnd * 1000).toISOString() : null,
+      // Also covers a cancel or undo made in Stripe's own billing page.
+      cancel_at_period_end: ended ? false : subscription.cancel_at_period_end,
+      ...(interval === "month" || interval === "year" ? { billing_interval: interval } : {}),
     })
-    .eq("stripe_subscription_id", subscription.id);
-  if (error) console.error("[stripe webhook] subscription sync failed", error);
+    .eq("stripe_subscription_id", subscription.id)
+    .select("business_id");
+  if (error) {
+    console.error("[stripe webhook] subscription sync failed", error);
+    return;
+  }
+
+  // The plan has actually ended (after cancel-at-period-end, or unpaid):
+  // take the site offline. The owner can relaunch from Billing, which
+  // starts a new subscription. Draft and paused sites are left as they are.
+  if (ended) {
+    for (const row of rows ?? []) {
+      const { error: pauseError } = await admin
+        .from("businesses")
+        .update({ status: "paused" })
+        .eq("id", row.business_id)
+        .eq("status", "live");
+      if (pauseError) console.error("[stripe webhook] pause after cancellation failed", row.business_id, pauseError);
+    }
+  }
 }

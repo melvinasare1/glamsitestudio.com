@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, CalendarCheck, Check, Lock, Mail, Repeat2, TicketPercent } from "lucide-react";
-import { EMAIL_QUOTA_BY_TIER, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS } from "@glamsite/shared/billing";
+import { EMAIL_QUOTA_BY_TIER, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS, hostingPriceCents } from "@glamsite/shared/billing";
 import { formatDayShort, showcaseDates } from "@glamsite/shared/booking";
 import { demoSiteData } from "@glamsite/shared/demo";
 import { sectionItems } from "@glamsite/shared/site-content";
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 const price = (tier: keyof typeof HOSTING_TIER_PRICE_CENTS) => `$${HOSTING_TIER_PRICE_CENTS[tier] / 100}`;
+const yearPrice = (tier: keyof typeof HOSTING_TIER_PRICE_CENTS) => `$${hostingPriceCents(tier, "year") / 100}`;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 const TRADES = ["Hair salons", "Barbers", "Nails", "Lashes & brows", "Makeup artists", "Wigs & extensions", "Beauty salons"];
@@ -54,6 +55,10 @@ const FAQS: { q: string; a: string }[] = [
   {
     q: "What's the difference between the plans?",
     a: `Every plan gets the same templates, website features and a dedicated account manager. Plans differ in how many booking emails you can send each month (${fmt(EMAIL_QUOTA_BY_TIER.basic)}, ${fmt(EMAIL_QUOTA_BY_TIER.popular)} or ${fmt(EMAIL_QUOTA_BY_TIER.premium)}), whether you can choose which emails go out, and how much our team does for you: ${HOSTING_TIER_LABEL.popular} adds growth guidance, and ${HOSTING_TIER_LABEL.premium} adds setup, maintenance, changes made for you and monthly check-ins.`,
+  },
+  {
+    q: "Can I pay yearly?",
+    a: `Yes. Pay for 10 months and get 12: ${HOSTING_TIER_LABEL.basic} ${yearPrice("basic")}, ${HOSTING_TIER_LABEL.popular} ${yearPrice("popular")} or ${HOSTING_TIER_LABEL.premium} ${yearPrice("premium")} a year. The $1 first month is for monthly plans only. You can switch between monthly and yearly from your Billing page.`,
   },
   {
     q: "Can I change my plan?",
@@ -446,8 +451,8 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="max-w-md text-lg leading-relaxed text-smoke lg:justify-self-end">
-              Every plan starts with your first month for $1, then continues at its monthly price. Grow into a bigger
-              plan whenever you&apos;re ready.
+              Start monthly with your first month for $1, or pay yearly and get 2 months free. Grow into a bigger plan
+              whenever you&apos;re ready.
             </p>
           </div>
           <Pricing />

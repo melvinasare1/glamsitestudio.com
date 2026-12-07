@@ -2,7 +2,7 @@
  * Pure hosting-tier / email-quota gating rules. No Supabase dependency —
  * callers (app code, UI copy) read these instead of hardcoding numbers.
  */
-import type { BusinessBilling, EmailNotificationSettings, EmailType, HostingTier } from "./types";
+import type { BillingInterval, BusinessBilling, EmailNotificationSettings, EmailType, HostingTier } from "./types";
 
 export const EMAIL_QUOTA_BY_TIER: Record<HostingTier, number> = {
   basic: 100,
@@ -27,6 +27,55 @@ export const HOSTING_TIERS: readonly HostingTier[] = ["basic", "popular", "premi
 
 /** Glam Site booking add-on, in cents per month, on top of hosting. */
 export const BOOKING_ADDON_PRICE_CENTS = 1000;
+
+export const BILLING_INTERVALS: readonly BillingInterval[] = ["month", "year"];
+
+/** Yearly billing charges this many months: two months free. */
+export const MONTHS_CHARGED_PER_YEAR = 10;
+
+/** Hosting price for one billing period of the given interval, in cents. */
+export function hostingPriceCents(tier: HostingTier, interval: BillingInterval): number {
+  const monthly = HOSTING_TIER_PRICE_CENTS[tier];
+  return interval === "year" ? monthly * MONTHS_CHARGED_PER_YEAR : monthly;
+}
+
+/** Booking add-on price for one billing period. It must share the hosting subscription's interval. */
+export function bookingAddonPriceCents(interval: BillingInterval): number {
+  return interval === "year" ? BOOKING_ADDON_PRICE_CENTS * MONTHS_CHARGED_PER_YEAR : BOOKING_ADDON_PRICE_CENTS;
+}
+
+/** "/month" or "/year", for price labels. */
+export function intervalSuffix(interval: BillingInterval): string {
+  return interval === "year" ? "/year" : "/month";
+}
+
+/** Why an owner is cancelling. The first answer in the cancel flow. */
+export const CANCEL_REASONS = [
+  { id: "too_expensive", label: "It's too expensive" },
+  { id: "not_enough_bookings", label: "I'm not getting enough bookings from it" },
+  { id: "missing_feature", label: "It's missing something I need" },
+  { id: "closing_business", label: "I'm closing or pausing my business" },
+  { id: "switching", label: "I'm switching to another website or booking tool" },
+  { id: "other", label: "Something else" },
+] as const;
+
+export type CancelReason = (typeof CANCEL_REASONS)[number]["id"];
+
+export function isCancelReason(value: unknown): value is CancelReason {
+  return CANCEL_REASONS.some((reason) => reason.id === value);
+}
+
+/**
+ * The one-time offer made to a monthly owner before they cancel: this
+ * percentage off their next monthly invoice. 50 = half price; 100 would be a
+ * free month. Yearly owners have already paid for the year, so they get no
+ * offer; cancelling just stops the renewal.
+ */
+export const RETENTION_OFFER_PERCENT_OFF: number = 50;
+
+export function retentionOfferAvailable(billing: BusinessBilling): boolean {
+  return billing.billingInterval === "month" && !billing.retentionOfferUsedAt && !billing.cancelAtPeriodEnd;
+}
 
 /**
  * Our cut of a salon's booking payment, via Stripe Connect's
@@ -85,7 +134,9 @@ export const PLATFORM_REFERRAL_COMMISSION_RATE = 0.15;
  */
 export function referredBusinessMonthlySpendCents(billing: BusinessBilling): number {
   if (billing.subscriptionStatus !== "active" && billing.subscriptionStatus !== "trialing") return 0;
-  return HOSTING_TIER_PRICE_CENTS[billing.hostingTier] + (billing.bookingAddon ? BOOKING_ADDON_PRICE_CENTS : 0);
+  const monthly = HOSTING_TIER_PRICE_CENTS[billing.hostingTier] + (billing.bookingAddon ? BOOKING_ADDON_PRICE_CENTS : 0);
+  // Yearly: spread what they actually pay (ten months) across twelve.
+  return billing.billingInterval === "year" ? Math.round((monthly * MONTHS_CHARGED_PER_YEAR) / 12) : monthly;
 }
 
 /** Commission on a given gross amount, in cents. */

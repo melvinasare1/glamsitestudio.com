@@ -8,6 +8,7 @@ import type {
   Appointment,
   AppointmentStatus,
   Business,
+  BillingInterval,
   BusinessBilling,
   BookingMode,
   BusinessStatus,
@@ -107,11 +108,14 @@ export function billingFromRow(row: Row): BusinessBilling {
     businessId: str(row.business_id),
     designService: oneOf(row.design_service, ["diy", "done_for_you"] as const, "diy"),
     hostingTier: oneOf<HostingTier>(row.hosting_tier, ["basic", "popular", "premium"], "basic"),
+    billingInterval: oneOf<BillingInterval>(row.billing_interval, ["month", "year"], "month"),
     subscriptionStatus: oneOf<SubscriptionStatus>(
       row.subscription_status,
       ["none", "trialing", "active", "past_due", "canceled", "unpaid", "incomplete"],
       "none"
     ),
+    cancelAtPeriodEnd: bool(row.cancel_at_period_end),
+    retentionOfferUsedAt: strOrNull(row.retention_offer_used_at),
     bookingAddon: bool(row.booking_addon),
     stripeBookingAddonItemId: strOrNull(row.stripe_booking_addon_item_id),
     currentPeriodEnd: strOrNull(row.current_period_end),

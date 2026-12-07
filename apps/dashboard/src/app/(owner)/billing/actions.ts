@@ -2,13 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import {
-  BOOKING_ADDON_PRICE_CENTS,
+  BILLING_INTERVALS,
+  bookingAddonPriceCents,
+  CANCEL_REASONS,
   canCustomizeEmailToggles,
   HOSTING_TIER_LABEL,
-  HOSTING_TIER_PRICE_CENTS,
   HOSTING_TIERS,
+  hostingPriceCents,
+  isCancelReason,
+  RETENTION_OFFER_PERCENT_OFF,
+  retentionOfferAvailable,
+  type CancelReason,
 } from "@glamsite/shared/billing";
 import { confirmLaunchFromSession } from "@glamsite/shared/billing-sync";
+import { cancellationFeedbackStaffEmail, sendEmail } from "@glamsite/shared/email";
 import { billingFromRow } from "@glamsite/shared/mappers";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { getDashboardUrl } from "@glamsite/shared/supabase/env";
@@ -16,11 +23,12 @@ import {
   getOrCreateBookingAddonProduct,
   getOrCreateFirstMonthCoupon,
   getOrCreateHostingProduct,
+  getOrCreateRetentionCoupon,
   getStripe,
   stripeErrorMessage,
 } from "@glamsite/shared/stripe";
-import type { EmailNotificationSettings, HostingTier } from "@glamsite/shared/types";
-import { dbError, fail, ownerContext, type ActionResult } from "@/lib/business";
+import type { BillingInterval, Business, BusinessBilling, EmailNotificationSettings, HostingTier } from "@glamsite/shared/types";
+import { dbError, fail, ownerContext, type ActionResult, type ServerClient } from "@/lib/business";
 
 const done = (): ActionResult => {
   revalidatePath("/billing");
@@ -61,9 +69,10 @@ export type PortalResult = { ok: true; url: string } | { ok: false; error: strin
 
 /**
  * The only thing gated on payment: launching the site (making it public).
- * Everything else in the dashboard is open from sign-up. $1 for the first
- * month of Basic hosting — owners pick a bigger tier later, from this same
- * page, once they're live.
+ * Everything else in the dashboard is open from sign-up. Monthly plans get
+ * $1 for the first month; yearly plans are already two months free, so no
+ * $1 offer. An owner who has paid before (relaunching after cancelling)
+ * doesn't get the $1 month again.
  */
 export async function startLaunchCheckout(): Promise<PortalResult> {
   const ctx = await ownerContext();
@@ -71,7 +80,7 @@ export async function startLaunchCheckout(): Promise<PortalResult> {
 
   const { data: billingRow } = await ctx.supabase
     .from("business_billing")
-    .select("subscription_status, hosting_tier")
+    .select("subscription_status, hosting_tier, billing_interval, stripe_customer_id")
     .eq("business_id", ctx.business.id)
     .maybeSingle();
   if (billingRow?.subscription_status === "active" || billingRow?.subscription_status === "trialing") {
@@ -82,26 +91,31 @@ export async function startLaunchCheckout(): Promise<PortalResult> {
   const tier: HostingTier = HOSTING_TIERS.includes(billingRow?.hosting_tier as HostingTier)
     ? (billingRow!.hosting_tier as HostingTier)
     : "basic";
-  const hostingPriceCents = HOSTING_TIER_PRICE_CENTS[tier];
+  const interval: BillingInterval = billingRow?.billing_interval === "year" ? "year" : "month";
+  const priceCents = hostingPriceCents(tier, interval);
+  const previousCustomerId = (billingRow?.stripe_customer_id as string | null) ?? null;
 
   try {
     const stripe = getStripe();
-    const coupon = await getOrCreateFirstMonthCoupon(stripe, hostingPriceCents);
+    const firstMonthOffer = interval === "month" && !previousCustomerId;
+    const coupon = firstMonthOffer ? await getOrCreateFirstMonthCoupon(stripe, priceCents) : null;
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
-      customer_email: ctx.business.email,
+      ...(previousCustomerId ? { customer: previousCustomerId } : { customer_email: ctx.business.email }),
       line_items: [
         {
           price_data: {
             currency: "usd",
-            product_data: { name: `Glam Site Studios hosting: ${HOSTING_TIER_LABEL[tier]}` },
-            unit_amount: hostingPriceCents,
-            recurring: { interval: "month" },
+            product_data: {
+              name: `Glam Site Studios hosting: ${HOSTING_TIER_LABEL[tier]}${interval === "year" ? " (yearly)" : ""}`,
+            },
+            unit_amount: priceCents,
+            recurring: { interval },
           },
           quantity: 1,
         },
       ],
-      discounts: [{ coupon: coupon.id }],
+      ...(coupon ? { discounts: [{ coupon: coupon.id }] } : {}),
       // session_id lets the Overview page confirm the subscription itself
       // on first load (confirmLaunchIfNeeded below) instead of only
       // trusting the webhook's timing — confirmLaunchFromSession is
@@ -186,8 +200,8 @@ export async function changeHostingTier(tier: HostingTier): Promise<ActionResult
             price_data: {
               currency: "usd",
               product: product.id,
-              unit_amount: HOSTING_TIER_PRICE_CENTS[tier],
-              recurring: { interval: "month" },
+              unit_amount: hostingPriceCents(tier, billing.billingInterval),
+              recurring: { interval: billing.billingInterval },
             },
           },
         ],
@@ -238,8 +252,8 @@ export async function enableBookingAddon(): Promise<ActionResult> {
       price_data: {
         currency: "usd",
         product: product.id,
-        unit_amount: BOOKING_ADDON_PRICE_CENTS,
-        recurring: { interval: "month" },
+        unit_amount: bookingAddonPriceCents(billing.billingInterval),
+        recurring: { interval: billing.billingInterval },
       },
       proration_behavior: "create_prorations",
     });
@@ -449,4 +463,229 @@ export async function refreshConnectStatus(): Promise<void> {
   } catch (error) {
     console.error("[dashboard] refresh Connect status failed", error);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Yearly billing
+// ---------------------------------------------------------------------------
+
+/**
+ * Switches between monthly and yearly. Before launch it only records the
+ * choice for startLaunchCheckout. Once live, every item on the subscription
+ * moves to the new interval together (Stripe requires one interval per
+ * subscription), and the change is invoiced straight away with credit for
+ * the unused part of the current period.
+ */
+export async function changeBillingInterval(interval: BillingInterval): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  if (!BILLING_INTERVALS.includes(interval)) return fail("Choose monthly or yearly.");
+
+  const billing = await loadBilling(ctx.supabase, ctx.business.id);
+  if (!billing) return fail("Nothing to change yet.");
+  if (billing.billingInterval === interval) return fail(`You're already billed ${interval === "year" ? "yearly" : "monthly"}.`);
+  if (billing.cancelAtPeriodEnd) return fail("Keep your plan first, then change how often you're billed.");
+
+  if (isLaunched(billing)) {
+    if (!billing.stripeSubscriptionId) return dbError("change billing interval", null);
+    try {
+      const stripe = getStripe();
+      const [subscription, hostingProduct] = await Promise.all([
+        stripe.subscriptions.retrieve(billing.stripeSubscriptionId),
+        getOrCreateHostingProduct(stripe),
+      ]);
+      const items = [];
+      for (const item of subscription.items.data) {
+        const isAddon = item.id === billing.stripeBookingAddonItemId;
+        const product = isAddon ? await getOrCreateBookingAddonProduct(stripe) : hostingProduct;
+        items.push({
+          id: item.id,
+          price_data: {
+            currency: "usd",
+            product: product.id,
+            unit_amount: isAddon ? bookingAddonPriceCents(interval) : hostingPriceCents(billing.hostingTier, interval),
+            recurring: { interval },
+          },
+        });
+      }
+      await stripe.subscriptions.update(billing.stripeSubscriptionId, {
+        items,
+        proration_behavior: "always_invoice",
+      });
+    } catch (error) {
+      console.error("[billing] change billing interval failed", error);
+      return { ok: false, error: stripeErrorMessage(error, "Couldn't change how you're billed. Try again.") };
+    }
+  }
+
+  const { error } = await createAdminClient()
+    .from("business_billing")
+    .update({ billing_interval: interval })
+    .eq("business_id", ctx.business.id);
+  if (error) return dbError("change billing interval", error);
+  return done();
+}
+
+// ---------------------------------------------------------------------------
+// Cancel flow
+// ---------------------------------------------------------------------------
+
+export type CancelFlowInput = { reason: CancelReason; comment: string };
+
+/**
+ * Cancels at the end of the period already paid for: the site stays up
+ * until then, and resumeSubscription() undoes it. The reason goes to
+ * Stripe's own cancellation_details, our cancellation_feedback table and
+ * the support inbox.
+ */
+export async function cancelSubscription(input: CancelFlowInput): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  if (!isCancelReason(input.reason)) return fail("Choose a reason first.");
+  const comment = input.comment.trim().slice(0, 2000);
+
+  const billing = await loadBilling(ctx.supabase, ctx.business.id);
+  if (!billing || !isLaunched(billing) || !billing.stripeSubscriptionId) return fail("There's no active plan to cancel.");
+  if (billing.cancelAtPeriodEnd) return fail("Your plan is already set to end.");
+
+  let periodEnd: string | null = billing.currentPeriodEnd;
+  try {
+    const subscription = await getStripe().subscriptions.update(billing.stripeSubscriptionId, {
+      cancel_at_period_end: true,
+      cancellation_details: { feedback: STRIPE_FEEDBACK[input.reason], comment: comment || undefined },
+    });
+    const end = subscription.items.data[0]?.current_period_end;
+    if (end) periodEnd = new Date(end * 1000).toISOString();
+  } catch (error) {
+    console.error("[billing] cancel subscription failed", error);
+    return { ok: false, error: stripeErrorMessage(error, "Couldn't cancel your plan. Try again.") };
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("business_billing")
+    .update({ cancel_at_period_end: true, current_period_end: periodEnd })
+    .eq("business_id", ctx.business.id);
+  if (error) return dbError("cancel subscription", error);
+
+  await recordCancelFlow(ctx.business, billing, input.reason, comment, "cancelled", `Cancelled (ends ${longDate(periodEnd)})`);
+  return done();
+}
+
+/** Takes the one-time "stay" offer instead of cancelling: a discount on the next monthly invoice. */
+export async function acceptRetentionOffer(input: CancelFlowInput): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  if (!isCancelReason(input.reason)) return fail("Choose a reason first.");
+  const comment = input.comment.trim().slice(0, 2000);
+
+  const billing = await loadBilling(ctx.supabase, ctx.business.id);
+  if (!billing || !isLaunched(billing) || !billing.stripeSubscriptionId) return fail("There's no active plan.");
+  if (!retentionOfferAvailable(billing)) return fail("This offer isn't available on your plan.");
+
+  try {
+    const stripe = getStripe();
+    const coupon = await getOrCreateRetentionCoupon(stripe, RETENTION_OFFER_PERCENT_OFF);
+    await stripe.subscriptions.update(billing.stripeSubscriptionId, { discounts: [{ coupon: coupon.id }] });
+  } catch (error) {
+    console.error("[billing] retention offer failed", error);
+    return { ok: false, error: stripeErrorMessage(error, "Couldn't apply the offer. Try again.") };
+  }
+
+  const { error } = await createAdminClient()
+    .from("business_billing")
+    .update({ retention_offer_used_at: new Date().toISOString() })
+    .eq("business_id", ctx.business.id);
+  if (error) return dbError("retention offer", error);
+
+  await recordCancelFlow(
+    ctx.business,
+    billing,
+    input.reason,
+    comment,
+    "accepted_offer",
+    `Took the ${RETENTION_OFFER_PERCENT_OFF === 100 ? "free month" : `${RETENTION_OFFER_PERCENT_OFF}% offer`} and stayed`
+  );
+  return done();
+}
+
+/** Undoes cancelSubscription() any time before the plan actually ends. */
+export async function resumeSubscription(): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+
+  const billing = await loadBilling(ctx.supabase, ctx.business.id);
+  if (!billing?.stripeSubscriptionId || !billing.cancelAtPeriodEnd) return fail("Your plan isn't set to end.");
+
+  try {
+    await getStripe().subscriptions.update(billing.stripeSubscriptionId, { cancel_at_period_end: false });
+  } catch (error) {
+    console.error("[billing] resume subscription failed", error);
+    return { ok: false, error: stripeErrorMessage(error, "Couldn't keep your plan. Try again.") };
+  }
+
+  const { error } = await createAdminClient()
+    .from("business_billing")
+    .update({ cancel_at_period_end: false })
+    .eq("business_id", ctx.business.id);
+  if (error) return dbError("resume subscription", error);
+  return done();
+}
+
+const STRIPE_FEEDBACK: Record<CancelReason, "too_expensive" | "unused" | "missing_features" | "switched_service" | "other"> = {
+  too_expensive: "too_expensive",
+  not_enough_bookings: "unused",
+  missing_feature: "missing_features",
+  closing_business: "other",
+  switching: "switched_service",
+  other: "other",
+};
+
+
+async function loadBilling(supabase: ServerClient, businessId: string): Promise<BusinessBilling | null> {
+  const { data } = await supabase.from("business_billing").select("*").eq("business_id", businessId).maybeSingle();
+  return data ? billingFromRow(data) : null;
+}
+
+function isLaunched(billing: BusinessBilling): boolean {
+  return billing.subscriptionStatus === "active" || billing.subscriptionStatus === "trialing";
+}
+
+function longDate(iso: string | null): string {
+  if (!iso) return "at the end of this billing period";
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** Saves the answer and tells the support inbox. Never blocks the owner if either fails. */
+async function recordCancelFlow(
+  business: Business,
+  billing: BusinessBilling,
+  reason: CancelReason,
+  comment: string,
+  outcome: "cancelled" | "accepted_offer",
+  outcomeText: string
+): Promise<void> {
+  const { error } = await createAdminClient().from("cancellation_feedback").insert({
+    business_id: business.id,
+    reason,
+    comment,
+    outcome,
+    hosting_tier: billing.hostingTier,
+    billing_interval: billing.billingInterval,
+  });
+  if (error) console.error("[billing] save cancellation feedback failed", error);
+
+  const inbox = process.env.SUPPORT_INBOX_EMAIL;
+  if (!inbox) return;
+  await sendEmail({
+    to: inbox,
+    ...cancellationFeedbackStaffEmail({
+      businessName: business.name,
+      ownerEmail: business.email,
+      plan: `${HOSTING_TIER_LABEL[billing.hostingTier]}, billed ${billing.billingInterval === "year" ? "yearly" : "monthly"}`,
+      reason: CANCEL_REASONS.find((item) => item.id === reason)?.label ?? reason,
+      comment,
+      outcome: outcomeText,
+    }),
+  }).catch((error) => console.error("[billing] cancellation email failed", error));
 }
