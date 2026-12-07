@@ -108,8 +108,56 @@ export function depositAmountCents(
 
 export const APPOINTMENT_STATUSES: AppointmentStatus[] = ["pending", "confirmed", "completed", "cancelled", "no_show", "late"];
 
-/** Statuses that hold the time slot (matches the database's no-double-booking rule). */
+/** Upcoming appointments a client can still cancel online. */
 export const ACTIVE_STATUSES: AppointmentStatus[] = ["pending", "confirmed"];
+
+/**
+ * Statuses that hold the time slot. Must match the database's
+ * appointments_no_double_booking rule: a client running late still has
+ * their appointment, so "late" holds the slot too.
+ */
+export const SLOT_HOLDING_STATUSES: AppointmentStatus[] = ["pending", "confirmed", "late"];
+
+/**
+ * How long the Stripe Checkout page for a booking stays payable. Stripe's
+ * minimum is 30 minutes; one more absorbs clock drift so Stripe never
+ * rejects it.
+ */
+export const CHECKOUT_EXPIRY_MINUTES = 31;
+
+/**
+ * How long an unpaid online booking holds its slot. A little longer than
+ * Checkout stays open, so a client can't pay for a hold that was already
+ * released (a payment in the last seconds is still handled: see
+ * latePaymentDecision).
+ */
+export const PAYMENT_HOLD_MINUTES = 35;
+
+export type LatePaymentDecision =
+  /** Already reconciled (paid, or refunded earlier): do nothing. */
+  | "skip"
+  /** Still holding its slot: mark it paid and confirmed. */
+  | "confirm"
+  /** The hold lapsed and the time is still upcoming: try to take the slot back. */
+  | "reinstate"
+  /** Cancelled by someone, or already started: give the money back. */
+  | "refund";
+
+/**
+ * What to do when Stripe says a booking was paid. The database settles a
+ * "reinstate" that loses its slot to someone else (refund then). Only a hold
+ * that expired on its own (cancelled_by is null) is ever reinstated: a
+ * booking the client or the salon cancelled stays cancelled.
+ */
+export function latePaymentDecision(
+  appointment: { status: string; depositStatus: string; cancelledBy: string | null; startsAt: string },
+  now: Date = new Date()
+): LatePaymentDecision {
+  if (appointment.depositStatus === "paid" || appointment.depositStatus === "refunded") return "skip";
+  if (appointment.status !== "cancelled") return "confirm";
+  if (appointment.cancelledBy) return "refund";
+  return new Date(appointment.startsAt).getTime() > now.getTime() ? "reinstate" : "refund";
+}
 
 export const STATUS_LABELS: Record<AppointmentStatus, string> = {
   pending: "Waiting for you to confirm",

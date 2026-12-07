@@ -299,3 +299,23 @@ with no Stripe item.
   using it. Trigger: decide whether to retire it.
 - **The legacy columns could be dropped** once no row has an add-on item.
   Trigger: tidy-up pass; needs a migration and rollback.
+
+## From the booking reliability audit (Dec 2026)
+
+See `docs/booking-reliability-audit.md`.
+
+- **Rescheduling isn't built.** Clients can only cancel and rebook, and
+  owners can only cancel. When it's built, change `starts_at` and `ends_at`
+  on the same row in one update. The exclusion constraint then checks the
+  new time atomically, the old time frees in the same statement, and the
+  deposit stays attached. Clients should go through the availability
+  engine. Trigger: an owner or client asks to move an appointment.
+- **Concurrency test against a real Postgres.** PGlite runs inserts one at
+  a time. Trigger: the buffer migration is on staging; then fire parallel
+  inserts at the same staff and time there.
+- **Closures and time off aren't enforced by the database.** An owner adding
+  time off at the same moment a client books can let that booking through.
+  Trigger: an owner reports a booking inside a closure.
+- **Failed automatic refunds don't alert anyone.** Trigger: the first
+  `refund … failed` log line.
+

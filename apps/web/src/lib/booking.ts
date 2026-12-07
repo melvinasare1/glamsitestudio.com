@@ -11,6 +11,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type Stripe from "stripe";
 import {
   ACTIVE_STATUSES,
+  CHECKOUT_EXPIRY_MINUTES,
+  PAYMENT_HOLD_MINUTES,
+  SLOT_HOLDING_STATUSES,
   addDays,
   availableSlots,
   bookableWindow,
@@ -19,6 +22,7 @@ import {
   depositAmountCents,
   formatWhen,
   isYmd,
+  latePaymentDecision,
   pickStaff,
   safeTimeZone,
   staffForService,
@@ -194,12 +198,14 @@ async function search(
   const [appointments, timeOff] = await Promise.all([
     supabase
       .from("appointments")
-      .select("staff_id, starts_at, ends_at, services(buffer_minutes)")
+      // blocked_until is ends_at plus the buffer booked with it: the same
+      // range the database's no-double-booking rule compares.
+      .select("staff_id, starts_at, blocked_until")
       .eq("business_id", site.business.id)
-      .in("status", ACTIVE_STATUSES)
+      .in("status", SLOT_HOLDING_STATUSES)
       .in("staff_id", staffIds)
       .lt("starts_at", rangeEnd)
-      .gt("ends_at", rangeStart),
+      .gt("blocked_until", rangeStart),
     supabase
       .from("staff_time_off")
       .select("staff_id, starts_at, ends_at")
@@ -216,10 +222,7 @@ async function search(
   const busy: BusyPeriod[] = [];
   const dayCounts: Record<string, Record<string, number>> = {};
   for (const row of appointments.data ?? []) {
-    const embedded = Array.isArray(row.services) ? row.services[0] : row.services;
-    const buffer = Number((embedded as { buffer_minutes?: number } | null)?.buffer_minutes ?? 0) || 0;
-    const ends = new Date(new Date(row.ends_at as string).getTime() + buffer * 60_000).toISOString();
-    busy.push({ staffId: row.staff_id as string, startsAt: row.starts_at as string, endsAt: ends });
+    busy.push({ staffId: row.staff_id as string, startsAt: row.starts_at as string, endsAt: row.blocked_until as string });
 
     const day = zonedParts(new Date(row.starts_at as string), timeZone).ymd;
     const counts = (dayCounts[day] ??= {});
@@ -251,18 +254,23 @@ export type SlotsResponse =
 /**
  * Releases slots held by a Checkout session nobody completed. Called from
  * both read (getSlots) and write (createBooking) paths instead of a cron —
- * the `appointments_no_double_booking` exclusion only blocks pending/confirmed
- * rows, so cancelling here is enough to free the time.
+ * the `appointments_no_double_booking` exclusion ignores cancelled rows, so
+ * cancelling here is enough to free the time. cancelled_by stays null: that
+ * marks a lapsed hold, which a late payment may reinstate (confirmBookingPayment).
+ *
+ * Matches on deposit_status, not stripe_payment_intent_id: Checkout only
+ * creates the payment intent once the client pays, so an abandoned booking
+ * never has one.
  */
 async function expirePendingPayments(supabase: SupabaseClient, businessId: string): Promise<void> {
-  const cutoff = new Date(Date.now() - 15 * 60_000).toISOString();
+  const cutoff = new Date(Date.now() - PAYMENT_HOLD_MINUTES * 60_000).toISOString();
   const { error } = await supabase
     .from("appointments")
     .update({ status: "cancelled", cancelled_at: new Date().toISOString() })
     .eq("business_id", businessId)
     .eq("status", "pending")
     .eq("deposit_status", "pending")
-    .not("stripe_payment_intent_id", "is", null)
+    .eq("source", "online")
     .lt("created_at", cutoff);
   if (error) console.error("[booking] expire pending payments failed", error);
 }
@@ -644,6 +652,8 @@ export async function createBooking(site: BookingSite, request: BookingRequest):
         service_name: service.name,
         starts_at: slot.startsAt,
         ends_at: slot.endsAt,
+        // The buffer the engine checked against, so the database enforces the same.
+        buffer_minutes: service.bufferMinutes,
         status: insertStatus,
         price_cents: service.priceCents,
         currency: business.currency,
@@ -691,6 +701,8 @@ export async function createBooking(site: BookingSite, request: BookingRequest):
           ],
           payment_intent_data: bookingPaymentIntentData(finalAmountCents as number, connectAccountId as string),
           metadata: { appointmentId: data.id, finalStatus },
+          // Closes before the hold lapses, so nobody pays for a released slot.
+          expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_EXPIRY_MINUTES * 60,
           // session_id lets the appointment page confirm the payment itself
           // on first load instead of only trusting the webhook's timing
           // (confirmBookingPayment is idempotent, so both running is fine).
@@ -771,6 +783,53 @@ export async function sendBookingConfirmationEmails(
 }
 
 /**
+ * Gives back a payment for a booking that can't stand, and records the
+ * refund on the appointment so it never happens twice. The claim (deposit
+ * pending → refunded) comes first: only the request that wins it calls Stripe.
+ */
+async function refundLostBooking(
+  admin: SupabaseClient,
+  row: Record<string, unknown>,
+  paymentIntentId: string | null,
+  reason: string
+): Promise<void> {
+  const appointmentId = row.id as string;
+  const amount = row.deposit_cents as number;
+  const { data: claimed, error } = await admin
+    .from("appointments")
+    .update({
+      deposit_status: "refunded",
+      refund_cents: amount,
+      refunded_at: new Date().toISOString(),
+      stripe_payment_intent_id: paymentIntentId,
+    })
+    .eq("id", appointmentId)
+    .eq("deposit_status", row.deposit_status as string)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error(`[booking] couldn't record refund for ${appointmentId}: ${error.message}`);
+  if (!claimed) return; // Already handled by another request.
+
+  if (paymentIntentId && amount > 0) {
+    try {
+      await refundConnectPayment(getStripe(), paymentIntentId, amount);
+    } catch (refundError) {
+      // Put the record back so the webhook's retry (we answer 500) claims it and tries again.
+      await admin
+        .from("appointments")
+        .update({ deposit_status: row.deposit_status, refund_cents: row.refund_cents ?? 0, refunded_at: null })
+        .eq("id", appointmentId);
+      throw refundError;
+    }
+  }
+  const { error: eventError } = await admin
+    .from("appointment_deposit_events")
+    .insert({ appointment_id: appointmentId, business_id: row.business_id, kind: "refunded", amount_cents: amount });
+  if (eventError) console.error("[booking] refund history insert failed", appointmentId, eventError.message);
+  console.error(`[booking] payment refunded: ${reason}`, appointmentId);
+}
+
+/**
  * A client paid their deposit/full price via Checkout on the salon's
  * connected account (stage 5 Connect). Confirms the appointment and sends
  * the usual booking emails. Shared by the Stripe webhook (the source of
@@ -778,15 +837,16 @@ export async function sendBookingConfirmationEmails(
  * same reasoning as billing-sync's confirmLaunchFromSession) — idempotent,
  * safe to call more than once for the same session.
  *
- * If the 15-minute hold already expired and released the slot
- * (createBooking's expirePendingPayments), re-check before reinstating — if
- * someone else took it, or it's now in the past, refund instead of silently
- * keeping the client's money for a slot they don't have.
+ * If the hold already lapsed and released the slot (expirePendingPayments),
+ * the appointment is reinstated only if it's still upcoming and the database
+ * lets it take the time back; otherwise, or if the client or salon cancelled
+ * it, the payment is refunded. The refund is recorded on the appointment, so
+ * a retried webhook or a reloaded page never refunds twice.
  */
 export async function confirmBookingPayment(session: Stripe.Checkout.Session): Promise<void> {
   const appointmentId = session.metadata?.appointmentId;
   if (!appointmentId) return;
-  const finalStatus = session.metadata?.finalStatus === "confirmed" ? "confirmed" : "pending";
+  const paidStatus = session.metadata?.finalStatus === "confirmed" ? "confirmed" : "pending";
   const paymentIntentId = stripeObjectId(session.payment_intent);
 
   const admin = createAdminClient();
@@ -800,41 +860,39 @@ export async function confirmBookingPayment(session: Stripe.Checkout.Session): P
     return;
   }
 
-  if (row.status === "cancelled") {
-    const conflict = await admin
-      .from("appointments")
-      .select("id")
-      .eq("business_id", row.business_id)
-      .eq("staff_id", row.staff_id)
-      .neq("id", appointmentId)
-      .in("status", ACTIVE_STATUSES)
-      .lt("starts_at", row.ends_at as string)
-      .gt("ends_at", row.starts_at as string)
-      .maybeSingle();
-    const stillUpcoming = new Date(row.starts_at as string).getTime() > Date.now();
-    if (conflict.data || !stillUpcoming) {
-      if (paymentIntentId) {
-        try {
-          await refundConnectPayment(getStripe(), paymentIntentId, row.deposit_cents as number);
-        } catch (refundError) {
-          console.error("[booking] refund for expired booking slot failed", appointmentId, refundError);
-        }
-      }
-      console.error("[booking] payment succeeded after the slot was lost; refunded", appointmentId);
-      return;
-    }
-  }
-
-  if (row.status === finalStatus && row.deposit_status === "paid") return; // already confirmed (e.g. webhook beat us here)
-
-  const { error: updateError } = await admin
-    .from("appointments")
-    .update({ status: finalStatus, deposit_status: "paid", stripe_payment_intent_id: paymentIntentId, cancelled_at: null })
-    .eq("id", appointmentId);
-  if (updateError) {
-    console.error("[booking] payment confirm failed", appointmentId, updateError);
+  const decision = latePaymentDecision({
+    status: row.status as string,
+    depositStatus: row.deposit_status as string,
+    cancelledBy: (row.cancelled_by as string | null) ?? null,
+    startsAt: row.starts_at as string,
+  });
+  if (decision === "skip") return;
+  if (decision === "refund") {
+    await refundLostBooking(admin, row, paymentIntentId, "the booking was cancelled or has already started");
     return;
   }
+
+  // Only a pending or lapsed booking takes the status chosen at booking time; one the
+  // owner already moved on (confirmed by hand, running late) keeps its status.
+  const finalStatus = row.status === "pending" || row.status === "cancelled" ? paidStatus : (row.status as string);
+  const { data: updated, error: updateError } = await admin
+    .from("appointments")
+    .update({ status: finalStatus, deposit_status: "paid", stripe_payment_intent_id: paymentIntentId, cancelled_at: null })
+    .eq("id", appointmentId)
+    .eq("status", row.status as string)
+    .eq("deposit_status", row.deposit_status as string)
+    .select("id")
+    .maybeSingle();
+  if (updateError?.code === "23P01") {
+    // The hold lapsed and someone else booked this time first.
+    await refundLostBooking(admin, row, paymentIntentId, "someone else booked the time after the hold lapsed");
+    return;
+  }
+  if (updateError) {
+    // Thrown so the webhook answers 500 and Stripe retries.
+    throw new Error(`[booking] payment confirm failed for ${appointmentId}: ${updateError.message}`);
+  }
+  if (!updated) return; // Another request (the webhook or the success page) changed it first and handled it.
 
   const [businessResult, settingsResult] = await Promise.all([
     admin.from("businesses").select("*").eq("id", row.business_id).maybeSingle(),
@@ -858,7 +916,7 @@ export async function confirmBookingPayment(session: Stripe.Checkout.Session): P
       clientNotes: appointment.clientNotes,
     },
     client,
-    finalStatus,
+    finalStatus === "pending" ? "pending" : "confirmed",
     row.manage_token as string
   );
 }
@@ -937,45 +995,46 @@ export async function cancelByToken(token: string): Promise<{ ok: true } | { ok:
   const supabase = admin();
   if (!supabase) return { ok: false, error: "Please try again in a moment.", status: 503 };
 
-  // A client cancelling within the policy's notice window gets their deposit
-  // back automatically — the owner shouldn't have to notice and refund it by
-  // hand every time someone cancels in time. Read the payment intent fresh
-  // rather than trust the mapped Appointment type, which doesn't carry it.
-  const update: Record<string, unknown> = {
-    status: "cancelled",
-    cancelled_at: new Date().toISOString(),
-    cancelled_by: "client",
-  };
-  if (appointment.depositStatus === "paid" && appointment.depositCents > 0) {
-    const { data: row } = await supabase
-      .from("appointments")
-      .select("stripe_payment_intent_id")
-      .eq("id", appointment.id)
-      .maybeSingle();
-    const paymentIntentId = row?.stripe_payment_intent_id as string | null;
-    if (paymentIntentId) {
-      try {
-        await refundConnectPayment(getStripe(), paymentIntentId, appointment.depositCents);
-        update.deposit_status = "refunded";
-        update.refund_cents = appointment.depositCents;
-        update.refunded_at = new Date().toISOString();
-      } catch (refundError) {
-        // Cancellation still goes through; the owner can refund manually
-        // from the appointment panel if the automatic refund failed.
-        console.error("[booking] auto-refund on client cancel failed", appointment.id, refundError);
-      }
-    }
-  }
-
-  const { error } = await supabase
+  // Claim the cancellation first: only the request that moves it out of a
+  // live status refunds and sends emails, so a double click or two tabs
+  // can't refund twice or email twice.
+  const { data: claimed, error } = await supabase
     .from("appointments")
-    .update(update)
+    .update({ status: "cancelled", cancelled_at: new Date().toISOString(), cancelled_by: "client" })
     .eq("id", appointment.id)
     .eq("business_id", business.id)
-    .in("status", ACTIVE_STATUSES);
+    .in("status", ACTIVE_STATUSES)
+    .select("deposit_status, deposit_cents, refund_cents, stripe_payment_intent_id")
+    .maybeSingle();
   if (error) {
     console.error("[booking] cancel failed", error);
     return { ok: false, error: "Couldn't cancel. Please try again.", status: 500 };
+  }
+  if (!claimed) return { ok: true }; // Already cancelled by another request.
+
+  // A client cancelling within the policy's notice window gets their deposit
+  // back automatically — the owner shouldn't have to notice and refund it by
+  // hand every time someone cancels in time.
+  const paymentIntentId = claimed.stripe_payment_intent_id as string | null;
+  const refundable = (claimed.deposit_cents as number) - ((claimed.refund_cents as number | null) ?? 0);
+  if (claimed.deposit_status === "paid" && refundable > 0 && paymentIntentId) {
+    try {
+      await refundConnectPayment(getStripe(), paymentIntentId, refundable);
+      const { error: recordError } = await supabase
+        .from("appointments")
+        .update({ deposit_status: "refunded", refund_cents: claimed.deposit_cents, refunded_at: new Date().toISOString() })
+        .eq("id", appointment.id)
+        .eq("deposit_status", "paid");
+      if (recordError) console.error("[booking] auto-refund record failed", appointment.id, recordError.message);
+      const { error: eventError } = await supabase
+        .from("appointment_deposit_events")
+        .insert({ appointment_id: appointment.id, business_id: business.id, kind: "refunded", amount_cents: refundable });
+      if (eventError) console.error("[booking] refund history insert failed", appointment.id, eventError.message);
+    } catch (refundError) {
+      // Cancellation still goes through; the owner can refund manually
+      // from the appointment panel if the automatic refund failed.
+      console.error("[booking] auto-refund on client cancel failed", appointment.id, refundError);
+    }
   }
 
   const client = appointment.client ?? { name: "", email: "", phone: "" };

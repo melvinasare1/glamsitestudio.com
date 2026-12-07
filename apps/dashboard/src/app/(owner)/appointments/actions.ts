@@ -385,7 +385,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * An appointment the owner adds by hand (phone or walk-in). It can be outside
- * working hours, but never on top of another appointment for the same person.
+ * working hours, but never on top of another appointment for the same person,
+ * including the buffer after either one (the database's no-double-booking rule).
  */
 export async function createManualAppointment(input: ManualAppointmentInput): Promise<ActionResult> {
   const ctx = await ownerContext();
@@ -427,6 +428,8 @@ export async function createManualAppointment(input: ManualAppointmentInput): Pr
     service_name: service.name,
     starts_at: startsAt.toISOString(),
     ends_at: endsAt.toISOString(),
+    // Same rule as online booking: the service's gap afterwards stays free.
+    buffer_minutes: Number(service.buffer_minutes) || 0,
     status: "confirmed",
     price_cents: service.price_cents,
     currency: business.currency,
@@ -434,7 +437,9 @@ export async function createManualAppointment(input: ManualAppointmentInput): Pr
     internal_notes: input.notes.trim().slice(0, 2000),
   });
   if (error) {
-    if (error.code === "23P01") return fail("That person already has an appointment at that time.");
+    if (error.code === "23P01") {
+      return fail("That person already has an appointment at that time, or too close to it to leave the service's gap.");
+    }
     return dbError("add appointment", error);
   }
   return done();
