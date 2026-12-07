@@ -207,6 +207,137 @@ await as("authenticated", A, async () => {
     "update public.appointments set cancelled_by = 'someone'"))));
 });
 
+// ---------------------------------------------------------------------------
+// Booking conflicts: the database is the final authority
+// (supabase/migrations/20261207140000_appointment_buffers_in_constraint.sql)
+// ---------------------------------------------------------------------------
+{
+  const BIZ = "10000000-0000-0000-0000-00000000000a";
+  const AMA = "30000000-0000-0000-0000-00000000000a";
+  const CEE = "30000000-0000-0000-0000-0000000000a3";
+  const TREAT_A = "20000000-0000-0000-0000-0000000000a5"; // 60 min + 15 min buffer
+  const TREAT_B = "20000000-0000-0000-0000-0000000000a6"; // 30 min + 15 min buffer
+  await db.exec(`
+    insert into public.staff (id, business_id, name) values ('${CEE}', '${BIZ}', 'Cee');
+    insert into public.services (id, business_id, name, duration_minutes, buffer_minutes) values
+      ('${TREAT_A}', '${BIZ}', 'Treatment A', 60, 15),
+      ('${TREAT_B}', '${BIZ}', 'Treatment B', 30, 15);
+  `);
+  const D = "2026-12-14"; // a Monday, clear of the rows above
+  const book = (staff, service, start, end, status = "confirmed", extra = "") => db.query(
+    `insert into public.appointments (business_id, staff_id, service_id, service_name, starts_at, ends_at, status${extra ? ", " + extra.split("=")[0] : ""})
+     values ('${BIZ}', '${staff}', '${service}', 'x', '${D} ${start}+00', '${D} ${end}+00', '${status}'${extra ? ", " + extra.split("=")[1] : ""})
+     returning id, buffer_minutes, blocked_until`);
+  const attempt = async (...args) => {
+    try { return { row: (await book(...args)).rows[0] }; } catch (e) { return { error: e.message }; }
+  };
+  // Rejected by the no-double-booking rule specifically, not by some other error.
+  const clash = (message) => /appointments_no_double_booking/.test(message ?? "");
+
+  const a = await book(AMA, TREAT_A, "17:00", "18:00");
+  check("an appointment snapshots its service's buffer", a.rows[0].buffer_minutes === 15, JSON.stringify(a.rows[0]));
+  check("blocked_until is the end plus the buffer",
+    new Date(a.rows[0].blocked_until).toISOString() === `${D}T18:15:00.000Z`, String(a.rows[0].blocked_until));
+
+  // Two clients press Book for the same person and time at once. Both passed
+  // the app's availability check; the database lets exactly one through.
+  // (PGlite has one connection, so the inserts are serialised: the same
+  // result Postgres gives two real transactions, where the second waits on
+  // the first's exclusion-constraint lock, then fails.)
+  const race = await Promise.allSettled([
+    book(CEE, TREAT_B, "17:00", "17:30"),
+    book(CEE, TREAT_B, "17:00", "17:30"),
+  ]);
+  const won = race.filter((r) => r.status === "fulfilled").length;
+  const lost = race.filter((r) => r.status === "rejected" && /appointments_no_double_booking/.test(r.reason.message)).length;
+  check("simultaneous bookings for one person and time: one wins, one is rejected", won === 1 && lost === 1, `won ${won}, lost ${lost}`);
+
+  check("another person can be booked at the same time", !(await attempt(CEE, TREAT_A, "09:00", "10:00")).error);
+  check("overlap with a different duration is rejected", clash((await attempt(AMA, TREAT_B, "17:45", "18:15")).error));
+  check("starting inside the previous appointment's buffer (18:05) is rejected",
+    clash((await attempt(AMA, TREAT_B, "18:05", "18:35")).error));
+  check("the new appointment's own buffer can't run into the next one (16:20 + 30 + 15 > 17:00)",
+    clash((await attempt(AMA, TREAT_B, "16:20", "16:50")).error));
+  check("16:15 (ends with its buffer exactly at 17:00) is allowed", !(await attempt(AMA, TREAT_B, "16:15", "16:45")).error);
+  check("18:15 (right after the buffer) is allowed", !(await attempt(AMA, TREAT_B, "18:15", "18:45")).error);
+
+  // blocked_until can't be forged shorter.
+  await db.query(`update public.appointments set blocked_until = starts_at + interval '1 minute' where id = '${a.rows[0].id}'`);
+  const kept = await db.query(`select blocked_until from public.appointments where id = '${a.rows[0].id}'`);
+  check("blocked_until is always recomputed from the end and buffer",
+    new Date(kept.rows[0].blocked_until).toISOString() === `${D}T18:15:00.000Z`);
+
+  // Statuses
+  const p = await book(AMA, TREAT_A, "12:00", "13:00", "pending");
+  check("a pending booking (awaiting payment) holds the slot", clash((await attempt(AMA, TREAT_A, "12:30", "13:30")).error));
+  await db.query(`update public.appointments set status = 'cancelled', cancelled_at = now() where id = '${p.rows[0].id}'`);
+  const rebooked = await attempt(AMA, TREAT_A, "12:00", "13:00");
+  check("a cancelled (or expired) booking releases the slot", !rebooked.error, rebooked.error ?? "");
+  check("reinstating a lapsed hold after someone else booked the time is rejected (the late-payment refund case)",
+    clash(await rejects(() => db.query(`update public.appointments set status = 'confirmed', cancelled_at = null where id = '${p.rows[0].id}'`))));
+  await db.query(`update public.appointments set status = 'late' where id = '${rebooked.row.id}'`);
+  check("a client running late still holds the slot", clash((await attempt(AMA, TREAT_B, "12:30", "13:00")).error));
+  const free = await book(AMA, TREAT_A, "10:00", "11:00", "pending");
+  await db.query(`update public.appointments set status = 'cancelled' where id = '${free.rows[0].id}'`);
+  const back = await db.query(`update public.appointments set status = 'confirmed', cancelled_at = null where id = '${free.rows[0].id}'`);
+  check("a lapsed hold whose time is still free can be reinstated", back.affectedRows === 1);
+  for (const [status, start, end] of [["completed", "14:00", "14:30"], ["no_show", "15:00", "15:30"]]) {
+    await book(CEE, TREAT_B, start, end, status);
+    check(`a ${status} appointment doesn't block the time`, !(await attempt(CEE, TREAT_B, start, end)).error);
+  }
+
+  // Moving an appointment (no rescheduling feature yet; an owner edit or a future one) is checked the same way.
+  check("moving an appointment into another's buffer is rejected",
+    clash(await rejects(() => db.query(`update public.appointments set starts_at = '${D} 18:05+00', ends_at = '${D} 19:05+00' where id = '${rebooked.row.id}'`))));
+
+  // Manual booking by the owner, through RLS, with no buffer given: the trigger fills it.
+  await as("authenticated", A, async () => {
+    const manual = await rejects(() => db.query(`insert into public.appointments (business_id, staff_id, service_id, service_name, starts_at, ends_at, source)
+      values ('${BIZ}', '${AMA}', '${TREAT_B}', 'x', '${D} 18:50+00', '${D} 19:20+00', 'manual')`));
+    check("a manual booking inside another's buffer is rejected", clash(manual), manual ?? "");
+    const ok = await db.query(`insert into public.appointments (business_id, staff_id, service_id, service_name, starts_at, ends_at, source)
+      values ('${BIZ}', '${AMA}', '${TREAT_B}', 'x', '${D} 20:00+00', '${D} 20:30+00', 'manual') returning buffer_minutes`);
+    check("a manual booking takes its service's buffer", ok.rows[0].buffer_minutes === 15);
+  });
+  await as("authenticated", B, async () => {
+    const foreign = await rejects(() => db.query(`insert into public.appointments (business_id, staff_id, service_name, starts_at, ends_at)
+      values ('10000000-0000-0000-0000-00000000000b', '${AMA}', 'x', '${D} 08:00+00', '${D} 08:30+00')`));
+    check("another salon's staff member can't be booked", Boolean(foreign));
+  });
+}
+
+// The migration on existing data: buffers are backfilled, and a pair that
+// would clash under the new rule keeps zero buffers instead of failing.
+{
+  const files = readdirSync(migrationsDir).filter((file) => file.endsWith(".sql")).sort();
+  const cut = files.indexOf("20261207140000_appointment_buffers_in_constraint.sql");
+  const sql = (list) => list.map((file) => readFileSync(new URL(file, migrationsDir), "utf8")).join("\n");
+  const old = new PGlite({ extensions: { btree_gist } });
+  await old.exec(supabaseStub);
+  await old.exec(sql(files.slice(0, cut)));
+  await old.exec(`
+    insert into auth.users values ('${A}', 'a@example.com');
+    insert into public.businesses (id, owner_id, name, slug, status) values ('10000000-0000-0000-0000-00000000000a', '${A}', 'Salon A', 'salon-a', 'live');
+    insert into public.staff (id, business_id, name) values ('30000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-00000000000a', 'Ama');
+    insert into public.services (id, business_id, name, duration_minutes, buffer_minutes) values
+      ('20000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-00000000000a', 'Cut', 60, 15);
+    insert into public.appointments (business_id, staff_id, service_id, service_name, starts_at, ends_at) values
+      ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-00000000000a', 'clash 1', '2026-12-01 10:00+00', '2026-12-01 11:00+00'),
+      ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-00000000000a', 'clash 2', '2026-12-01 11:00+00', '2026-12-01 12:00+00'),
+      ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-00000000000a', 'alone', '2026-12-02 10:00+00', '2026-12-02 11:00+00');
+  `);
+  const applied = await rejects(() => old.exec(sql(files.slice(cut))));
+  check("the buffer migration applies to existing back-to-back appointments", !applied, applied ?? "");
+  const rows = await old.query("select service_name, buffer_minutes from public.appointments order by service_name");
+  check("existing appointments get their service's buffer, except a pair that would clash",
+    JSON.stringify(rows.rows) === JSON.stringify([
+      { service_name: "alone", buffer_minutes: 15 },
+      { service_name: "clash 1", buffer_minutes: 0 },
+      { service_name: "clash 2", buffer_minutes: 0 },
+    ]), JSON.stringify(rows.rows));
+  await old.close();
+}
+
 const badSlug = await rejects(() => db.query(`insert into public.businesses (owner_id, name, slug) values ('${A}', 'X', 'dashboard')`));
 check("reserved slugs are rejected", Boolean(badSlug));
 
