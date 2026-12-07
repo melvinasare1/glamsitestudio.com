@@ -10,27 +10,27 @@ export function PromoBanner() {
   if (dismissed) return null;
 
   return (
-    <div className="bg-night text-ivory">
-      <div className="mx-auto flex max-w-[82rem] items-center justify-between gap-4 px-5 py-2.5 md:px-8">
-        <p className="text-[13px] leading-snug sm:text-sm">
-          <span className="font-editorial text-base italic text-champagne sm:text-lg">Your first month for $1</span>
-          <span className="text-ivory/75"> on any plan. Offer ends December 31, 2026. </span>
+    <div className="relative bg-night text-white">
+      <div className="mx-auto flex min-h-[58px] max-w-[82rem] items-center justify-center px-12 py-3 text-center md:px-16">
+        <p className="text-[12px] font-bold leading-relaxed tracking-[0.01em] text-white sm:text-sm">
+          <span>Your first month for $1 on any plan.</span>{" "}
+          <span>Offer ends December 31, 2026.</span>{" "}
           <a
             href={ownerSignupHref()}
-            className="font-semibold underline decoration-champagne/60 underline-offset-4 transition-colors hover:decoration-champagne"
+            className="font-extrabold text-white underline decoration-white underline-offset-4 transition-opacity hover:opacity-75"
           >
             Get started
           </a>
         </p>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          aria-label="Dismiss offer banner"
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-ivory/60 transition-colors hover:bg-white/10 hover:text-ivory"
-        >
-          <X className="size-4" />
-        </button>
       </div>
+      <button
+        type="button"
+        onClick={() => setDismissed(true)}
+        aria-label="Dismiss offer banner"
+        className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 sm:right-5"
+      >
+        <X className="size-4" />
+      </button>
     </div>
   );
 }
