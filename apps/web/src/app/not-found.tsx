@@ -26,17 +26,23 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main
-      className={`${editorial.variable} ${sans.variable} min-h-screen overflow-hidden bg-[#F2ECE4] text-[#302016]`}
+      className={`${editorial.variable} ${sans.variable} min-h-screen overflow-hidden bg-[#F2E8DE] text-[#321F16]`}
       style={{ fontFamily: "var(--font-404-sans), sans-serif" }}
     >
-      <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col px-6 sm:px-10 lg:px-[5.5vw]">
-        <header className="relative z-10 flex min-h-[82px] items-center justify-between border-b border-[#302016]/15 py-5">
+      <div className="mx-auto flex min-h-screen w-full max-w-[1800px] flex-col px-6 sm:px-10 lg:px-[5.5vw]">
+        <header className="relative z-10 flex min-h-[88px] items-center justify-between border-b border-[#321F16]/15 py-5">
           <Link
             href="/"
             aria-label="Glam Site Studios home"
-            className="font-[var(--font-404-editorial)] text-[22px] tracking-[0.13em] sm:text-[26px]"
+            className="inline-flex items-baseline gap-[0.2em] whitespace-nowrap text-[25px] font-extrabold leading-none tracking-[-0.065em] sm:text-[30px]"
           >
-            GLAM SITE STUDIOS
+            <span>Glam Site</span>
+            <span
+              className="font-normal italic tracking-[-0.045em]"
+              style={{ fontFamily: "var(--font-404-editorial), Georgia, serif" }}
+            >
+              Studios
+            </span>
           </Link>
 
           <nav className="hidden items-center gap-9 text-[10px] font-semibold uppercase tracking-[0.2em] md:flex">
@@ -45,7 +51,7 @@ export default function NotFound() {
             <Link className="transition-opacity hover:opacity-55" href="/#pricing">Pricing</Link>
             <Link
               href="/#templates"
-              className="border border-[#302016] px-6 py-3 transition-colors hover:bg-[#302016] hover:text-[#F2ECE4]"
+              className="border border-[#321F16] px-6 py-3 transition-colors hover:bg-[#321F16] hover:text-[#F8F1E9]"
             >
               Get started
             </Link>
@@ -53,44 +59,48 @@ export default function NotFound() {
 
           <Link
             href="/#templates"
-            className="border border-[#302016] px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] md:hidden"
+            className="border border-[#321F16] px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] md:hidden"
           >
             Get started
           </Link>
         </header>
 
-        <section className="grid flex-1 items-center gap-8 py-10 md:grid-cols-[0.92fr_1.08fr] md:gap-4 md:py-12">
-          <div className="relative z-10 order-2 max-w-[690px] pb-8 md:order-1 md:pb-0">
-            <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#806A58] sm:mb-8">
+        <section className="grid flex-1 items-center gap-8 py-10 md:grid-cols-[0.95fr_1.05fr] md:gap-8 md:py-8">
+          <div className="relative z-10 order-2 max-w-[660px] pb-8 md:order-1 md:pb-0">
+            <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#806B5D] sm:mb-6">
               A little detour
             </p>
             <p
               aria-hidden="true"
-              className="font-[var(--font-404-editorial)] text-[clamp(112px,19vw,260px)] leading-[0.68] tracking-[-0.075em] text-[#4A2B1C]"
+              className="text-[clamp(150px,22vw,330px)] leading-[0.72] tracking-[-0.085em] text-[#482B1E]"
+              style={{ fontFamily: "var(--font-404-editorial), Georgia, serif" }}
             >
               404
             </p>
-            <h1 className="mt-8 max-w-[650px] font-[var(--font-404-editorial)] text-[clamp(48px,6.2vw,88px)] leading-[0.91] tracking-[-0.045em] sm:mt-10">
+            <h1
+              className="mt-5 max-w-[660px] text-[clamp(48px,6.2vw,92px)] leading-[0.91] tracking-[-0.045em] sm:mt-7"
+              style={{ fontFamily: "var(--font-404-editorial), Georgia, serif" }}
+            >
               This page isn&apos;t
               <br />
               here <span className="italic">anymore.</span>
             </h1>
-            <p className="mt-6 max-w-[390px] text-[11px] font-medium uppercase leading-[1.9] tracking-[0.19em] text-[#806A58] sm:mt-8 sm:text-[12px]">
+            <p className="mt-6 max-w-[390px] text-[11px] font-medium uppercase leading-[1.9] tracking-[0.23em] text-[#806B5D] sm:mt-8 sm:text-[12px]">
               It may have moved, been removed,
               <br className="hidden sm:block" /> or never existed.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:mt-11 sm:flex-row sm:items-center sm:gap-4">
+            <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center sm:gap-4">
               <Link
                 href="/"
-                className="group inline-flex min-h-[58px] items-center justify-center gap-7 bg-[#302016] px-7 text-[10px] font-semibold uppercase tracking-[0.19em] text-[#F8F3ED] transition-colors hover:bg-[#563A2B]"
+                className="group inline-flex min-h-[62px] items-center justify-center gap-7 bg-[#321F16] px-8 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F8F1E9] transition-colors hover:bg-[#563A2B]"
               >
                 Back to homepage
-                <ArrowRight size={16} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
+                <ArrowRight size={17} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
                 href="/#templates"
-                className="inline-flex min-h-[58px] items-center justify-center gap-3 border border-[#302016]/60 px-7 text-[10px] font-semibold uppercase tracking-[0.19em] transition-colors hover:bg-[#302016] hover:text-[#F8F3ED]"
+                className="inline-flex min-h-[62px] items-center justify-center gap-3 border border-[#321F16]/70 px-8 text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-[#321F16] hover:text-[#F8F1E9]"
               >
                 Explore templates
                 <ArrowUpRight size={14} strokeWidth={1.5} />
@@ -98,31 +108,19 @@ export default function NotFound() {
             </div>
           </div>
 
-          <div className="relative order-1 min-h-[390px] overflow-hidden md:order-2 md:min-h-[min(760px,78vh)]">
-            <div className="absolute inset-0 bg-[#D8C8B8]" />
+          <div className="relative order-1 min-h-[420px] overflow-hidden md:order-2 md:min-h-[min(820px,calc(100vh-120px))]">
             <Image
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1400&q=88"
-              alt="Editorial beauty portrait"
+              src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1600&q=90"
+              alt="Warm editorial beauty portrait"
               fill
               priority
               unoptimized
               sizes="(max-width: 768px) 100vw, 55vw"
-              className="object-cover object-[center_28%] mix-blend-multiply"
+              className="object-cover object-[center_28%]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3D281C]/20 via-transparent to-[#F2ECE4]/10" />
-            <p className="absolute bottom-5 right-5 text-[9px] font-semibold uppercase tracking-[0.24em] text-white/90 md:bottom-7 md:right-7">
-              Beauty, in every detail
-            </p>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3D281C]/15 via-transparent to-[#F2E8DE]/5" />
           </div>
         </section>
-
-        <footer className="flex min-h-[58px] items-center justify-between gap-4 border-t border-[#302016]/15 py-4 text-[9px] font-medium uppercase tracking-[0.2em] text-[#806A58]">
-          <span>Designed for the beauty business</span>
-          <span className="hidden sm:inline">Glam Site Studios · Est. for what&apos;s next</span>
-          <Link href="/#templates" className="transition-colors hover:text-[#302016]">
-            Find your way <span aria-hidden="true">↗</span>
-          </Link>
-        </footer>
       </div>
     </main>
   );
