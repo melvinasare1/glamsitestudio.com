@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T12:00:00Z",
+  "title": "Design System: Heavenly Massage",
+  "scope": "src/templates/heavenly-massage only; not the whole web app.",
+  "extensions": {
+    "colorMeta": {
+      "candle": {
+        "role": "primary",
+        "displayName": "Candle",
+        "canonical": "var(--hm-candle)",
+        "source": "owner primary colour (brand.primaryColor), default #e3a55a",
+        "tonalRamp": [
+          "#392916",
+          "#664a28",
+          "#946b3a",
+          "#c18c4c",
+          "#e3a55a",
+          "#edc494",
+          "#f4dbbd",
+          "#fbf2e6"
+        ]
+      },
+      "on-candle": {
+        "role": "primary",
+        "displayName": "Text on Candle",
+        "canonical": "var(--hm-on-candle)",
+        "source": "ink or cream by contrast with the candle"
+      },
+      "day": {
+        "role": "secondary",
+        "displayName": "Day (Limewashed Stone)",
+        "canonical": "var(--hm-day)",
+        "source": "owner accent colour (brand.accentColor), default #ebe2d5",
+        "tonalRamp": [
+          "#3b3835",
+          "#6a6660",
+          "#99938a",
+          "#c8c0b5",
+          "#ebe2d5",
+          "#f2ece4",
+          "#f7f3ee",
+          "#fcfbf9"
+        ]
+      },
+      "linen": {
+        "role": "secondary",
+        "displayName": "Linen",
+        "canonical": "computed",
+        "source": "day mixed 16% toward #b6987a"
+      },
+      "sand": {
+        "role": "secondary",
+        "displayName": "Sand",
+        "canonical": "computed",
+        "source": "day mixed 32% toward #b6987a"
+      },
+      "clay": {
+        "role": "secondary",
+        "displayName": "Clay",
+        "canonical": "computed",
+        "source": "day mixed 52% toward #b6987a"
+      },
+      "clay-target": {
+        "role": "secondary",
+        "displayName": "Clay Target",
+        "canonical": "#b6987a",
+        "source": "fixed; the day grounds are mixed toward it, never a ground itself"
+      },
+      "oak": {
+        "role": "tertiary",
+        "displayName": "Oiled Oak",
+        "canonical": "var(--hm-oak)",
+        "tonalRamp": [
+          "#120d0a",
+          "#211712",
+          "#302219",
+          "#3f2c21",
+          "#4a3427",
+          "#897b73",
+          "#b7aea9",
+          "#e4e1df"
+        ]
+      },
+      "umber": {
+        "role": "tertiary",
+        "displayName": "Lamplit Umber",
+        "canonical": "#2b1e17",
+        "tonalRamp": [
+          "#0b0806",
+          "#130e0a",
+          "#1c140f",
+          "#251a14",
+          "#2b1e17",
+          "#756d68",
+          "#aaa5a2",
+          "#dfdddc"
+        ]
+      },
+      "night": {
+        "role": "tertiary",
+        "displayName": "Night",
+        "canonical": "var(--hm-night)",
+        "tonalRamp": [
+          "#060404",
+          "#0c0806",
+          "#110c09",
+          "#160f0c",
+          "#1a120e",
+          "#6a6562",
+          "#a3a09f",
+          "#dddbdb"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "var(--hm-ink)",
+        "tonalRamp": [
+          "#0a0706",
+          "#130d0a",
+          "#1b130e",
+          "#241913",
+          "#2a1d16",
+          "#756c68",
+          "#aaa5a2",
+          "#dfdddc"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "var(--hm-cream)",
+        "tonalRamp": [
+          "#3d3a37",
+          "#6e6963",
+          "#9f9890",
+          "#cfc7bc",
+          "#f4eadd",
+          "#f8f1e9",
+          "#fbf7f1",
+          "#fdfcfa"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "color-mix(in srgb, currentColor 16%, transparent)"
+      },
+      "footer": {
+        "role": "neutral",
+        "displayName": "Footer",
+        "canonical": "var(--hm-footer)",
+        "source": "owner footerColor when a valid #rrggbb, else night"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero H1 only. Family is var(--hm-display): Instrument Serif 400 -0.01em (elegant), Figtree 600 -0.035em (modern), or the shared soft stack 600 -0.035em (soft)."
+      },
+      "display-close": {
+        "displayName": "Display Close",
+        "purpose": "The closing line, max 14ch."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every section h2, balanced wrap."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "The lead review, max 22ch."
+      },
+      "feature": {
+        "displayName": "Feature",
+        "purpose": "Featured treatment names."
+      },
+      "fact": {
+        "displayName": "Fact",
+        "purpose": "Story fact values, tabular."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Menu category names, the Visit street."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Story paragraphs, supporting reviews, close body."
+      },
+      "row": {
+        "displayName": "Row",
+        "purpose": "Menu treatment names; FAQ questions at 500."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Hero subline, section intros, directions."
+      },
+      "figures": {
+        "displayName": "Figures",
+        "purpose": "Durations, prices, hours, contact values; tabular lining figures."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Book buttons and the strip legend."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Nav, descriptions, signatures, fact labels, open today."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Your choice, demo sample note, legal row."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flame-glow",
+        "value": "0 0 10px 2px color-mix(in srgb, var(--hm-candle) 55%, transparent)",
+        "purpose": "Halo of the flame on daytime Book buttons."
+      },
+      {
+        "name": "live-ring",
+        "value": "0 0 0 4px color-mix(in srgb, var(--hm-candle) 22%, transparent)",
+        "purpose": "Ring around the open-today and today-in-hours dot."
+      },
+      {
+        "name": "close-glow",
+        "value": "radial-gradient(48% 36% at 50% 60%, color-mix(in srgb, var(--hm-candle) 24%, transparent), color-mix(in srgb, var(--hm-candle) 7%, transparent) 55%, transparent)",
+        "purpose": "Pool of candle light behind the closing line."
+      },
+      {
+        "name": "input-focus",
+        "value": "0 0 0 1px var(--hm-candle)",
+        "purpose": "Contact field focus, with the border turning candle."
+      },
+      {
+        "name": "ground-seam",
+        "value": "0 -1px 0 var(--from)",
+        "purpose": "Hides fractional-pixel seams between sections; not a visible shadow."
+      }
+    ],
+    "textures": [
+      {
+        "name": "ground-fall",
+        "value": "linear-gradient(to bottom, var(--from) 0, var(--to) clamp(7rem, 16vw, 15rem)); flat (from = to) where text flips between ink and cream, and always flat in the hero",
+        "purpose": "Each section falling from the ground above."
+      },
+      {
+        "name": "map-night",
+        "value": "filter: invert(0.92) hue-rotate(180deg) grayscale(0.5) sepia(0.55) brightness(0.8) contrast(0.92)",
+        "purpose": "Tones the map embed for the evening half."
+      },
+      {
+        "name": "hero-scrim",
+        "value": "linear-gradient(to top, rgb(26 18 14 / 0.8), rgb(26 18 14 / 0.35), transparent) over the bottom 60%, below lg only",
+        "purpose": "Keeps the cream phone H1 legible over the photo."
+      },
+      {
+        "name": "limewashed-plaster",
+        "value": "unshipped",
+        "purpose": "Ceiling from the direction: a limewashed plaster raster for the grounds, waiting on image generation. Not part of the system until it ships."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16,1,0.3,1)",
+        "purpose": "Every entrance and state change."
+      },
+      {
+        "name": "settle",
+        "value": "scale 1.045 -> 1, brightness 0.82 -> 1, 1800ms ease-out",
+        "purpose": "Hero photo entrance."
+      },
+      {
+        "name": "lift",
+        "value": "translateY(14px), opacity 0 -> 1, 1100ms ease-out, delays 0 / 120 / 220ms",
+        "purpose": "Hero H1, subline and booking strip."
+      },
+      {
+        "name": "photo-crossfade",
+        "value": "opacity 700ms, transform 1200ms ease-out; scale 1.03 -> 1",
+        "purpose": "Featured treatment frame."
+      },
+      {
+        "name": "answer-open",
+        "value": "grid-template-rows 0fr -> 1fr, 420ms ease-out",
+        "purpose": "FAQ answers."
+      },
+      {
+        "name": "plus-turn",
+        "value": "rotate 45deg, 500ms ease-out",
+        "purpose": "FAQ marker."
+      },
+      {
+        "name": "header-tone",
+        "value": "background, colour, border 500ms ease-out",
+        "purpose": "Header taking the light of the section under it."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.98)",
+        "purpose": "Book button on :active."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "entrances gated by prefers-reduced-motion: no-preference; crossfade and answer transitions removed under reduce",
+        "purpose": "Accessibility."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ],
+    "groundOrder": [
+      {
+        "section": "hero",
+        "ground": "day"
+      },
+      {
+        "section": "treatments",
+        "ground": "linen"
+      },
+      {
+        "section": "menu",
+        "ground": "sand"
+      },
+      {
+        "section": "about",
+        "ground": "clay"
+      },
+      {
+        "section": "reviews",
+        "ground": "oak"
+      },
+      {
+        "section": "faqs",
+        "ground": "umber"
+      },
+      {
+        "section": "visit+contact",
+        "ground": "umber"
+      },
+      {
+        "section": "close",
+        "ground": "night"
+      }
+    ],
+    "ownerColours": {
+      "primary": "Candle. Default #e3a55a. Flame, live dot, focus, selection, stars, close glow, evening button fills; footer Book when it reads 3:1 on the footer.",
+      "accent": "Day ground. Default #ebe2d5. Hero and daytime header; linen, sand and clay are mixed from it toward #b6987a (16%, 32%, 52%).",
+      "footer": "Stored footerColor if a valid hex, else night #1a120e.",
+      "textOn": "Ink #2a1d16 or cream #f4eadd by WCAG contrast, for every ground, the candle and the footer.",
+      "contactForm": "--brand is the candle; --accent is the day ground."
+    },
+    "fontChoice": {
+      "elegant": "Instrument Serif 400, -0.01em (platform default).",
+      "modern": "Figtree 600, -0.035em.",
+      "soft": "Shared soft stack (SOFT_FONT_STACK) 600, -0.035em.",
+      "unchanged": "Figtree text stays in every choice."
+    },
+    "carriedChoice": "The hero strip's chosen treatment is shared in memory (choice.ts) with the menu, which marks the row 'Your choice'. bookWith appends ?service=<id> only when the booking target is the platform /book page.",
+    "photoProvenance": "Demo hero room.jpg and story room-evening.jpg ship in public/templates/heavenly-massage/, cropped from the pre-existing AI-generated hero.png and hero-secondary.png (origin embedded in each JPEG as a comment); the first featured photo reuses hero-mobile.webp (pre-existing AI image, provenance in hero-mobile.webp.json); three featured photos are Unsplash images hot-linked from images.unsplash.com. All listed in heavenlyMassageDemo (packages/shared/src/demo.ts)."
+  },
+  "components": [
+    {
+      "name": "Book Button (day)",
+      "kind": "button",
+      "refersTo": "button-book",
+      "description": "Ink pill with a lit candle flame, for day grounds.",
+      "html": "<a class=\"ds-btn ds-btn-day\" href=\"#\"><span class=\"ds-flame\" aria-hidden=\"true\"></span>Continue to booking<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 0 24px; border-radius: 9999px; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-size: 15px; font-weight: 600; text-decoration: none; transition: background-color 300ms cubic-bezier(0.16,1,0.3,1), transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-btn svg { transition: transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover svg { transform: translateX(2px); } .ds-btn:active { transform: scale(0.98); } .ds-btn:focus-visible { outline: 2px solid #e3a55a; outline-offset: 3px; } .ds-btn-day { background: #2a1d16; color: #f4eadd; } .ds-btn-day:hover { background: color-mix(in srgb, #2a1d16 86%, #e3a55a); } .ds-flame { width: 8px; height: 12px; flex: none; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 70%, #fff6e0 0 18%, #e3a55a 55%, color-mix(in srgb, #e3a55a 40%, transparent) 100%); box-shadow: 0 0 10px 2px color-mix(in srgb, #e3a55a 55%, transparent); }"
+    },
+    {
+      "name": "Book Button (evening)",
+      "kind": "button",
+      "refersTo": "button-book-evening",
+      "description": "Candle-filled pill on evening grounds; the button is the light, so no flame.",
+      "html": "<div class=\"ds-night\"><a class=\"ds-btn-e\" href=\"#\">Book appointment<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a></div>",
+      "css": ".ds-night { background: #1a120e; padding: 32px; } .ds-btn-e { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 24px; border-radius: 9999px; background: #e3a55a; color: #2a1d16; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-size: 15px; font-weight: 600; text-decoration: none; transition: background-color 300ms cubic-bezier(0.16,1,0.3,1), transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-e:hover { background: color-mix(in srgb, #e3a55a 88%, white); } .ds-btn-e:active { transform: scale(0.98); } .ds-btn-e:focus-visible { outline: 2px solid #e3a55a; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "Underlined at 35% of its colour, firming on hover, with a travelling arrow.",
+      "html": "<a class=\"ds-link\" href=\"#\">Get directions<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a>",
+      "css": ".ds-link { display: inline-flex; align-items: center; gap: 8px; color: #2a1d16; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color 200ms; } .ds-link:hover { text-decoration-color: currentColor; } .ds-link svg { transition: transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-link:hover svg { transform: translateX(2px); } .ds-link:focus-visible { outline: 2px solid #e3a55a; outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "Booking Strip",
+      "kind": "custom",
+      "refersTo": "booking-strip-row",
+      "description": "The hero's working form: pick a treatment, see length and price, continue with it chosen.",
+      "html": "<fieldset class=\"ds-strip\"><legend>Choose a treatment</legend><label class=\"ds-row ds-on\"><input type=\"radio\" name=\"ds-t\" checked><span class=\"ds-radio\"><span></span></span><span class=\"ds-name\">Relaxation Massage</span><span class=\"ds-fig\"><span class=\"ds-q\">1 hr</span> · $60</span></label><label class=\"ds-row\"><input type=\"radio\" name=\"ds-t\"><span class=\"ds-radio\"><span></span></span><span class=\"ds-name\">Hot Stone Massage</span><span class=\"ds-fig\"><span class=\"ds-q\">1 hr 15 min</span> · $85</span></label></fieldset>",
+      "css": ".ds-strip { border: 0; margin: 0; padding: 24px; background: #ebe2d5; color: #2a1d16; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-strip legend { font-size: 15px; font-weight: 600; margin-bottom: 12px; float: left; width: 100%; } .ds-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 16px; padding: 14px 12px; border-bottom: 1px solid color-mix(in srgb, #2a1d16 16%, transparent); cursor: pointer; transition: background-color 300ms; } .ds-row:first-of-type { border-top: 1px solid color-mix(in srgb, #2a1d16 16%, transparent); } .ds-row:hover { background: color-mix(in srgb, #2a1d16 4%, transparent); } .ds-row.ds-on { background: color-mix(in srgb, #2a1d16 7%, transparent); } .ds-row input { position: absolute; opacity: 0; } .ds-radio { width: 18px; height: 18px; border-radius: 9999px; border: 1px solid color-mix(in srgb, #2a1d16 35%, transparent); display: flex; align-items: center; justify-content: center; } .ds-radio span { width: 8px; height: 8px; border-radius: 9999px; background: #2a1d16; transform: scale(0); transition: transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-on .ds-radio { border-color: #2a1d16; } .ds-on .ds-radio span { transform: scale(1); } .ds-row input:focus-visible + .ds-radio { outline: 2px solid #e3a55a; outline-offset: 2px; } .ds-name { font-size: 16px; font-weight: 500; } .ds-fig { font-size: 15px; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; } .ds-q { opacity: 0.7; }"
+    },
+    {
+      "name": "Menu Row",
+      "kind": "custom",
+      "refersTo": "menu-row",
+      "description": "One treatment with its own address, figures and Book link; the carried choice is washed.",
+      "html": "<div class=\"ds-menu\"><div class=\"ds-mrow ds-picked\"><div><h4>Relaxation Massage <small>Your choice</small></h4><p>A calming, full-body massage to ease tension and promote relaxation.</p></div><p class=\"ds-mfig\"><span>1 hr</span><b>$60</b></p><a href=\"#\">Book</a></div></div>",
+      "css": ".ds-menu { background: #dacab8; color: #2a1d16; padding: 24px; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-mrow { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 8px 24px; padding: 24px 12px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); transition: background-color 500ms; } .ds-picked { background: color-mix(in srgb, #2a1d16 6%, transparent); } .ds-mrow h4 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.375; } .ds-mrow small { margin-left: 12px; font-size: 13px; font-weight: 500; opacity: 0.7; } .ds-mrow p { margin: 6px 0 0; font-size: 15px; line-height: 1.625; opacity: 0.75; max-width: 56ch; } .ds-mfig { font-size: 16px; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; opacity: 1 !important; } .ds-mfig span { opacity: 0.7; } .ds-mfig b { margin-left: 20px; font-weight: 600; } .ds-mrow a { color: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); } .ds-mrow a:hover { text-decoration-color: currentColor; } .ds-mrow a:focus-visible { outline: 2px solid #e3a55a; outline-offset: 3px; }"
+    },
+    {
+      "name": "Open Today",
+      "kind": "chip",
+      "description": "Live candle dot with today's hours in tabular figures.",
+      "html": "<p class=\"ds-open\"><span class=\"ds-dot\" aria-hidden=\"true\"></span><span>Open today <span class=\"ds-t\">9am – 8pm</span></span></p>",
+      "css": ".ds-open { display: flex; align-items: center; gap: 12px; margin: 0; color: #2a1d16; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-size: 15px; } .ds-dot { width: 8px; height: 8px; border-radius: 9999px; background: #e3a55a; box-shadow: 0 0 0 4px color-mix(in srgb, #e3a55a 22%, transparent); flex: none; } .ds-t { opacity: 0.8; font-variant-numeric: tabular-nums lining-nums; }"
+    },
+    {
+      "name": "Contact Input",
+      "kind": "input",
+      "refersTo": "contact-input",
+      "description": "The shared form on umber: faint cream field, candle focus.",
+      "html": "<div class=\"ds-umber\"><label class=\"ds-lbl\" for=\"ds-in\">Name</label><input id=\"ds-in\" class=\"ds-in\" placeholder=\"Your name\"></div>",
+      "css": ".ds-umber { background: #2b1e17; padding: 24px; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-lbl { display: block; margin-bottom: 6px; font-size: 14px; color: color-mix(in srgb, #f4eadd 78%, transparent); } .ds-in { width: 100%; background: color-mix(in srgb, #f4eadd 5%, transparent); border: 1px solid color-mix(in srgb, #f4eadd 22%, transparent); border-radius: 2px; color: #f4eadd; padding: 0.8rem 0.9rem; font-size: 16px; font-family: inherit; } .ds-in:focus { outline: none; border-color: #e3a55a; box-shadow: 0 0 0 1px #e3a55a; }"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Thin sticky bar taking the light of the section under it: day with ink, or night with cream.",
+      "html": "<header class=\"ds-hdr\"><a class=\"ds-wm\" href=\"#\">Heavenly Massage</a><nav><a href=\"#\">Treatments</a><a href=\"#\">Prices</a><a href=\"#\">Visit</a></nav><a class=\"ds-hbook\" href=\"#\"><span class=\"ds-fl\" aria-hidden=\"true\"></span>Book appointment</a></header>",
+      "css": ".ds-hdr { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 64px; padding: 0 32px; background: color-mix(in srgb, #ebe2d5 88%, transparent); color: #2a1d16; border-bottom: 1px solid color-mix(in srgb, #2a1d16 10%, transparent); backdrop-filter: blur(12px); font-family: Figtree, ui-sans-serif, system-ui, sans-serif; } .ds-wm { font-family: 'Instrument Serif', Georgia, serif; font-size: 26px; letter-spacing: -0.01em; color: inherit; text-decoration: none; } .ds-hdr nav { display: flex; gap: 32px; } .ds-hdr nav a { color: inherit; text-decoration: none; font-size: 15px; opacity: 0.8; transition: opacity 200ms; } .ds-hdr nav a:hover { opacity: 1; } .ds-hbook { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: 9999px; background: #2a1d16; color: #f4eadd; font-size: 14px; font-weight: 600; text-decoration: none; } .ds-hbook:focus-visible, .ds-hdr nav a:focus-visible { outline: 2px solid #e3a55a; outline-offset: 3px; } .ds-fl { width: 8px; height: 12px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 70%, #fff6e0 0 18%, #e3a55a 55%, transparent 100%); box-shadow: 0 0 10px 2px color-mix(in srgb, #e3a55a 55%, transparent); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Evening Hour",
+    "overview": "The page is one appointment. It opens on the owner's warm stone in late-afternoon light, and each section's ground steps darker than the one above it: linen, sand, clay, then a clean drop into oiled oak, lamplit umber, and finally near-black night with a pool of candle light under the closing line. Scrolling is the hour slowing down. Nothing is scroll-jacked; the grounds simply change.\n\nInstrument Serif speaks large and low, like a name on a treatment-room door. Figtree carries everything else, and every duration, price, hour and fact is set in tabular figures, so the numbers read as the interface. One saturated colour exists, the candle (the owner's main colour): the flame on the Book button, the \"open today\" mark, focus rings, selection, star ratings, and the filled buttons once the page has turned to evening.\n\nSections separate by their grounds and by soft `currentColor` hairlines; there are no cards or boxes. Photos are unframed rectangles with square corners on an oak placeholder. Buttons are the only round forms: full pills.",
+    "keyCharacteristics": [
+      "Grounds step from day to night, section by section, in a fixed order.",
+      "A soft fall between grounds of the same text colour; a hard step where text flips from ink to cream.",
+      "Instrument Serif headlines (weight 400, -0.01em), Figtree text, tabular figures for all numbers.",
+      "Candle is the one saturated colour and appears only as light: flame, live dot, focus, stars, evening buttons.",
+      "The hero is a working booking form; its choice carries into the menu and the booking link.",
+      "Square photos and rows, pill buttons, hairlines not cards."
+    ],
+    "rules": [
+      {
+        "name": "The Falling Light Rule",
+        "body": "Section grounds run in one order and only ever get darker: hero `day`, featured treatments `linen`, menu `sand`, story `clay`, reviews `oak`, FAQ `umber`, visit and contact `umber`, close `night`. A hidden section drops out of the order; the rest keep their own steps. A new section takes a step in this order, never a ground outside it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hard Step Rule",
+        "body": "A section falls from the ground above it as a linear gradient over its first `clamp(7rem, 16vw, 15rem)`, but only when both grounds take the same text colour. Where the computed text flips from ink to cream (with defaults, clay into oak), the section starts flat on its own ground with no gradient: a beige fog into oak reads as dirt. The hero is always flat.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Candle Rule",
+        "body": "The candle is the only saturated colour and is used as light, not decoration: flame, live dot, focus, selection, stars, the close's glow, and button fills on evening grounds. Never as a section ground, body text or rule colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Computed Text Rule",
+        "body": "No text colour is hard-coded against an owner colour. Text on every ground, the candle and the footer is ink or cream, whichever contrasts more (`textOn` in `look.ts`).",
+        "section": "colors"
+      },
+      {
+        "name": "The Font Choice Rule",
+        "body": "Headlines read `--hm-display`, `--hm-display-weight` and `--hm-display-tracking`, never a family directly. `brand.font` \"elegant\" (the platform default) keeps Instrument Serif at 400 and -0.01em; \"modern\" sets headlines in Figtree at 600 and -0.035em; \"soft\" uses the platform's shared soft stack (`SOFT_FONT_STACK`) at 600 and -0.035em. Figtree text stays in every choice.",
+        "section": "typography"
+      },
+      {
+        "name": "The Figures Rule",
+        "body": "Every duration, price, time, phone number and fact value is set with tabular, lining figures (`tnum`, `lnum`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Carried Choice",
+        "body": "The treatment chosen in the hero's booking strip is shared in memory with the menu, which marks that row with a 6% ink wash and \"Your choice\". The strip's Book link and every menu row's Book link append `?service=<id>` when the booking target is the platform's own `/book` page; partner links and `#contact` are left alone.",
+        "section": "layout"
+      },
+      {
+        "name": "The Light Not Lift Rule",
+        "body": "No cards, drop shadows or floating panels. Anything that glows is the candle; everything else separates by ground or hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give a new section a step in the Falling Light order and pass it through `Section` so it falls from the ground above and tells the header its tone.",
+      "**Do** compute text colour for every owner-supplied ground with `textOn`; never set ink or cream against an owner colour by hand.",
+      "**Do** keep the candle to light: flame, live dot, focus, selection, stars, the close's glow and evening button fills.",
+      "**Do** set every duration, price, time and fact in tabular, lining figures.",
+      "**Do** set headlines through `--hm-display*` so the owner's font choice applies.",
+      "**Do** carry the chosen treatment into booking with `bookWith` (`?service=`) on any new Book link.",
+      "**Do** use the ink-with-flame Book button on day grounds and the candle Book button on evening grounds.",
+      "**Do** frame owner photos at a fixed aspect over oak."
+    ],
+    "donts": [
+      "**Don't** blend a gradient across a step where text flips between ink and cream.",
+      "**Don't** add cards, boxes or drop shadows; separate by ground or hairline.",
+      "**Don't** introduce a second saturated colour or use the candle as a ground or body text.",
+      "**Don't** round photo frames or rows; only buttons and round controls are pills.",
+      "**Don't** add a fixed bottom booking bar.",
+      "**Don't** add template-only content fields; everything comes from the shared site-content schema."
+    ]
+  }
+}

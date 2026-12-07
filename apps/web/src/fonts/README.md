@@ -16,17 +16,17 @@ the weight range in the file name.
 | File | Family | Used by |
 | --- | --- | --- |
 | `manrope-latin-400-800` | Manrope v23 | Marketing pages |
-| `instrument-serif-latin-400` (+ `-italic`) | Instrument Serif v5 | Marketing pages, Hair Studio |
+| `instrument-serif-latin-400` (+ `-italic`) | Instrument Serif v5 | Marketing pages, Hair Studio, Heavenly Massage |
 | `inter-latin-400-600` | Inter v20 | Hair Studio, Salon |
-| `montserrat-latin-400-600` | Montserrat v31 | Luxe, Heavenly Massage |
-| `playfair-display-latin-400-600` (+ `-italic`) | Playfair Display v40 | Luxe, Heavenly Massage |
+| `montserrat-latin-400-600` | Montserrat v31 | Luxe |
+| `playfair-display-latin-400-600` (+ `-italic`) | Playfair Display v40 | Luxe |
 | `gloock-latin-400` | Gloock v8 | Atelier |
 | `archivo-latin-100-900` | Archivo v25 (width axis 62–125%) | Atelier |
 | `familjen-grotesk-latin-400-700` | Familjen Grotesk v11 | Exhibit |
 | `fragment-mono-latin-400` | Fragment Mono v6 | Exhibit |
 | `young-serif-latin-400` | Young Serif v2 | Lido |
 | `shrikhand-latin-400` | Shrikhand v17 | Lido |
-| `figtree-latin-300-900` | Figtree v9 | Lido |
+| `figtree-latin-300-900` | Figtree v9 | Lido, Heavenly Massage |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 
