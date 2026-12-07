@@ -341,5 +341,26 @@ await as("authenticated", A, async () => {
 const badSlug = await rejects(() => db.query(`insert into public.businesses (owner_id, name, slug) values ('${A}', 'X', 'dashboard')`));
 check("reserved slugs are rejected", Boolean(badSlug));
 
+const statusType = await db.query(
+  "select udt_name from information_schema.columns where table_schema = 'public' and table_name = 'businesses' and column_name = 'status'");
+check("business status is the business_status enum", statusType.rows[0]?.udt_name === "business_status", statusType.rows[0]?.udt_name);
+const badStatus = await rejects(() => db.query(`update public.businesses set status = 'archived' where slug = 'salon-a'`));
+check("an unknown business status is rejected", Boolean(badStatus));
+
+{
+  // The rollback goes back to text, and the migration applies again after it.
+  const enumFile = "20261207160000_business_status_enum";
+  const down = readFileSync(new URL(`../rollbacks/${enumFile}.down.sql`, import.meta.url), "utf8");
+  const up = readFileSync(new URL(`${enumFile}.sql`, migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const afterDown = await db.query(
+    "select data_type from information_schema.columns where table_schema = 'public' and table_name = 'businesses' and column_name = 'status'");
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the business status rollback restores text", !downFailed && afterDown.rows[0]?.data_type === "text", downFailed ?? afterDown.rows[0]?.data_type);
+  check("the business status migration reapplies after its rollback", !upFailed, upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

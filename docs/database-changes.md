@@ -1,3 +1,31 @@
+## Staging only · `20261207160000_business_status_enum`
+
+**What:** convenience. `public.businesses.status` changes from `text` plus
+`businesses_status_check` to a new enum, `public.business_status`
+(`draft`, `live`, `paused`), so Supabase's table editor shows a dropdown.
+The values and the default (`draft`) are unchanged. Postgres won't change
+a column's type while a policy reads it, so the seven read policies that
+compare status (`businesses_read`, `opening_hours_read`,
+`service_categories_read`, `services_read`, `staff_read`,
+`staff_services_read`, `products_read`) are dropped and recreated with
+identical rules. No app code changes: PostgREST turns the strings into the
+enum.
+
+**File:** `supabase/migrations/20261207160000_business_status_enum.sql`
+(sha256 `a97b3964…7a01e3dfb`).
+**Undo:** `supabase/rollbacks/20261207160000_business_status_enum.down.sql`
+(no code revert needed). `npm run test:db` checks the round trip.
+**Order:** any time. The code works the same before and after.
+**Pre-check for production:** `select status, count(*) from
+public.businesses group by status` returns only the three values, and all
+seven policies exist (`products_read` comes from `retail_products`).
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Text with `businesses_status_check`; 1 business (`live`); history ended at `appointment_buffers_in_constraint`; no other session had applied it | Not applied. 2 businesses, both `draft` (7 Dec 23:14 UTC) |
+| Applied | 7 Dec 2026 23:18 UTC, history version `20261207231844`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
+| Verified | Column is `business_status`, default `'draft'::business_status`; old check gone; all 7 policies present; `anon` still sees 1 business, 25 services and 1 staff (same as before); setting `archived` is rejected; `anon` keeps its column grant on `status`; security advisor unchanged | |
+
 ## Staging only · `20261207140000_appointment_buffers_in_constraint`
 
 **What:** booking reliability. Adds `buffer_minutes` and `blocked_until` to
