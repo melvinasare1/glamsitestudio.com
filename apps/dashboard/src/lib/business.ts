@@ -1,6 +1,13 @@
 import { unstable_noStore as noStore } from "next/cache";
 import { redirect } from "next/navigation";
-import { billingFromRow, businessFromRow, emailNotificationSettingsFromRow, emailUsageFromRow } from "@glamsite/shared/mappers";
+import {
+  BUSINESS_COLUMNS,
+  billingFromRow,
+  businessFromRow,
+  emailNotificationSettingsFromRow,
+  emailUsageFromRow,
+} from "@glamsite/shared/mappers";
+import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { isSupabaseConfigured } from "@glamsite/shared/supabase/env";
 import { createClient } from "@glamsite/shared/supabase/server";
 import type { Business, BusinessBilling, EmailNotificationSettings, EmailUsage, OwnerUser } from "@glamsite/shared/types";
@@ -34,7 +41,7 @@ export async function getDashboardSession(): Promise<DashboardSession | null> {
 
   const { data: row, error } = await supabase
     .from("businesses")
-    .select("*")
+    .select(BUSINESS_COLUMNS)
     .eq("owner_id", user.id)
     .order("created_at")
     .limit(1)
@@ -60,13 +67,38 @@ export async function getDashboardSession(): Promise<DashboardSession | null> {
     emailUsage = usageRow ? emailUsageFromRow(usageRow) : null;
   }
 
+  const business = row ? businessFromRow(row) : null;
+  if (business) business.previewToken = await ownPreviewToken(business.id, user.id);
+
   return {
     user: { id: user.id, email: user.email ?? null },
-    business: row ? businessFromRow(row) : null,
+    business,
     billing,
     emailNotificationSettings,
     emailUsage,
   };
+}
+
+/**
+ * The owner's draft-preview token. Owners can't select preview_token with
+ * their own key (it's hidden from anon and authenticated so it isn't readable
+ * for every live business), so read it with the service role, scoped to this
+ * business and this owner.
+ */
+async function ownPreviewToken(businessId: string, ownerId: string): Promise<string> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("businesses")
+      .select("preview_token")
+      .eq("id", businessId)
+      .eq("owner_id", ownerId)
+      .maybeSingle();
+    if (error) console.error("[dashboard] preview token lookup failed", error.message);
+    return typeof data?.preview_token === "string" ? data.preview_token : "";
+  } catch (err) {
+    console.error("[dashboard] service role missing", err);
+    return "";
+  }
 }
 
 /**
@@ -101,7 +133,7 @@ export async function ownerContext(): Promise<
 
   const { data: row } = await supabase
     .from("businesses")
-    .select("*")
+    .select(BUSINESS_COLUMNS)
     .eq("owner_id", user.id)
     .order("created_at")
     .limit(1)
