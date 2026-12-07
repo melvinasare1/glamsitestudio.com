@@ -1,3 +1,29 @@
+## Staging only · `20261207140000_appointment_buffers_in_constraint`
+
+**What:** booking reliability. Adds `buffer_minutes` and `blocked_until` to
+`public.appointments`, and a trigger that fills the buffer from the service
+when an insert doesn't give one and keeps `blocked_until = ends_at + buffer`.
+It rebuilds `appointments_no_double_booking` over `[starts_at, blocked_until)`
+for `pending`, `confirmed` and `late`. Before, the rule was bare
+`[starts_at, ends_at)` for `pending` and `confirmed`. See
+`docs/booking-reliability-audit.md`.
+
+**File:** `supabase/migrations/20261207140000_appointment_buffers_in_constraint.sql`
+(sha256 `8e11d3e4…0bba2f`, same as commit `6131743`).
+**Undo:** `supabase/rollbacks/20261207140000_appointment_buffers_in_constraint.down.sql`.
+Revert the application code first: it reads `blocked_until`.
+**Order:** apply before the code is deployed. The current code keeps
+working with it, because the trigger fills the buffer on its inserts.
+**Pre-check:** the query in `docs/booking-reliability-audit.md`. Any
+"running late" appointment that already overlaps a live booking stops the
+migration.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Old rule; columns absent; 5 appointments (2 live); pre-check returned 0 rows; history ended at `hide_private_business_columns` | Not applied. Run the pre-check, then apply before merging the PR |
+| Applied | 7 Dec 2026 11:50 UTC, history version `20261207115030`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
+| Verified | New rule present; both columns NOT NULL; trigger present (not security definer); all 5 rows backfilled with `blocked_until` correct. Real concurrency, from parallel REST requests on separate connections: 20 simultaneous bookings for one person and time gave 1 success and 19 `23P01`; 10 simultaneous buffer-clash pairs had exactly 1 winner each (5 early, 5 late, within 0.32 s). Rolled-back SQL checks: pending and late hold the slot; cancelled releases it; reinstating over a newer booking is refused; a booking inside a buffer is refused; moving into a buffer is refused; `blocked_until` can't be forged. All test rows (14 appointments, 1 hidden service, dated 2099) were deleted; 5 appointments remain. Security advisor unchanged | |
+
 ## Staging only · `20261207120000_hide_private_business_columns`
 
 **What:** security fix. `anon` and `authenticated` could select every column
