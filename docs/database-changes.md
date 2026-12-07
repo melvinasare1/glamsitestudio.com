@@ -1,17 +1,19 @@
-## Not yet applied · `20261201230000_lido_template`
+## Applied · `20261201230000_lido_template`
 
 **What:** adds the `lido` row to `public.templates` (position 7), allowing
 businesses to select the Lido (café-shopfront one-page hair salon) template.
-Additive; no existing rows or business content are changed. Until it is
-applied, `/demo/lido` works but a business can't save Lido as its template.
+Additive; no existing rows or business content are changed.
 
-**File:** `supabase/migrations/20261201230000_lido_template.sql`.
+**File:** `supabase/migrations/20261201230000_lido_template.sql`
+(sha256 `b43b20bd…07bc3`, same as `main` at `37b33b4`).
 **Undo:** `supabase/rollbacks/20261201230000_lido_template.down.sql`.
 Revert the application code first.
 
-| | Staging | Production |
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Applied | Not yet | Not yet |
+| Before | Row absent; templates luxe, salon, barber, heavenly-massage, hair-studio, atelier, exhibit (positions 0–6); history ended at `20261201190000_exhibit_template` | Same seven templates; same history end |
+| Applied | 7 Dec 2026 07:06 UTC, history version `20261207070645`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 7 Dec 2026 07:06 UTC, history version `20261207070654`, same way, after staging verified |
+| Verified | `lido` present at position 7, `is_active` true, 8 templates; Supabase history ends at `20261201230000_lido_template` | Same checks |
 
 ## Applied · `20261201190000_exhibit_template`
 
