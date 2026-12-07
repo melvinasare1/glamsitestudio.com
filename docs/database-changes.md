@@ -1,3 +1,21 @@
+## Staging only · `20261207100000_billing_interval_and_cancellation`
+
+**What:** yearly billing and the cancel flow. Adds `billing_interval`
+(default `'month'`), `cancel_at_period_end` (default false) and
+`retention_offer_used_at` to `public.business_billing`, and a new
+`public.cancellation_feedback` table (RLS on, no policies, service role
+only, like `leads`). Additive; existing rows get the defaults.
+
+**File:** `supabase/migrations/20261207100000_billing_interval_and_cancellation.sql`.
+**Undo:** `supabase/rollbacks/20261207100000_billing_interval_and_cancellation.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Columns and table absent; 1 `business_billing` row; history ended at `20261201230000_lido_template` | Not applied. Apply after the branch is tested against Stripe test mode on staging and merged |
+| Applied | 7 Dec 2026 08:23 UTC, history version `20261207082301`, by Claude through the Supabase connection, from the repo file as-is | |
+| Verified | 3 new columns present and readable by `authenticated`; `cancellation_feedback` exists; security advisor shows only the intended "RLS on, no policy" note for it, `leads` and `rate_limits` | |
+
 ## Applied · `20261201230000_lido_template`
 
 **What:** adds the `lido` row to `public.templates` (position 7), allowing

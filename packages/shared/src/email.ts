@@ -402,3 +402,34 @@ export function doneForYouCallEmail(d: DoneForYouCallDetails): Rendered {
     text: `Done-for-you call booked\n\n${table.text}`,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Cancellation feedback
+// ---------------------------------------------------------------------------
+
+export type CancellationFeedbackDetails = {
+  businessName: string;
+  ownerEmail: string;
+  plan: string;
+  reason: string;
+  comment: string;
+  /** What happened: "Cancelled (ends 7 Jan 2027)" or "Took the 50% offer and stayed". */
+  outcome: string;
+};
+
+/** To our support inbox whenever an owner finishes the cancel flow, either way. */
+export function cancellationFeedbackStaffEmail(d: CancellationFeedbackDetails): Rendered {
+  const table = rows([
+    ["Business", d.businessName],
+    ["Owner", d.ownerEmail],
+    ["Plan", d.plan],
+    ["Reason", d.reason],
+    ["Comment", d.comment || "(none)"],
+    ["Outcome", d.outcome],
+  ]);
+  return {
+    subject: `Cancel flow: ${d.businessName} (${d.outcome})`,
+    html: layout("Cancel flow finished", "An owner went through the cancel flow.", table.html),
+    text: `Cancel flow finished\n\n${table.text}`,
+  };
+}

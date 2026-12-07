@@ -1,7 +1,14 @@
 // Unit tests for hosting-tier / platform-fee rules. Run with `npm run test:unit`.
 import { strict as assert } from "node:assert";
 import { afterEach, test } from "node:test";
-import { platformFeeCents } from "../src/billing.ts";
+import {
+  bookingAddonPriceCents,
+  hostingPriceCents,
+  isCancelReason,
+  platformFeeCents,
+  referredBusinessMonthlySpendCents,
+  retentionOfferAvailable,
+} from "../src/billing.ts";
 
 afterEach(() => {
   delete process.env.PLATFORM_FEE_BPS;
@@ -26,4 +33,35 @@ test("platformFeeCents reads the rate from the environment without a redeploy", 
 test("platformFeeCents is zero for a zero amount", () => {
   delete process.env.PLATFORM_FEE_BPS;
   assert.equal(platformFeeCents(0), 0);
+});
+
+test("yearly hosting is ten months' price", () => {
+  assert.equal(hostingPriceCents("basic", "month"), 2200);
+  assert.equal(hostingPriceCents("basic", "year"), 22000);
+  assert.equal(hostingPriceCents("premium", "year"), 89000);
+  assert.equal(bookingAddonPriceCents("year"), 10000);
+});
+
+test("yearly referral spend is spread across twelve months", () => {
+  const billing = {
+    hostingTier: "basic",
+    billingInterval: "year",
+    subscriptionStatus: "active",
+    bookingAddon: false,
+  } as Parameters<typeof referredBusinessMonthlySpendCents>[0];
+  assert.equal(referredBusinessMonthlySpendCents(billing), Math.round(22000 / 12));
+  assert.equal(referredBusinessMonthlySpendCents({ ...billing, billingInterval: "month" }), 2200);
+});
+
+test("the retention offer is monthly-only and once", () => {
+  const billing = {
+    billingInterval: "month",
+    retentionOfferUsedAt: null,
+    cancelAtPeriodEnd: false,
+  } as Parameters<typeof retentionOfferAvailable>[0];
+  assert.equal(retentionOfferAvailable(billing), true);
+  assert.equal(retentionOfferAvailable({ ...billing, billingInterval: "year" }), false);
+  assert.equal(retentionOfferAvailable({ ...billing, retentionOfferUsedAt: "2026-12-07T00:00:00Z" }), false);
+  assert.equal(isCancelReason("too_expensive"), true);
+  assert.equal(isCancelReason("bored"), false);
 });

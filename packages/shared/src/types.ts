@@ -55,11 +55,19 @@ export type SubscriptionStatus =
 
 export type HostingTier = "basic" | "popular" | "premium";
 
+/** How often the hosting subscription bills. Yearly is ten months' price (two months free). */
+export type BillingInterval = "month" | "year";
+
 export type BusinessBilling = {
   businessId: string;
   designService: "diy" | "done_for_you";
   hostingTier: HostingTier;
+  billingInterval: BillingInterval;
   subscriptionStatus: SubscriptionStatus;
+  /** The owner cancelled; the plan runs to currentPeriodEnd, then ends. */
+  cancelAtPeriodEnd: boolean;
+  /** When the one-time "stay" offer from the cancel flow was taken, if ever. */
+  retentionOfferUsedAt: string | null;
   bookingAddon: boolean;
   stripeBookingAddonItemId: string | null;
   currentPeriodEnd: string | null;
