@@ -80,11 +80,11 @@ and payment is required for exactly one thing — launching the site:
       `price_data` (`packages/shared/src/stripe.ts`)
 - [x] First-month hosting for $1: a Stripe coupon per hosting tier price,
       duration once, auto-created on first use (`getOrCreateFirstMonthCoupon`)
-- [x] Sign-up is email-only: `startSignup` (`apps/dashboard/src/app/signup/actions.ts`)
-      creates the login and an empty draft business instantly — no Stripe
-      involved, no plan choice — and signs the owner straight into the
-      dashboard (an admin-generated magic link, redeemed server-side, so
-      there's no "check your email" step)
+- [x] Sign-up is email-only: `sendSignInCode` (`apps/dashboard/src/lib/sign-in-code.ts`)
+      emails a sign-in code, and `verifySignInCode` signs the owner in and
+      creates an empty draft business — no Stripe involved, no plan choice.
+      The same code signs owners in from the log-in page; a password is
+      optional (set one with "Set or reset password")
 - [x] Everything in the dashboard (content, services, team, hours, booking
       settings) is open immediately, with no payment check — launching the
       site is the only gated action

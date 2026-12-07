@@ -5,8 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AUTH_INPUT_CLASS, AuthFrame } from "@/components/auth-frame";
 import { PasswordInput } from "@/components/password-input";
+import { SignInCodeForm } from "@/components/sign-in-code-form";
+import { sendSignInCode } from "@/lib/sign-in-code";
 import { createClient } from "@glamsite/shared/supabase/client";
 import { requestPasswordReset } from "./actions";
+
+/**
+ * Two ways in: a code emailed to the owner (the default, since
+ * sign-up never asks for a password), or a password they've set with
+ * "Set or reset password".
+ */
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,6 +23,27 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [usePassword, setUsePassword] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+
+  async function handleSendCode(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    setLoading(true);
+    try {
+      const result = await sendSignInCode(email);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setCodeSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send a code.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,7 +82,7 @@ export default function LoginPage() {
     setNotice(null);
     const trimmed = email.trim();
     if (!trimmed) {
-      setError("Enter your email first, then reset your password.");
+      setError("Enter your email first, then we'll send you a link to set a password.");
       return;
     }
 
@@ -72,14 +101,18 @@ export default function LoginPage() {
     }
   }
 
+  if (codeSent) {
+    return <SignInCodeForm email={email.trim()} onBack={() => setCodeSent(false)} />;
+  }
+
   return (
     <AuthFrame
       kicker="Glam Site Studios"
       title="Log in to your dashboard"
-      description="Log in to edit your website."
+      description="We'll email you a code to log in, or use your password if you've set one."
     >
       <form
-        onSubmit={handleSubmit}
+        onSubmit={usePassword ? handleSubmit : handleSendCode}
         className="mt-8 space-y-5 rounded-2xl border border-black/8 bg-white p-6 shadow-card"
       >
         <label className="block">
@@ -95,20 +128,22 @@ export default function LoginPage() {
           />
         </label>
 
-        <div>
-          <label className="block">
-            <span className="text-sm font-medium">Password</span>
-            <PasswordInput name="password" required autoComplete="current-password" />
-          </label>
-          <button
-            type="button"
-            onClick={handleResetPassword}
-            disabled={loading || resetting}
-            className="mt-2 text-sm font-medium text-navy hover:underline disabled:opacity-50"
-          >
-            {resetting ? "Sending reset email…" : "Reset password"}
-          </button>
-        </div>
+        {usePassword ? (
+          <div>
+            <label className="block">
+              <span className="text-sm font-medium">Password</span>
+              <PasswordInput name="password" required autoComplete="current-password" />
+            </label>
+            <button
+              type="button"
+              onClick={handleResetPassword}
+              disabled={loading || resetting}
+              className="mt-2 text-sm font-medium text-navy hover:underline disabled:opacity-50"
+            >
+              {resetting ? "Sending the link…" : "Set or reset password"}
+            </button>
+          </div>
+        ) : null}
 
         {error ? <p className="text-sm text-delta-down">{error}</p> : null}
         {notice ? <p className="text-sm text-delta-up">{notice}</p> : null}
@@ -118,7 +153,19 @@ export default function LoginPage() {
           disabled={loading || resetting}
           className="w-full rounded-full bg-navy px-6 py-2.5 text-sm font-medium text-white transition hover:bg-navy/90 disabled:opacity-50"
         >
-          {loading ? "Logging in…" : "Log in"}
+          {usePassword ? (loading ? "Logging in…" : "Log in") : loading ? "Sending your code…" : "Email me a code"}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setUsePassword(!usePassword);
+            setError(null);
+            setNotice(null);
+          }}
+          className="w-full text-sm font-medium text-navy hover:underline"
+        >
+          {usePassword ? "Email me a code instead" : "Use a password instead"}
         </button>
       </form>
 

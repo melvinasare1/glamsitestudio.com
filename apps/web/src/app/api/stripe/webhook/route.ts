@@ -17,7 +17,7 @@ import { confirmBookingPayment } from "@/lib/booking";
 import { confirmOrderPayment } from "@/lib/shop";
 
 /**
- * Sign-up (apps/dashboard/src/app/signup/actions.ts) creates the business
+ * Sign-up (apps/dashboard/src/lib/sign-in-code.ts) creates the business
  * directly, with no payment involved. The Checkout flows that land here for
  * a business are "launch" — the $1 first month of hosting that
  * makes a draft site public (apps/dashboard/src/app/(owner)/billing/actions.ts

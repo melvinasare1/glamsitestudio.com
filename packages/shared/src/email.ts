@@ -122,15 +122,15 @@ export function signInCodeEmail(code: string): Rendered {
  */
 export function passwordResetEmail(href: string): Rendered {
   return {
-    subject: "Reset your Glam Site Studios password",
+    subject: "Set your Glam Site Studios password",
     html: layout(
-      "Reset your password",
-      "Use the button below to choose a new password. The link works once and expires soon.",
+      "Set your password",
+      "Use the button below to choose a password for logging in. The link works once and expires soon.",
       "",
-      { label: "Choose a new password", href },
-      "If you didn't request this, you can ignore this email — your password won't change."
+      { label: "Choose a password", href },
+      "If you didn't request this, you can ignore this email — nothing will change."
     ),
-    text: `Reset your Glam Site Studios password\n\n${href}\n\nIf you didn't request this, you can ignore this email.`,
+    text: `Set your Glam Site Studios password\n\n${href}\n\nIf you didn't request this, you can ignore this email.`,
   };
 }
 

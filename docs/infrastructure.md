@@ -39,11 +39,11 @@ Setup for each project:
 3. Auth → URL configuration: site URL = the dashboard URL; add redirect URLs
    for `/auth/callback` on the dashboard domain (and `localhost:3001` on
    staging).
-4. Auth → SMTP: not required. Every auth email the app sends (sign-up's
-   sign-in link, password reset) is generated server-side with
+4. Auth → SMTP: not required. Every auth email the app sends (the sign-in
+   code, password reset) is generated server-side with
    `admin.auth.admin.generateLink()` and emailed ourselves through Resend's
    HTTP API (`packages/shared/src/email.ts`), not Supabase's own mailer —
-   see `apps/dashboard/src/app/signup/actions.ts` and `login/actions.ts`.
+   see `apps/dashboard/src/lib/sign-in-code.ts` and `login/actions.ts`.
    Supabase's built-in email only reaches project team members, which is
    exactly why this app never relies on it.
 5. Run the security and performance advisors and fix anything flagged.
@@ -96,7 +96,7 @@ removed with MoMo billing in stage 2.
 - Test mode on Preview and Development, live mode on Production only.
 - No Products or Prices to create by hand: the dashboard's Checkout Session
   builds line items inline with `price_data` (see
-  `packages/shared/src/stripe.ts` and `apps/dashboard/src/app/signup/actions.ts`).
+  `packages/shared/src/stripe.ts` and `apps/dashboard/src/app/(owner)/billing/actions.ts`).
 - Hosting, recurring monthly, chosen at sign-up: Basic $15, Popular $30,
   Premium $60 (`HOSTING_TIER_PRICE_CENTS` in `packages/shared/src/billing.ts`,
   also the source for each tier's email quota). Done-for-you setup is a $99
