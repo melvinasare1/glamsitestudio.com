@@ -117,7 +117,7 @@ export default async function BillingPage({ searchParams }: Props) {
           <PlanPicker
             currentTier={hostingTier}
             currentInterval={billingInterval}
-            currency="usd"
+            currency="USD"
             launched={launched}
             locked={cancelling}
           />
@@ -141,7 +141,7 @@ export default async function BillingPage({ searchParams }: Props) {
           </div>
           {billing && hasLegacyBookingAddonCharge(billing) ? (
             <div className="mt-5 rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-              You&apos;re still paying the old {formatMoney(bookingAddonPriceCents(billingInterval), "usd")}
+              You&apos;re still paying the old {formatMoney(bookingAddonPriceCents(billingInterval), "USD")}
               {intervalSuffix(billingInterval)} booking add-on. Booking is now included in your plan, so you can remove
               that charge. Stripe credits the unused part on your next invoice, and booking stays on.
               <div className="mt-3">
