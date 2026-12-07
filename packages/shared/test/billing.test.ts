@@ -48,6 +48,7 @@ test("yearly referral spend is spread across twelve months", () => {
     billingInterval: "year",
     subscriptionStatus: "active",
     bookingAddon: false,
+    stripeBookingAddonItemId: null,
   } as Parameters<typeof referredBusinessMonthlySpendCents>[0];
   assert.equal(referredBusinessMonthlySpendCents(billing), Math.round(22000 / 12));
   assert.equal(referredBusinessMonthlySpendCents({ ...billing, billingInterval: "month" }), 2200);

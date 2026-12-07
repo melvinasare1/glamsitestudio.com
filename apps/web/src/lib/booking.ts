@@ -29,7 +29,12 @@ import {
   type BusyPeriod,
   type Slot,
 } from "@glamsite/shared/booking";
-import { canSendWithinQuota, isEmailTypeEnabled, monthlyEmailQuota, platformFeeCents } from "@glamsite/shared/billing";
+import {
+  bookingPaymentIntentData,
+  canSendWithinQuota,
+  isEmailTypeEnabled,
+  monthlyEmailQuota,
+} from "@glamsite/shared/billing";
 import { canBookOnline, siteLink } from "@glamsite/shared/domain";
 import {
   clientBookingEmail,
@@ -684,10 +689,7 @@ export async function createBooking(site: BookingSite, request: BookingRequest):
               quantity: 1,
             },
           ],
-          payment_intent_data: {
-            application_fee_amount: platformFeeCents(finalAmountCents as number),
-            transfer_data: { destination: connectAccountId as string },
-          },
+          payment_intent_data: bookingPaymentIntentData(finalAmountCents as number, connectAccountId as string),
           metadata: { appointmentId: data.id, finalStatus },
           // session_id lets the appointment page confirm the payment itself
           // on first load instead of only trusting the webhook's timing

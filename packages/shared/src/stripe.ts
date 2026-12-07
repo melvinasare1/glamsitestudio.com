@@ -76,6 +76,10 @@ export async function getOrCreateHostingProduct(stripe: Stripe): Promise<Stripe.
 const BOOKING_ADDON_PRODUCT_ID = "glamsite-booking-addon";
 
 /**
+ * LEGACY: the booking add-on is no longer sold (booking is included in every
+ * plan). Still used to re-price an existing add-on item when its owner
+ * switches billing interval.
+ *
  * A single persistent Stripe Product for the booking add-on, same reason as
  * getOrCreateHostingProduct: subscription item create/update needs a real
  * product id, not Checkout's inline product_data.

@@ -9,7 +9,7 @@ import { BrowserFrame } from "./DeviceFrames";
  * sections, setup checklist, account manager and messages panels.
  */
 
-type Part = { icon: typeof Globe; title: string; body: string; addon?: boolean };
+type Part = { icon: typeof Globe; title: string; body: string };
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -23,13 +23,11 @@ const LEFT: Part[] = [
     icon: CalendarDays,
     title: "Online booking",
     body: "Services, staff and real availability, with deposits or full payment through your own Stripe account.",
-    addon: true,
   },
   {
     icon: Contact,
     title: "Customers",
     body: "Everyone who books is added to your client list automatically. No sign-up needed from them.",
-    addon: true,
   },
 ];
 
@@ -43,7 +41,6 @@ const RIGHT: Part[] = [
     icon: Sparkles,
     title: "Marketing",
     body: "Discount codes, and referral links that reward clients with a code when a friend books.",
-    addon: true,
   },
   {
     icon: MessageCircle,
@@ -63,9 +60,6 @@ function PartItem({ part }: { part: Part }) {
         <h3 className="text-lg font-extrabold tracking-[-0.03em]">{part.title}</h3>
       </div>
       <p className="mt-2.5 text-[15px] leading-relaxed text-smoke">{part.body}</p>
-      {part.addon ? (
-        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-lacquer">With the booking add-on</p>
-      ) : null}
     </li>
   );
 }

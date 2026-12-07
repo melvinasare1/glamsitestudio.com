@@ -68,7 +68,12 @@ export type BusinessBilling = {
   cancelAtPeriodEnd: boolean;
   /** When the one-time "stay" offer from the cancel flow was taken, if ever. */
   retentionOfferUsedAt: string | null;
+  /**
+   * LEGACY. Booking is included in every plan; this no longer gates
+   * anything. Kept so old rows and the grandfather migration still map.
+   */
   bookingAddon: boolean;
+  /** LEGACY. Set only while an owner still pays the old booking add-on as its own Stripe subscription item. */
   stripeBookingAddonItemId: string | null;
   currentPeriodEnd: string | null;
   stripeCustomerId: string | null;

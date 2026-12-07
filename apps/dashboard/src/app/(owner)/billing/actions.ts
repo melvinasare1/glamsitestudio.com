@@ -6,6 +6,7 @@ import {
   bookingAddonPriceCents,
   CANCEL_REASONS,
   canCustomizeEmailToggles,
+  hasLegacyBookingAddonCharge,
   HOSTING_TIER_LABEL,
   HOSTING_TIERS,
   hostingPriceCents,
@@ -222,93 +223,45 @@ export async function changeHostingTier(tier: HostingTier): Promise<ActionResult
 }
 
 /**
- * Turns on the paid booking add-on (docs/follow-ups.md: booking used to be
- * free for any owner; this is what gates it, via a second item on the
- * existing hosting subscription). Requires an active subscription — booking
- * (apps/dashboard/src/app/(owner)/booking/actions.ts saveBooking) refuses
- * "glamsite" mode until business_billing.booking_addon is true.
+ * Booking used to be a paid add-on: a second item on the hosting
+ * subscription (stripe_booking_addon_item_id). It's now included in every
+ * plan and can't be bought any more. An owner who still has that item can
+ * remove it here; Stripe credits the unused part of the period on their next
+ * invoice. Owner-initiated on purpose: we never change a live subscription
+ * without them asking (docs/follow-ups.md). Booking itself stays on either
+ * way -- it isn't gated on this any more.
  */
-export async function enableBookingAddon(): Promise<ActionResult> {
+export async function removeLegacyBookingAddon(): Promise<ActionResult> {
   const ctx = await ownerContext();
   if (!ctx.ok) return ctx;
 
-  const { data: billingRow } = await ctx.supabase
-    .from("business_billing")
-    .select("*")
-    .eq("business_id", ctx.business.id)
-    .maybeSingle();
-  if (!billingRow) return fail("Launch your site first, then add booking.");
-  const billing = billingFromRow(billingRow);
-  if (billing.bookingAddon) return done();
-
-  const launched = billing.subscriptionStatus === "active" || billing.subscriptionStatus === "trialing";
-  if (!launched || !billing.stripeSubscriptionId) return fail("Launch your site first, then add booking.");
+  const billing = await loadBilling(ctx.supabase, ctx.business.id);
+  if (!billing || !hasLegacyBookingAddonCharge(billing)) return done();
 
   try {
-    const stripe = getStripe();
-    const product = await getOrCreateBookingAddonProduct(stripe);
-    const item = await stripe.subscriptionItems.create({
-      subscription: billing.stripeSubscriptionId,
-      price_data: {
-        currency: "usd",
-        product: product.id,
-        unit_amount: bookingAddonPriceCents(billing.billingInterval),
-        recurring: { interval: billing.billingInterval },
-      },
+    await getStripe().subscriptionItems.del(billing.stripeBookingAddonItemId!, {
       proration_behavior: "create_prorations",
     });
-
-    const admin = createAdminClient();
-    const { error } = await admin
-      .from("business_billing")
-      .update({ booking_addon: true, stripe_booking_addon_item_id: item.id })
-      .eq("business_id", ctx.business.id);
-    if (error) return dbError("enable booking add-on", error);
   } catch (error) {
-    console.error("[billing] enable booking add-on failed", error);
-    return { ok: false, error: stripeErrorMessage(error, "Couldn't add booking. Try again.") };
-  }
-
-  revalidatePath("/billing");
-  revalidatePath("/booking");
-  return { ok: true };
-}
-
-/** Removes the booking add-on's subscription item; saveBooking already moves booking_mode off "glamsite" itself. */
-export async function disableBookingAddon(): Promise<ActionResult> {
-  const ctx = await ownerContext();
-  if (!ctx.ok) return ctx;
-
-  const { data: billingRow } = await ctx.supabase
-    .from("business_billing")
-    .select("*")
-    .eq("business_id", ctx.business.id)
-    .maybeSingle();
-  if (!billingRow) return fail("Nothing to change.");
-  const billing = billingFromRow(billingRow);
-  if (!billing.bookingAddon) return done();
-
-  try {
-    if (billing.stripeBookingAddonItemId) {
-      await getStripe().subscriptionItems.del(billing.stripeBookingAddonItemId, {
-        proration_behavior: "create_prorations",
-      });
+    // Already gone on Stripe (e.g. removed in the billing portal): just tidy our record.
+    if (!isMissingResource(error)) {
+      console.error("[billing] remove legacy booking add-on failed", error);
+      return { ok: false, error: stripeErrorMessage(error, "Couldn't remove the old booking charge. Try again.") };
     }
-  } catch (error) {
-    console.error("[billing] disable booking add-on failed", error);
-    return { ok: false, error: stripeErrorMessage(error, "Couldn't remove booking. Try again.") };
   }
 
-  const admin = createAdminClient();
-  const { error } = await admin
+  const { error } = await createAdminClient()
     .from("business_billing")
     .update({ booking_addon: false, stripe_booking_addon_item_id: null })
     .eq("business_id", ctx.business.id);
-  if (error) return dbError("disable booking add-on", error);
+  if (error) return dbError("remove legacy booking add-on", error);
 
   revalidatePath("/billing");
-  revalidatePath("/booking");
   return { ok: true };
+}
+
+function isMissingResource(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === "resource_missing";
 }
 
 export async function createBillingPortalSession(): Promise<PortalResult> {
@@ -496,6 +449,7 @@ export async function changeBillingInterval(interval: BillingInterval): Promise<
       ]);
       const items = [];
       for (const item of subscription.items.data) {
+        // A legacy booking add-on item (no longer sold) moves interval with the plan.
         const isAddon = item.id === billing.stripeBookingAddonItemId;
         const product = isAddon ? await getOrCreateBookingAddonProduct(stripe) : hostingProduct;
         items.push({
