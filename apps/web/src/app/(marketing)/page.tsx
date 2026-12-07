@@ -42,11 +42,11 @@ const HELP_WITH = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is Glam Site Studios?",
-    a: "A website platform made for hair and beauty businesses. You choose a designer template, add your services, prices, photos and team, and publish. You can add our own online booking, and run your website, appointments and clients from one dashboard.",
+    a: "A website platform made for hair and beauty businesses. You choose a designer template, add your services, prices, photos and team, and publish. Online booking is built in on every plan, and you run your website, appointments and clients from one dashboard.",
   },
   {
     q: "What do I get for $1?",
-    a: "Your first month of hosting on whichever plan you choose: Starter, Studio or Signature. Building your site is free; you pay the $1 when you launch it. The $1 covers the plan, not the optional booking add-on.",
+    a: "Your first month of hosting on whichever plan you choose: Starter, Studio or Signature. Building your site is free; you pay the $1 when you launch it. Online booking is included.",
   },
   {
     q: "What happens after my first month?",
@@ -70,7 +70,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can my clients book appointments online?",
-    a: "Yes, with the Glam Site booking add-on ($10 a month on any plan). Clients choose a service, a person or anyone available, and a real free time on your website. You can take a deposit or full payment through your own Stripe account, and manage every appointment from your dashboard.",
+    a: "Yes. Glam Site booking is included in every plan, with no add-on to buy. Clients choose a service, a person or anyone available, and a real free time on your website. You can take a deposit or full payment through your own Stripe account, and manage every appointment from your dashboard. A 1% platform fee applies to booking payments taken online.",
   },
   {
     q: "Can I use my own domain?",
@@ -88,10 +88,7 @@ const FAQS: { q: string; a: string }[] = [
     q: "Will someone help me get started?",
     a: "Yes. Every customer has a dedicated account manager you can message from your dashboard, from setting up your site to connecting your domain and getting booking running.",
   },
-  {
-    q: "Can I keep using another booking app?",
-    a: "Yes. If you already use Fresha, Booksy, Acuity or similar, add your booking link and every Book button on your site goes there. It's free on every plan, and you can switch to Glam Site booking whenever you're ready.",
-  },
+
 ];
 
 /**
@@ -267,8 +264,7 @@ export default function HomePage() {
           <BookingShowcase dates={dates} />
           <div className="mt-16 flex flex-col gap-5 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between lg:mt-4">
             <p className="max-w-xl text-sm leading-relaxed text-ivory/65">
-              Glam Site booking is a $10/month add-on on any plan. Already use Fresha, Booksy or Acuity? Keep your
-              booking link instead, free.
+              Glam Site booking is included in every plan, with no add-on to buy and nothing extra each month.
             </p>
             <a href={signup} className={`${primaryButton} shrink-0 px-7 py-3.5 text-[15px]`}>
               Get started for $1
@@ -317,7 +313,7 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-8 text-sm text-smoke">Referrals and discount codes come with the booking add-on.</p>
+            <p className="mt-8 text-sm text-smoke">Referrals and discount codes are part of Glam Site booking, included in every plan.</p>
           </div>
 
           <div aria-hidden className="relative mx-auto w-full max-w-lg">
@@ -367,7 +363,7 @@ export default function HomePage() {
               <StepLabel n="02" title="Add your business details" />
               <div aria-hidden className="mt-6 rounded-[0.6rem] border border-espresso/10 bg-white p-5 shadow-[0_24px_50px_-34px_rgba(28,19,22,0.5)]">
                 <ul className="grid gap-3.5 text-sm font-medium">
-                  {["Services and prices", "Photos of your work", "Your team", "Opening hours", "Booking link or Glam Site booking"].map(
+                  {["Services and prices", "Photos of your work", "Your team", "Opening hours", "Your booking rules and deposits"].map(
                     (label, index) => (
                       <li key={label} className="flex items-center gap-3">
                         <span

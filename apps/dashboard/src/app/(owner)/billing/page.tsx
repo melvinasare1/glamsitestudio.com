@@ -4,13 +4,13 @@ import {
   HOSTING_TIER_LABEL,
   bookingAddonPriceCents,
   hasCampaignsAccess,
+  hasLegacyBookingAddonCharge,
   intervalSuffix,
 } from "@glamsite/shared/billing";
 import { formatMoney } from "@glamsite/shared/format";
 import { PageBody, PageHeader, Panel } from "@/components/page";
 import { getDashboardSession } from "@/lib/business";
 import { refreshConnectStatus } from "./actions";
-import { BookingAddonButton } from "./booking-addon-button";
 import { ConnectStripeButton } from "./connect-stripe-button";
 import { EmailCampaignsPanel } from "./email-campaigns-panel";
 import { EmailNotificationsForm } from "./email-notifications-form";
@@ -18,6 +18,7 @@ import { KeepPlanButton } from "./keep-plan-button";
 import { LaunchButton } from "./launch-button";
 import { ManageBillingButton } from "./manage-billing-button";
 import { PlanPicker } from "./plan-picker";
+import { RemoveLegacyBookingAddonButton } from "./remove-legacy-booking-addon-button";
 
 export const dynamic = "force-dynamic";
 
@@ -127,33 +128,41 @@ export default async function BillingPage({ searchParams }: Props) {
           ) : null}
         </Panel>
 
-        <Panel
-          title="Booking add-on"
-          description={`${formatMoney(bookingAddonPriceCents(billingInterval), "usd")}${intervalSuffix(billingInterval)} on top of hosting. Required for Glam Site booking on your site.`}
-        >
-          <div className="flex items-center justify-between gap-4">
+        <Panel title="Online booking" description="Included in every plan. No add-on to buy.">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              {billing?.bookingAddon
-                ? "On. Clients can book services, staff and times on your site."
-                : launched
-                  ? "Off. Turn it on here, then choose Glam Site booking on the Booking page."
-                  : "Launch your site first, then add this from here."}
+              {session?.business?.bookingMode === "glamsite"
+                ? "On. Clients book services, staff and times on your site, and pay through your own Stripe account."
+                : "Online booking, appointments, your client list, deposits and payments, discount codes and client referrals are all part of your plan."}
             </p>
-            <BookingAddonButton active={billing?.bookingAddon ?? false} launched={launched} />
+            <Link href="/booking" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+              {session?.business?.bookingMode === "glamsite" ? "Booking settings" : "Set up booking"}
+            </Link>
           </div>
+          {billing && hasLegacyBookingAddonCharge(billing) ? (
+            <div className="mt-5 rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+              You&apos;re still paying the old {formatMoney(bookingAddonPriceCents(billingInterval), "usd")}
+              {intervalSuffix(billingInterval)} booking add-on. Booking is now included in your plan, so you can remove
+              that charge. Stripe credits the unused part on your next invoice, and booking stays on.
+              <div className="mt-3">
+                <RemoveLegacyBookingAddonButton />
+              </div>
+            </div>
+          ) : null}
         </Panel>
 
         <Panel title="Get paid for bookings">
           {billing?.stripeConnectChargesEnabled ? (
             <p className="text-sm text-muted-foreground">
-              Connected. Client deposits and payments go straight to your Stripe account.
+              Connected. Client deposits and payments go straight to your Stripe account. A 1% Glam Site platform fee applies
+              to booking payments taken online.
             </p>
           ) : (
             <>
               <p className="text-sm text-muted-foreground">
                 {billing?.stripeConnectAccountId
                   ? "Onboarding isn't finished yet. Stripe still needs some details before you can accept payments."
-                  : "Connect Stripe to accept deposits and payments when clients book online. Funds go straight to your account. We never hold your money."}
+                  : "Connect Stripe to accept deposits and payments when clients book online. Funds go straight to your account. We never hold your money. A 1% Glam Site platform fee applies to booking payments taken online."}
               </p>
               <ConnectStripeButton label={billing?.stripeConnectAccountId ? "Finish Stripe setup" : "Connect Stripe"} />
             </>

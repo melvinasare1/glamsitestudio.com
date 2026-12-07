@@ -113,6 +113,8 @@ when its trigger is hit, or when we decide to. Keep resolved items, marked done.
   shipped were grandfathered in by
   `supabase/migrations/20261106000000_booking_addon_gate.sql`, so nobody
   already relying on it lost it unannounced.
+  **Superseded (December 2026):** booking is now included in every plan; see
+  "Booking included in every plan" below.
 
 - **Publishing wasn't tied to payment; sign-up was free and self-serve.**
   Both fixed together: sign-up creates a draft business for free (now on
@@ -242,3 +244,41 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   under the hero photos and at the close. In stitched full-page screenshots
   the map panel shows blank (headless Chrome and cross-site iframes); check
   the map in a viewport shot or a real browser.
+
+## Booking included in every plan (December 2026)
+
+Glam Site booking (online booking, service and staff selection,
+appointments, clients, deposits and payments through Stripe Connect,
+discount codes, referrals) is no longer a $10/month add-on. The entitlement
+lives in `canUseGlamSiteBooking` (`packages/shared/src/billing.ts`) and is
+true for every tier; `saveBooking` and the Booking page read it. The 1%
+platform fee on booking payments is unchanged (`bookingPaymentIntentData`).
+The add-on can't be bought any more (`enableBookingAddon` is gone).
+
+No database or Stripe changes were made. `business_billing.booking_addon`
+and `stripe_booking_addon_item_id` stay as legacy columns: nothing gates on
+them, and the interval switch still re-prices an existing add-on item so a
+legacy subscriber's subscription can't break.
+
+When this shipped, nobody was paying for the add-on: production had no
+businesses, and staging had one grandfathered `booking_addon = true` row
+with no Stripe item.
+
+- **Legacy add-on subscribers keep paying until they remove it.** An owner
+  with `stripe_booking_addon_item_id` set sees a notice on Billing and can
+  remove the charge themselves (`removeLegacyBookingAddon`, prorated
+  credit). We deliberately don't remove it automatically. Trigger: if any
+  live subscriber ever has the item, decide whether to remove it for them
+  with a one-off script (and whether to refund the unused part) and email
+  them first.
+- **The homepage add-ons** (SMS & Reminders, Reviews & Reputation,
+  Marketing Campaigns, Loyalty & Rewards) are shown without a "coming soon"
+  label and with a "Get started for $1" button to sign-up, but none of them
+  exists in the product yet and none has a price or checkout. Trigger: the
+  first one is built; give it a price in `shared/billing` and a dashboard
+  purchase flow.
+- **External booking links are no longer promoted** on the homepage; the
+  "My booking page" option still works in the dashboard for anyone already
+  using it. Trigger: decide whether to retire it.
+- **The legacy columns could be dropped** once no row has an add-on item.
+  Trigger: tidy-up pass; needs a migration and rollback.

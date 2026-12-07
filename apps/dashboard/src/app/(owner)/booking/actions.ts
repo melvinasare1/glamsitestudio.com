@@ -10,6 +10,8 @@ import {
   zonedTimeToInstant,
   type PaymentPolicy,
 } from "@glamsite/shared/booking";
+import { canUseGlamSiteBooking, HOSTING_TIERS } from "@glamsite/shared/billing";
+import type { HostingTier } from "@glamsite/shared/types";
 import { dbError, fail, ownerContext, type ActionResult } from "@/lib/business";
 import { parsePrice } from "@/lib/order";
 import { weeklySlotsProblem, type WeeklySlot } from "@/lib/weekly-hours";
@@ -38,17 +40,19 @@ export async function saveBooking(input: { mode: Mode; url: string }): Promise<A
     }
   }
 
-  // Glam Site booking needs the paid booking add-on (docs/follow-ups.md:
-  // previously any owner could turn this on for free). Re-checked here,
-  // not just hidden in the UI, so the gate holds even if the add-on is
-  // never purchased through the dashboard.
+  // Glam Site booking is included in every plan (it used to need a paid
+  // add-on). The entitlement is still decided in one place, shared/billing,
+  // so a future plan rule lands there rather than here.
   if (input.mode === "glamsite") {
     const { data: billingRow } = await ctx.supabase
       .from("business_billing")
-      .select("booking_addon")
+      .select("hosting_tier")
       .eq("business_id", ctx.business.id)
       .maybeSingle();
-    if (!billingRow?.booking_addon) return fail("Add the booking add-on from the Billing page first.");
+    const tier: HostingTier = HOSTING_TIERS.includes(billingRow?.hosting_tier as HostingTier)
+      ? (billingRow!.hosting_tier as HostingTier)
+      : "basic";
+    if (!canUseGlamSiteBooking(tier)) return fail("Glam Site booking isn't available on your plan.");
   }
 
   const { error } = await ctx.supabase

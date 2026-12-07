@@ -25,7 +25,40 @@ export const HOSTING_TIER_LABEL: Record<HostingTier, string> = {
 
 export const HOSTING_TIERS: readonly HostingTier[] = ["basic", "popular", "premium"];
 
-/** Glam Site booking add-on, in cents per month, on top of hosting. */
+/**
+ * Glam Site booking (online booking, appointments, clients, deposits and
+ * payments through Stripe Connect, discount codes, referrals) is included in
+ * every hosting plan. It used to be a paid add-on; see
+ * canUseGlamSiteBooking below and docs/follow-ups.md.
+ */
+export const BOOKING_INCLUDED_IN_EVERY_PLAN = true;
+
+/**
+ * Whether a business on this plan may turn on Glam Site booking. The one
+ * place the booking entitlement is decided: the dashboard's saveBooking and
+ * Booking page both read it. Every tier, launched or not, with or without
+ * the legacy add-on. The 1% platform fee (platformFeeCents) still applies
+ * to booking payments taken online.
+ */
+export function canUseGlamSiteBooking(_tier: HostingTier): boolean {
+  return BOOKING_INCLUDED_IN_EVERY_PLAN;
+}
+
+/**
+ * Linking an external booking app (Fresha, Booksy, ...) is free on every
+ * plan too.
+ */
+export function canUseExternalBookingLink(_tier: HostingTier): boolean {
+  return true;
+}
+
+/**
+ * LEGACY. The old $10/month booking add-on, in cents. No longer sold: only
+ * used to price an existing add-on subscription item (if any owner still has
+ * one, stripe_booking_addon_item_id) when they switch billing interval, and
+ * to count what they actually pay. Owners can remove that item from the
+ * Billing page.
+ */
 export const BOOKING_ADDON_PRICE_CENTS = 1000;
 
 export const BILLING_INTERVALS: readonly BillingInterval[] = ["month", "year"];
@@ -39,7 +72,7 @@ export function hostingPriceCents(tier: HostingTier, interval: BillingInterval):
   return interval === "year" ? monthly * MONTHS_CHARGED_PER_YEAR : monthly;
 }
 
-/** Booking add-on price for one billing period. It must share the hosting subscription's interval. */
+/** LEGACY add-on price for one billing period. It must share the hosting subscription's interval. */
 export function bookingAddonPriceCents(interval: BillingInterval): number {
   return interval === "year" ? BOOKING_ADDON_PRICE_CENTS * MONTHS_CHARGED_PER_YEAR : BOOKING_ADDON_PRICE_CENTS;
 }
@@ -87,6 +120,22 @@ export function platformFeeCents(amountCents: number): number {
   return Math.round((amountCents * bps) / 10000);
 }
 
+/**
+ * The Stripe Connect part of a booking payment's Checkout session: a
+ * destination charge to the salon's own connected account, with our 1%
+ * (platformFeeCents) taken as the application fee. Used by createBooking in
+ * apps/web/src/lib/booking.ts; kept here so the fee can't silently drop out.
+ */
+export function bookingPaymentIntentData(
+  amountCents: number,
+  connectAccountId: string
+): { application_fee_amount: number; transfer_data: { destination: string } } {
+  return {
+    application_fee_amount: platformFeeCents(amountCents),
+    transfer_data: { destination: connectAccountId },
+  };
+}
+
 export function monthlyEmailQuota(tier: HostingTier): number {
   return EMAIL_QUOTA_BY_TIER[tier];
 }
@@ -127,6 +176,15 @@ export function canSendWithinQuota(usageCount: number, quota: number): boolean {
 export const PLATFORM_REFERRAL_COMMISSION_RATE = 0.15;
 
 /**
+ * True when an owner is still paying for the old booking add-on as a
+ * separate Stripe subscription item. Booking is included in their plan now,
+ * so the dashboard offers to remove that charge.
+ */
+export function hasLegacyBookingAddonCharge(billing: Pick<BusinessBilling, "stripeBookingAddonItemId">): boolean {
+  return Boolean(billing.stripeBookingAddonItemId);
+}
+
+/**
  * What a referred business pays us for hosting in a month, in cents --
  * the real source of truth for an Earn referral's commission, rather than a
  * manually-entered figure. Only counts while their subscription is actually
@@ -134,7 +192,10 @@ export const PLATFORM_REFERRAL_COMMISSION_RATE = 0.15;
  */
 export function referredBusinessMonthlySpendCents(billing: BusinessBilling): number {
   if (billing.subscriptionStatus !== "active" && billing.subscriptionStatus !== "trialing") return 0;
-  const monthly = HOSTING_TIER_PRICE_CENTS[billing.hostingTier] + (billing.bookingAddon ? BOOKING_ADDON_PRICE_CENTS : 0);
+  // Only a still-attached legacy add-on item is real money; the booking_addon
+  // flag alone (e.g. grandfathered in 20261106000000) was never billed.
+  const monthly =
+    HOSTING_TIER_PRICE_CENTS[billing.hostingTier] + (hasLegacyBookingAddonCharge(billing) ? BOOKING_ADDON_PRICE_CENTS : 0);
   // Yearly: spread what they actually pay (ten months) across twelve.
   return billing.billingInterval === "year" ? Math.round((monthly * MONTHS_CHARGED_PER_YEAR) / 12) : monthly;
 }
