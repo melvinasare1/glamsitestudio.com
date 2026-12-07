@@ -357,25 +357,35 @@ function barberDemo(): SiteData {
 
 function heavenlyMassageDemo(): SiteData {
   const content: SiteContent = {
-    brand: { primaryColor: "#304321", accentColor: "#fbf5ef", font: "elegant" },
+    brand: { primaryColor: "#e3a55a", accentColor: "#ebe2d5", font: "elegant" },
     hero: {
       tagline: "Massage · Wellness · Recovery",
-      headline: "Relax, restore and rebalance.",
+      headline: "An hour that is only yours.",
       subheadline: "Professional massage treatments in a calm, private space, tailored to help you unwind, relieve tension and feel your best.",
-      image: "/templates/heavenly-massage/hero.webp",
-      mobileImage: "/templates/heavenly-massage/hero-mobile.webp",
-      secondaryImage: "/templates/heavenly-massage/hero-secondary.webp",
+      image: "/templates/heavenly-massage/room.jpg",
       ctaLabel: "Book appointment",
     },
     about: {
       heading: "A space for total relaxation.",
       body: "Heavenly Massage is a welcoming space to slow down and reconnect with yourself. Our personalised treatments are designed to ease everyday tension, encourage deep relaxation and help you leave feeling renewed.",
-      image: "/templates/heavenly-massage/hero.webp",
-      secondaryImage: "/templates/heavenly-massage/hero-secondary.webp",
+      image: "/templates/heavenly-massage/room-evening.jpg",
+      facts: [
+        { value: "3", label: "quiet treatment rooms" },
+        { value: "90 min", label: "for our longest ritual" },
+        { value: "24 hrs", label: "notice to move a booking" },
+      ],
     },
     services: {
       heading: "Treatment menu",
       intro: "Thoughtful treatments for rest, recovery and everyday wellbeing. Choose the experience that feels right for you.",
+      // Demo photos: two AI-generated rooms cropped from the original hero
+      // images, and free-licence Unsplash photos.
+      highlights: [
+        { title: "Relaxation Massage", image: "/templates/heavenly-massage/hero-mobile.webp" },
+        { title: "Deep Tissue Massage", image: "https://images.unsplash.com/photo-1741522509438-a120c0bb5e88?auto=format&fit=crop&w=1200&q=80" },
+        { title: "Hot Stone Massage", image: "https://images.unsplash.com/photo-1696841212541-449ca29397cc?auto=format&fit=crop&w=1200&q=80" },
+        { title: "Aromatherapy Massage", image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80" },
+      ],
     },
     reviews: {
       heading: "What our clients say",
@@ -386,7 +396,7 @@ function heavenlyMassageDemo(): SiteData {
       ],
     },
     visit: {
-      heading: "Opening hours",
+      heading: "Visit us",
       directions: "Appointments are available throughout the week. Please book ahead to secure your preferred time.",
       showMap: true,
     },
@@ -410,7 +420,7 @@ function heavenlyMassageDemo(): SiteData {
       showForm: true,
     },
     seo: {
-      description: "Discover personalised massage treatments at Heavenly Massage. Relax, restore and rebalance in a calm, welcoming space.",
+      description: "Personalised massage treatments in a calm, candlelit space in north London, from relaxation and deep tissue to hot stone.",
     },
   };
 

@@ -1,0 +1,167 @@
+/* Heavenly Massage: browser surfaces, motion and the few rules Tailwind can't say. */
+
+.root {
+  font-family: var(--hm-font-sans);
+  color: var(--hm-ink);
+  background: var(--hm-night);
+  caret-color: var(--hm-candle);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.root ::selection {
+  background: var(--hm-candle);
+  color: var(--hm-on-candle);
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--hm-candle);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.root a {
+  text-underline-offset: 0.28em;
+  text-decoration-thickness: 1px;
+}
+
+.display {
+  font-family: var(--hm-display);
+  font-weight: var(--hm-display-weight);
+  letter-spacing: var(--hm-display-tracking);
+  text-wrap: balance;
+}
+
+.figures {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* A section's ground falls from the one above it, like light leaving a room. */
+.ground {
+  background-color: var(--to);
+  background-image: linear-gradient(to bottom, var(--from) 0, var(--to) clamp(7rem, 16vw, 15rem));
+  color: var(--on);
+  /* Covers the hairline seam a fractional section height can leave. */
+  box-shadow: 0 -1px 0 var(--from);
+}
+
+/* The candle on every Book button. */
+.flame {
+  width: 0.5rem;
+  height: 0.75rem;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 70%, #fff6e0 0 18%, var(--hm-candle) 55%, color-mix(in srgb, var(--hm-candle) 40%, transparent) 100%);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--hm-candle) 55%, transparent);
+  flex: none;
+}
+
+.liveDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--hm-candle);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hm-candle) 22%, transparent);
+  flex: none;
+}
+
+/* Hero entrance: everything is visible from the first frame; the photo
+   settles and the words lift a few pixels into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .settle {
+    animation: settle 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .lift {
+    animation: lift 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.045);
+    filter: brightness(0.82);
+  }
+  to {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes lift {
+  from {
+    transform: translateY(14px);
+    opacity: 0.001;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Treatment photos cross-fade instead of cutting. */
+.photo {
+  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1), transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* FAQ answers open by height without measuring. */
+.answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.answer[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.answer > div {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .answer {
+    transition: none;
+  }
+}
+
+/* The shared message form, restyled for the evening ground it sits on. */
+.form :global(label) {
+  color: color-mix(in srgb, var(--hm-cream) 78%, transparent);
+  font-size: 0.875rem;
+}
+.form :global(input),
+.form :global(textarea) {
+  background: color-mix(in srgb, var(--hm-cream) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hm-cream) 22%, transparent);
+  border-radius: 2px;
+  color: var(--hm-cream);
+  padding: 0.8rem 0.9rem;
+  font-size: 1rem;
+}
+.form :global(input:focus),
+.form :global(textarea:focus) {
+  border-color: var(--hm-candle);
+  box-shadow: 0 0 0 1px var(--hm-candle);
+  outline: none;
+}
+.form :global(button[type="submit"]) {
+  background: var(--hm-candle);
+  color: var(--hm-on-candle);
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+}
+.form :global([role="status"]) {
+  background: color-mix(in srgb, var(--hm-cream) 8%, transparent);
+  color: var(--hm-cream);
+  border: 1px solid color-mix(in srgb, var(--hm-cream) 20%, transparent);
+}
+.form :global(.text-red-700) {
+  color: #f2b8a8;
+}
+
+/* Map tiles turned to night: inverted, then warmed, so nothing in the
+   evening half is lighter than oak. */
+.map {
+  filter: invert(0.92) hue-rotate(180deg) grayscale(0.5) sepia(0.55) brightness(0.8) contrast(0.92);
+}
