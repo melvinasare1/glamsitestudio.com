@@ -10,7 +10,7 @@ export type Signature = {
   name: string;
   description: string;
   image: string;
-  /** The featured service, e.g. "Restyle · £72 · 1 hr 15 min". */
+  /** The featured service, e.g. "Restyle · $72 · 1 hr 15 min". */
   feature: string;
   count: string;
   menuHref: string;

@@ -36,7 +36,7 @@ export default function TermsPage() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-20 md:px-8 md:py-28">
       <h1 className="font-editorial text-4xl leading-tight md:text-5xl">Terms of Service</h1>
-      <p className="mt-4 text-sm text-smoke">Last updated {new Date().toLocaleDateString("en-GB", { year: "numeric", month: "long" })}</p>
+      <p className="mt-4 text-sm text-smoke">Last updated {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long" })}</p>
       <p className="mt-8 leading-relaxed text-smoke">
         This is a plain-language summary of the terms that apply when you use Glam Site Studios. It's an
         early version, written to be read rather than skimmed past — if anything here is unclear, email us

@@ -68,6 +68,15 @@ export function hhmm(value: unknown): string {
   return str(value).slice(0, 5);
 }
 
+/**
+ * The businesses columns anon and signed-in owners may select: every column
+ * except preview_token (supabase/migrations/20261207120000_hide_private_business_columns.sql).
+ * `select("*")` on businesses fails for those roles, so user-scoped clients
+ * select this list. Service-role reads can still use "*".
+ */
+export const BUSINESS_COLUMNS =
+  "id, owner_id, name, slug, template_id, status, custom_domain, custom_domain_verified, email, phone, address_line1, address_line2, city, postcode, country, timezone, currency, booking_mode, booking_url, content, published_at, created_at, updated_at, tax_rate_percent, referral_reward_cents, policies_text, terms_text";
+
 export function businessFromRow(row: Row): Business {
   return {
     id: str(row.id),

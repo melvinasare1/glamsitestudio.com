@@ -3,6 +3,9 @@ import { slugProblem, slugify } from "@glamsite/shared/domain";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { randomLaunchTemplateId } from "@glamsite/shared/templates";
 
+/** Where a brand-new business starts. Owners change these in Business details. */
+const NEW_BUSINESS_DEFAULTS = { country: "US", currency: "USD", timezone: "America/New_York" } as const;
+
 function randomSuffix(): string {
   return randomBytes(3).toString("hex");
 }
@@ -40,7 +43,17 @@ export async function createDraftBusiness(ownerId: string, rawEmail: string): Pr
 
     const { data: business, error: businessError } = await admin
       .from("businesses")
-      .insert({ owner_id: ownerId, name, slug, template_id: randomLaunchTemplateId(), email })
+      .insert({
+        owner_id: ownerId,
+        name,
+        slug,
+        template_id: randomLaunchTemplateId(),
+        email,
+        // Most new owners are in the US. Set here rather than by changing the
+        // column defaults, so no migration is needed; owners can still change
+        // all three in Business details.
+        ...NEW_BUSINESS_DEFAULTS,
+      })
       .select("id")
       .single();
 

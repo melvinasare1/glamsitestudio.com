@@ -7,6 +7,7 @@ import {
   productFromRow,
   serviceFromRow,
   staffFromRow,
+  BUSINESS_COLUMNS,
 } from "@glamsite/shared/mappers";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@glamsite/shared/supabase/env";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
@@ -43,6 +44,7 @@ async function loadSections(supabase: SupabaseClient, slug: string, row: Record<
   // and templates never need it, live or draft.
   const business = businessFromRow(row);
   business.previewToken = "";
+  business.ownerId = "";
 
   return {
     business,
@@ -59,7 +61,7 @@ export const loadSite = cache(async (slug: string): Promise<SiteData | null> => 
   const supabase = publicClient();
   if (!supabase) return null;
 
-  const { data: row, error } = await supabase.from("businesses").select("*").eq("slug", slug).maybeSingle();
+  const { data: row, error } = await supabase.from("businesses").select(BUSINESS_COLUMNS).eq("slug", slug).maybeSingle();
   if (error) {
     console.error("[site] business lookup failed", { slug, error: error.message });
     return null;

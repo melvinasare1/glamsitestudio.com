@@ -403,6 +403,29 @@ export function doneForYouCallEmail(d: DoneForYouCallDetails): Rendered {
   };
 }
 
+export type ContactEnquiryDetails = Omit<DoneForYouCallDetails, "when">;
+
+/** To our support inbox, when someone sends the marketing-site contact form.
+ * The form promises a reply within 5 minutes, so the subject says so. */
+export function contactEnquiryEmail(d: ContactEnquiryDetails): Rendered {
+  const table = rows([
+    ["Name", d.name],
+    ["Business", d.businessName],
+    ["Email", d.email],
+    ["Phone", d.phone],
+    ["Message", d.message],
+  ]);
+  return {
+    subject: `Reply within 5 minutes: ${d.businessName}`,
+    html: layout(
+      "New enquiry from the website",
+      "Someone sent the contact form. We promised a reply within 5 minutes, so get back to them now.",
+      table.html
+    ),
+    text: `New enquiry from the website (reply within 5 minutes)\n\n${table.text}`,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Cancellation feedback
 // ---------------------------------------------------------------------------

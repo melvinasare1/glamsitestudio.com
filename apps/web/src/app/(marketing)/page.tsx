@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, CalendarCheck, Check, Lock, Mail, Repeat2, TicketPercent } from "lucide-react";
-import { EMAIL_QUOTA_BY_TIER, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS, hostingPriceCents } from "@glamsite/shared/billing";
+import {
+  DONE_FOR_YOU_OFFER_ENDS_LABEL,
+  DONE_FOR_YOU_PRICE_CENTS,
+  doneForYouOfferActive,
+  doneForYouPriceCents,
+  EMAIL_QUOTA_BY_TIER,
+  HOSTING_TIER_LABEL,
+  HOSTING_TIER_PRICE_CENTS,
+  hostingPriceCents,
+} from "@glamsite/shared/billing";
 import { formatDayShort, showcaseDates } from "@glamsite/shared/booking";
 import { demoSiteData } from "@glamsite/shared/demo";
 import { sectionItems } from "@glamsite/shared/site-content";
@@ -25,6 +34,10 @@ const price = (tier: keyof typeof HOSTING_TIER_PRICE_CENTS) => `$${HOSTING_TIER_
 const yearPrice = (tier: keyof typeof HOSTING_TIER_PRICE_CENTS) => `$${hostingPriceCents(tier, "year") / 100}`;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
+const doneForYouNow = `$${doneForYouPriceCents() / 100}`;
+const doneForYouFull = `$${DONE_FOR_YOU_PRICE_CENTS / 100}`;
+const doneForYouOnOffer = doneForYouOfferActive();
+
 const TRADES = ["Hair salons", "Barbers", "Nails", "Lashes & brows", "Makeup artists", "Wigs & extensions", "Beauty salons"];
 
 // The Atelier demo salon, used for the booking and email examples.
@@ -42,11 +55,11 @@ const HELP_WITH = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is Glam Site Studios?",
-    a: "A website platform made for hair and beauty businesses. You choose a designer template, add your services, prices, photos and team, and publish. You can add our own online booking, and run your website, appointments and clients from one dashboard.",
+    a: "A website platform made for hair and beauty businesses. You choose a designer template, add your services, prices, photos and team, and publish. Online booking is built in on every plan, and you run your website, appointments and clients from one dashboard.",
   },
   {
     q: "What do I get for $1?",
-    a: "Your first month of hosting on whichever plan you choose: Starter, Studio or Signature. Building your site is free; you pay the $1 when you launch it. The $1 covers the plan, not the optional booking add-on.",
+    a: "Your first month of hosting on whichever plan you choose: Starter, Studio or Signature. Building your site is free; you pay the $1 when you launch it. Online booking is included.",
   },
   {
     q: "What happens after my first month?",
@@ -66,11 +79,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do I get my own website?",
-    a: "Yes. Your site is yours from day one, at yourname.glamsitestudio.com, with your name, colours, photos, services and prices. Switching template later keeps all your content.",
+    a: "Yes. Your site is yours from day one, at yourname.glamsitestudio.com, with your name, colors, photos, services and prices. Switching template later keeps all your content.",
   },
   {
     q: "Can my clients book appointments online?",
-    a: "Yes, with the Glam Site booking add-on ($10 a month on any plan). Clients choose a service, a person or anyone available, and a real free time on your website. You can take a deposit or full payment through your own Stripe account, and manage every appointment from your dashboard.",
+    a: "Yes. Glam Site booking is included in every plan, with no add-on to buy. Clients choose a service, a person or anyone available, and a real free time on your website. You can take a deposit or full payment through your own Stripe account, and manage every appointment from your dashboard. A 1% platform fee applies to booking payments taken online.",
   },
   {
     q: "Can I use my own domain?",
@@ -82,16 +95,13 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can someone build my website for me?",
-    a: "Yes. Tell us about your business and pick a time for a short call. We'll build your site with your photos, prices and team. There's no setup fee: you just pay for your plan.",
+    a: `Yes. Send us a message from the form at the bottom of this page and we'll reply within 5 minutes. We'll build your site with your photos, prices and team for a one-off ${doneForYouNow}${doneForYouOnOffer ? ` (usually ${doneForYouFull}, until ${DONE_FOR_YOU_OFFER_ENDS_LABEL})` : ""}, plus your plan.`,
   },
   {
     q: "Will someone help me get started?",
     a: "Yes. Every customer has a dedicated account manager you can message from your dashboard, from setting up your site to connecting your domain and getting booking running.",
   },
-  {
-    q: "Can I keep using another booking app?",
-    a: "Yes. If you already use Fresha, Booksy, Acuity or similar, add your booking link and every Book button on your site goes there. It's free on every plan, and you can switch to Glam Site booking whenever you're ready.",
-  },
+
 ];
 
 /**
@@ -267,8 +277,7 @@ export default function HomePage() {
           <BookingShowcase dates={dates} />
           <div className="mt-16 flex flex-col gap-5 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between lg:mt-4">
             <p className="max-w-xl text-sm leading-relaxed text-ivory/65">
-              Glam Site booking is a $10/month add-on on any plan. Already use Fresha, Booksy or Acuity? Keep your
-              booking link instead, free.
+              Glam Site booking is included in every plan, with no add-on to buy and nothing extra each month.
             </p>
             <a href={signup} className={`${primaryButton} shrink-0 px-7 py-3.5 text-[15px]`}>
               Get started for $1
@@ -317,13 +326,13 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-8 text-sm text-smoke">Referrals and discount codes come with the booking add-on.</p>
+            <p className="mt-8 text-sm text-smoke">Referrals and discount codes are part of Glam Site booking, included in every plan.</p>
           </div>
 
           <div aria-hidden className="relative mx-auto w-full max-w-lg">
             <EmailCard
               from={carmine.business.name}
-              subject={sampleService ? `Booked: ${sampleService.name}, ${formatDayShort(dates.booked)}, 10:00am` : "You're booked in"}
+              subject={sampleService ? `Booked: ${sampleService.name}, ${formatDayShort(dates.booked, "en-US")}, 10:00am` : "You're booked in"}
               heading="You're booked in"
               body={`Hi ${carmineClients[1]?.split(" ")[0] || "there"}, your appointment with ${carmine.business.name} is confirmed.`}
               action="View or cancel booking"
@@ -331,9 +340,9 @@ export default function HomePage() {
             <div className="relative -mt-3 ml-auto w-[88%] translate-x-0 sm:-mt-4 lg:translate-x-6">
               <EmailCard
                 from={carmine.business.name}
-                subject={`You earned £10 off at ${carmine.business.name}`}
+                subject={`You earned $10 off at ${carmine.business.name}`}
                 heading="You earned a reward"
-                body={`Hi ${carmineClients[0]?.split(" ")[0] || "there"}, your friend just had their first appointment with ${carmine.business.name} thanks to you. Here's £10 off your next visit.`}
+                body={`Hi ${carmineClients[0]?.split(" ")[0] || "there"}, your friend just had their first appointment with ${carmine.business.name} thanks to you. Here's $10 off your next visit.`}
                 code="THANKYOU-7KQ2"
                 action="Book your next visit"
                 accent
@@ -367,7 +376,7 @@ export default function HomePage() {
               <StepLabel n="02" title="Add your business details" />
               <div aria-hidden className="mt-6 rounded-[0.6rem] border border-espresso/10 bg-white p-5 shadow-[0_24px_50px_-34px_rgba(28,19,22,0.5)]">
                 <ul className="grid gap-3.5 text-sm font-medium">
-                  {["Services and prices", "Photos of your work", "Your team", "Opening hours", "Booking link or Glam Site booking"].map(
+                  {["Services and prices", "Photos of your work", "Your team", "Opening hours", "Your booking rules and deposits"].map(
                     (label, index) => (
                       <li key={label} className="flex items-center gap-3">
                         <span
@@ -462,18 +471,30 @@ export default function HomePage() {
       <section id="done-for-you" className="scroll-mt-20 border-t border-espresso/10 bg-white">
         <div className="mx-auto grid max-w-[82rem] gap-12 px-5 py-20 md:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
           <div>
-            <p className={eyebrow}>Done for you</p>
+            <p className={eyebrow}>Talk to us</p>
             <h2 className={`${sectionHeading} mt-4`}>
-              Rather we build it <Accent>for you?</Accent>
+              Ask us anything, or let us <Accent>build it for you</Accent>
             </h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-smoke">
-              Tell us about your business and pick a time. We&apos;ll call you then, and build your site with your
-              photos, prices and team.
+              Got a question, or want us to build your site with your photos, prices and team? Send us a message
+              and we&apos;ll reply within 5 minutes.
             </p>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-clay px-4 py-2 text-sm font-semibold">
-              <Check className="size-4 text-lacquer" aria-hidden />
-              No setup fee. You just pay for your plan.
-            </p>
+            <div className="mt-8 rounded-[0.35rem] border border-espresso/10 bg-ivory p-6">
+              <p className="text-sm font-semibold uppercase tracking-[0.09em] text-smoke">We build it for you</p>
+              <p className="mt-2 flex items-baseline gap-3">
+                <span className="text-4xl font-extrabold">{doneForYouNow}</span>
+                {doneForYouOnOffer ? (
+                  <span className="text-xl font-semibold text-smoke line-through">{doneForYouFull}</span>
+                ) : null}
+                <span className="text-base text-smoke">one-off, plus your plan</span>
+              </p>
+              {doneForYouOnOffer ? (
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-clay px-4 py-2 text-sm font-semibold">
+                  <Check className="size-4 text-lacquer" aria-hidden />
+                  Limited offer: {doneForYouNow} until {DONE_FOR_YOU_OFFER_ENDS_LABEL}
+                </p>
+              ) : null}
+            </div>
           </div>
           <LeadForm />
         </div>
