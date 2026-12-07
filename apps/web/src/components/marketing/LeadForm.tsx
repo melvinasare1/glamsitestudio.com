@@ -65,7 +65,7 @@ export function LeadForm() {
           <input name="email" type="email" maxLength={254} autoComplete="email" className={input} />
         </label>
         <label className="grid gap-1.5 text-sm font-medium">
-          Phone or WhatsApp
+          Phone
           <input name="phone" type="tel" maxLength={40} autoComplete="tel" className={input} />
         </label>
       </div>

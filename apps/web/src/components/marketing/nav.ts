@@ -15,7 +15,7 @@ export const FEATURED_TEMPLATES = [
   {
     templateId: "atelier",
     name: "Atelier",
-    line: "Fashion-led, for every texture. One bold colour, your work up front.",
+    line: "Fashion-led, for every texture. One bold color, your work up front.",
   },
   {
     templateId: "exhibit",

@@ -59,12 +59,14 @@ when its trigger is hit, or when we decide to. Keep resolved items, marked done.
   per-conversation pricing starts to bite — look at a cheaper provider
   (Crisp, Chatwoot self-hosted) once there's real support volume.
 
-- **New businesses still default to GBP.** Template demos now show US
-  dollars (`packages/shared/src/demo.ts`), but `businesses.currency` and the
-  mappers in `packages/shared/src/mappers.ts` still default to `'GBP'`, so a
-  new owner starts in pounds until they change it in the dashboard. Trigger:
-  decide whether new sign-ups should start in USD (needs a migration and a
-  rollback script).
+- **Booking dates use UK format.** `formatDayLong`/`formatDayShort` in
+  `packages/shared/src/booking.ts` format with `en-GB` ("Monday 7 December")
+  for every site, US ones included. Trigger: first US owner, or add a
+  per-business locale derived from `businesses.country`.
+- **Done-for-you price isn't charged in Checkout.** The marketing page shows
+  $99 ($49 until December 31, `DONE_FOR_YOU_*` in
+  `packages/shared/src/billing.ts`), but sign-up Checkout has no done-for-you
+  line item, so it's collected by hand. Trigger: first done-for-you sale.
 - **Call-time picker removed from the contact form.** The marketing form
   (`apps/web/src/components/marketing/LeadForm.tsx`) now promises a reply
   within 5 minutes instead of asking for a UK-hours call slot. `/api/leads`

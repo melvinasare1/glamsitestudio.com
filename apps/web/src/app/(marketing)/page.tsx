@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, CalendarCheck, Check, Lock, Mail, Repeat2, TicketPercent } from "lucide-react";
-import { EMAIL_QUOTA_BY_TIER, HOSTING_TIER_LABEL, HOSTING_TIER_PRICE_CENTS, hostingPriceCents } from "@glamsite/shared/billing";
+import {
+  DONE_FOR_YOU_OFFER_ENDS_LABEL,
+  DONE_FOR_YOU_PRICE_CENTS,
+  doneForYouOfferActive,
+  doneForYouPriceCents,
+  EMAIL_QUOTA_BY_TIER,
+  HOSTING_TIER_LABEL,
+  HOSTING_TIER_PRICE_CENTS,
+  hostingPriceCents,
+} from "@glamsite/shared/billing";
 import { formatDayShort, showcaseDates } from "@glamsite/shared/booking";
 import { demoSiteData } from "@glamsite/shared/demo";
 import { sectionItems } from "@glamsite/shared/site-content";
@@ -24,6 +33,10 @@ export const metadata: Metadata = {
 const price = (tier: keyof typeof HOSTING_TIER_PRICE_CENTS) => `$${HOSTING_TIER_PRICE_CENTS[tier] / 100}`;
 const yearPrice = (tier: keyof typeof HOSTING_TIER_PRICE_CENTS) => `$${hostingPriceCents(tier, "year") / 100}`;
 const fmt = (n: number) => n.toLocaleString("en-US");
+
+const doneForYouNow = `$${doneForYouPriceCents() / 100}`;
+const doneForYouFull = `$${DONE_FOR_YOU_PRICE_CENTS / 100}`;
+const doneForYouOnOffer = doneForYouOfferActive();
 
 const TRADES = ["Hair salons", "Barbers", "Nails", "Lashes & brows", "Makeup artists", "Wigs & extensions", "Beauty salons"];
 
@@ -66,7 +79,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do I get my own website?",
-    a: "Yes. Your site is yours from day one, at yourname.glamsitestudio.com, with your name, colours, photos, services and prices. Switching template later keeps all your content.",
+    a: "Yes. Your site is yours from day one, at yourname.glamsitestudio.com, with your name, colors, photos, services and prices. Switching template later keeps all your content.",
   },
   {
     q: "Can my clients book appointments online?",
@@ -82,7 +95,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can someone build my website for me?",
-    a: "Yes. Send us a message from the form at the bottom of this page and we'll reply within 5 minutes. We'll build your site with your photos, prices and team. There's no setup fee: you just pay for your plan.",
+    a: `Yes. Send us a message from the form at the bottom of this page and we'll reply within 5 minutes. We'll build your site with your photos, prices and team for a one-off ${doneForYouNow}${doneForYouOnOffer ? ` (usually ${doneForYouFull}, until ${DONE_FOR_YOU_OFFER_ENDS_LABEL})` : ""}, plus your plan.`,
   },
   {
     q: "Will someone help me get started?",
@@ -466,10 +479,22 @@ export default function HomePage() {
               Got a question, or want us to build your site with your photos, prices and team? Send us a message
               and we&apos;ll reply within 5 minutes.
             </p>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-clay px-4 py-2 text-sm font-semibold">
-              <Check className="size-4 text-lacquer" aria-hidden />
-              No setup fee. You just pay for your plan.
-            </p>
+            <div className="mt-8 rounded-[0.35rem] border border-espresso/10 bg-ivory p-6">
+              <p className="text-sm font-semibold uppercase tracking-[0.09em] text-smoke">We build it for you</p>
+              <p className="mt-2 flex items-baseline gap-3">
+                <span className="text-4xl font-extrabold">{doneForYouNow}</span>
+                {doneForYouOnOffer ? (
+                  <span className="text-xl font-semibold text-smoke line-through">{doneForYouFull}</span>
+                ) : null}
+                <span className="text-base text-smoke">one-off, plus your plan</span>
+              </p>
+              {doneForYouOnOffer ? (
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-clay px-4 py-2 text-sm font-semibold">
+                  <Check className="size-4 text-lacquer" aria-hidden />
+                  Limited offer: {doneForYouNow} until {DONE_FOR_YOU_OFFER_ENDS_LABEL}
+                </p>
+              ) : null}
+            </div>
           </div>
           <LeadForm />
         </div>

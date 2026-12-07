@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import Header from "@/components/marketing/Header";
 import { Footer } from "@/components/marketing/Footer";
 import { PromoBanner } from "@/components/marketing/PromoBanner";
+import { TawkChat } from "@/components/marketing/TawkChat";
 
 // Bold Manrope carries headlines and body; Instrument Serif italic is the
 // editorial accent, one phrase per heading at most.
@@ -33,6 +34,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <Header />
       {children}
       <Footer />
+      <TawkChat />
     </div>
   );
 }
