@@ -1,4 +1,4 @@
-## Staging only · `20261207140000_appointment_buffers_in_constraint`
+## Applied · `20261207140000_appointment_buffers_in_constraint`
 
 **What:** booking reliability. Adds `buffer_minutes` and `blocked_until` to
 `public.appointments`, and a trigger that fills the buffer from the service
@@ -20,9 +20,9 @@ migration.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Old rule; columns absent; 5 appointments (2 live); pre-check returned 0 rows; history ended at `hide_private_business_columns` | Not applied. Run the pre-check, then apply before merging the PR |
-| Applied | 7 Dec 2026 11:50 UTC, history version `20261207115030`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
-| Verified | New rule present; both columns NOT NULL; trigger present (not security definer); all 5 rows backfilled with `blocked_until` correct. Real concurrency, from parallel REST requests on separate connections: 20 simultaneous bookings for one person and time gave 1 success and 19 `23P01`; 10 simultaneous buffer-clash pairs had exactly 1 winner each (5 early, 5 late, within 0.32 s). Rolled-back SQL checks: pending and late hold the slot; cancelled releases it; reinstating over a newer booking is refused; a booking inside a buffer is refused; moving into a buffer is refused; `blocked_until` can't be forged. All test rows (14 appointments, 1 hidden service, dated 2099) were deleted; 5 appointments remain. Security advisor unchanged | |
+| Before | Old rule; columns absent; 5 appointments (2 live); pre-check returned 0 rows; history ended at `hide_private_business_columns` | Checked 12:07 UTC: old rule, columns absent, 0 businesses and 0 appointments, pre-check 0 rows, every earlier migration applied. The code (PR #41) was merged first; harmless with no salons yet |
+| Applied | 7 Dec 2026 11:50 UTC, history version `20261207115030`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 7 Dec 2026 12:08 UTC, history version `20261207120823`, same way, at the owner's explicit request, from the file on `main` (same sha256) |
+| Verified | New rule present; both columns NOT NULL; trigger present (not security definer); all 5 rows backfilled with `blocked_until` correct. Real concurrency, from parallel REST requests on separate connections: 20 simultaneous bookings for one person and time gave 1 success and 19 `23P01`; 10 simultaneous buffer-clash pairs had exactly 1 winner each (5 early, 5 late, within 0.32 s). Rolled-back SQL checks: pending and late hold the slot; cancelled releases it; reinstating over a newer booking is refused; a booking inside a buffer is refused; moving into a buffer is refused; `blocked_until` can't be forged. All test rows (14 appointments, 1 hidden service, dated 2099) were deleted; 5 appointments remain. Security advisor unchanged. After the merge, the merged web app run locally against staging: the slots API dropped exactly the booked time plus buffer for a running-late appointment and released it on cancel; test row deleted | Same checks: new rule present, both columns NOT NULL, trigger present (not security definer), 0 rows; security advisor unchanged (only the intended no-policy notes) |
 
 ## Staging only · `20261207120000_hide_private_business_columns`
 
