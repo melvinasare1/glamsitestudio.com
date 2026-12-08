@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getWebUrl } from "@glamsite/shared/supabase/env";
-import { isLaunchTemplateId, isTemplateId } from "@glamsite/shared/templates";
+import { isDashboardTemplateId, isTemplateId } from "@glamsite/shared/templates";
 import { PageBody, PageHeader } from "@/components/page";
 import { requireBusiness } from "@/lib/business";
 import { TemplatePreviewDetailsScreen } from "./template-preview-details-screen";
@@ -12,7 +12,7 @@ export default async function TemplateDetailsPage({ params }: { params: Promise<
   if (!isTemplateId(id)) notFound();
 
   const { business } = await requireBusiness();
-  if (!isLaunchTemplateId(id) && id !== business.templateId) notFound();
+  if (!isDashboardTemplateId(id) && id !== business.templateId) notFound();
   return (
     <>
       <PageHeader title="Templates" />
