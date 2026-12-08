@@ -199,6 +199,17 @@ export function isLaunchTemplateId(value: unknown): value is string {
   return typeof value === "string" && (LAUNCH_TEMPLATE_IDS as readonly string[]).includes(value);
 }
 
+/**
+ * Templates owners can pick in the dashboard: the launch templates plus
+ * extras not shown on the home page (apps/web's marketing pages keep their
+ * own list). New sites still start on a launch template.
+ */
+export const DASHBOARD_TEMPLATE_IDS = [...LAUNCH_TEMPLATE_IDS, "heavenly-massage"] as const;
+
+export function isDashboardTemplateId(value: unknown): value is string {
+  return typeof value === "string" && (DASHBOARD_TEMPLATE_IDS as readonly string[]).includes(value);
+}
+
 /** A launch template at random, for a brand-new site. */
 export function randomLaunchTemplateId(): string {
   return LAUNCH_TEMPLATE_IDS[Math.floor(Math.random() * LAUNCH_TEMPLATE_IDS.length)];
