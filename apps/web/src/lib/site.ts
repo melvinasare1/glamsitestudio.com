@@ -9,6 +9,7 @@ import {
   staffFromRow,
   BUSINESS_COLUMNS,
 } from "@glamsite/shared/mappers";
+import { withTemplateImages } from "@glamsite/shared/demo";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@glamsite/shared/supabase/env";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import type { SiteData } from "@glamsite/shared/types";
@@ -46,14 +47,15 @@ async function loadSections(supabase: SupabaseClient, slug: string, row: Record<
   business.previewToken = "";
   business.ownerId = "";
 
-  return {
+  // Demo photos stand in until the owner uploads their own.
+  return withTemplateImages({
     business,
     categories: (categories.data ?? []).map(categoryFromRow),
     services: (services.data ?? []).map(serviceFromRow),
     staff: (staff.data ?? []).map(staffFromRow),
     hours: (hours.data ?? []).map(openingHoursFromRow),
     products: (products.data ?? []).map(productFromRow),
-  };
+  });
 }
 
 /** Everything a template needs for one live site, or null if there's no live site at that slug. */

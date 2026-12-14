@@ -4,6 +4,7 @@
  */
 import { DEMO_SLUG } from "./domain";
 import { parseSiteContent, type SiteContent } from "./site-content";
+import { fillTemplateImages } from "./template-images";
 import { getTemplate } from "./templates";
 import type { Business, OpeningHours, Product, ProductDetail, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
 
@@ -1311,4 +1312,9 @@ export function seedableContent(templateId: string): SiteContent {
     content.contact = contact;
   }
   return content;
+}
+
+/** A real business's site with its template's demo photos in every slot the owner hasn't filled yet. */
+export function withTemplateImages(data: SiteData): SiteData {
+  return fillTemplateImages(data, demoSiteData(data.business.templateId));
 }
