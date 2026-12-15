@@ -41,6 +41,12 @@ export type BookingRules = {
   depositFixedCents: number | null;
   /** Shown to clients before they book. */
   policyText: string;
+  /**
+   * Digits-only international number (e.g. "233542935941"). When set and a
+   * deposit is due but Stripe can't take it, clients finish booking on
+   * WhatsApp so the salon can collect the deposit by hand.
+   */
+  whatsappPaymentNumber: string | null;
 };
 
 export const DEFAULT_BOOKING_RULES: BookingRules = {
@@ -53,6 +59,7 @@ export const DEFAULT_BOOKING_RULES: BookingRules = {
   paymentPolicy: "none",
   depositFixedCents: null,
   policyText: "",
+  whatsappPaymentNumber: null,
 };
 
 export const SLOT_INTERVALS = [5, 10, 15, 20, 30, 60] as const;
@@ -84,7 +91,19 @@ export function bookingRulesFromRow(row: Row | null | undefined): BookingRules {
         ? Math.trunc(row.deposit_fixed_cents)
         : null,
     policyText: typeof row.policy_text === "string" ? row.policy_text : d.policyText,
+    whatsappPaymentNumber:
+      typeof row.whatsapp_payment_number === "string" && WHATSAPP_NUMBER.test(row.whatsapp_payment_number)
+        ? row.whatsapp_payment_number
+        : null,
   };
+}
+
+/** Same rule as booking_settings.whatsapp_payment_number's check. */
+const WHATSAPP_NUMBER = /^[1-9][0-9]{7,14}$/;
+
+/** A wa.me link that opens a chat with `number` and `message` already typed. */
+export function whatsappLink(number: string, message: string): string {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
 /**
