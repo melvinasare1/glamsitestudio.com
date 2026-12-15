@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AUTH_INPUT_CLASS, AuthFrame } from "@/components/auth-frame";
 import { SignInCodeForm } from "@/components/sign-in-code-form";
 import { sendSignInCode } from "@/lib/sign-in-code";
+import { PLATFORM_DOMAIN } from "@glamsite/shared/domain";
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("");
@@ -60,6 +61,17 @@ export default function SignUpPage() {
           {pending ? <Loader2Icon className="size-4 animate-spin" /> : null}
           {pending ? "Sending your code…" : "Create your website"}
         </button>
+        <p className="text-xs leading-relaxed text-ink-700">
+          By creating your website you agree to our{" "}
+          <a href={`https://${PLATFORM_DOMAIN}/terms`} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-navy">
+            Terms of Service
+          </a>{" "}
+          and{" "}
+          <a href={`https://${PLATFORM_DOMAIN}/privacy`} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-navy">
+            Privacy Policy
+          </a>
+          .
+        </p>
         <p className="text-sm text-ink-700">
           Already have an account?{" "}
           <Link href="/login" className="font-medium text-navy hover:underline">

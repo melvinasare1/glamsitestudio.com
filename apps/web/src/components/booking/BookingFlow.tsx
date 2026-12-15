@@ -36,6 +36,7 @@ import {
 import { formatDuration, formatMoney, formatServicePrice, formatTime, groupServices } from "@glamsite/shared/format";
 import type { Service, ServiceCategory } from "@glamsite/shared/types";
 import { track } from "@/lib/track";
+import { PLATFORM_DOMAIN } from "@glamsite/shared/domain";
 
 type Person = {
   id: string;
@@ -878,6 +879,17 @@ export function BookingFlow(props: Props) {
                     ? `You can cancel online up to ${props.cancellationNoticeHours} hours before your appointment.`
                     : "You can cancel online any time before your appointment."}
                   {props.autoConfirm ? "" : ` ${props.businessName} confirms each booking by email.`}
+                </p>
+                <p className="text-xs leading-relaxed" style={{ color: MUTED }}>
+                  Your details go to {props.businessName} to manage your appointment.{" "}
+                  <a
+                    href={`https://${PLATFORM_DOMAIN}/privacy#clients`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    How your data is handled
+                  </a>
                 </p>
 
                 {formError ? (
