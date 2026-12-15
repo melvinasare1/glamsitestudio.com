@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GOVERNING_LAW, operatorSuffix } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms of Service — Glam Site Studios",
@@ -6,12 +7,32 @@ export const metadata: Metadata = {
 };
 
 // Change this whenever the terms below change.
-const LAST_UPDATED = "7 December 2026";
+const LAST_UPDATED = "15 December 2026";
 
 const SECTIONS: [string, string][] = [
   [
+    "Who these terms are with",
+    `These terms are an agreement between you and Glam Site Studios${operatorSuffix()}. By creating an account or using the dashboard, you agree to them. You need to be at least 18 and using Glam Site Studios for your business.`,
+  ],
+  [
+    "Your account",
+    "Keep your sign-in email secure: anyone who can read it can sign in to your account. You're responsible for what happens in your account, including anything done by team members you invite. Tell us straight away if you think someone else has got in.",
+  ],
+  [
     "Using Glam Site Studios",
     "You're responsible for the content you add to your website — services, prices, photos and anything else. Please only add content you have the right to use.",
+  ],
+  [
+    "What you can't do",
+    "Don't use your site to sell anything illegal, mislead clients, post content that's hateful, explicit or infringes someone else's rights, send spam, or try to break, overload or get around the security of the platform.",
+  ],
+  [
+    "Your content",
+    "Your content stays yours. You give us permission to host, copy and display it only so we can run your website and the service, and, if you agree, to show your site as an example of our work. Our templates, software and branding stay ours; you can use them on your site while your plan is active.",
+  ],
+  [
+    "Your clients' information",
+    "When clients book or contact you through your site, you decide how their details are used, and we store and process them for you, as described in our Privacy Policy. You're responsible for using your clients' details lawfully: for example, only sending marketing emails to clients who've agreed to receive them, and answering their requests to see or delete their data. Your booking and cancellation policy, which you set in the dashboard, is between you and your clients.",
   ],
   [
     "Billing",
@@ -42,9 +63,16 @@ const SECTIONS: [string, string][] = [
     "We aim to keep your site online and fast, but we don't guarantee 100% uptime. We may update these terms or our features over time — significant changes will be communicated by email.",
   ],
   [
+    "Our liability",
+    "We provide Glam Site Studios as it is and as available. As far as the law allows, we aren't liable for lost profits, lost bookings or indirect losses, and our total liability to you in any 12 months is limited to what you paid us in that period. Nothing in these terms limits liability that can't legally be limited, or your rights as a consumer where those apply.",
+  ],
+  [
     "Ending your account",
     "You can ask us to close your account at any time by emailing hello@glamsitestudio.com. We may suspend or close an account that's used to break the law, abuse the platform, or harm other users.",
   ],
+  ...(GOVERNING_LAW
+    ? ([["Governing law", `These terms are governed by the law of ${GOVERNING_LAW}.`]] as [string, string][])
+    : []),
   [
     "Contact",
     "Questions about these terms? Email hello@glamsitestudio.com.",
@@ -57,9 +85,10 @@ export default function TermsPage() {
       <h1 className="font-editorial text-4xl leading-tight md:text-5xl">Terms of Service</h1>
       <p className="mt-4 text-sm text-smoke">Last updated {LAST_UPDATED}</p>
       <p className="mt-8 leading-relaxed text-smoke">
-        This is a plain-language summary of the terms that apply when you use Glam Site Studios. It's an
-        early version, written to be read rather than skimmed past — if anything here is unclear, email us
-        and we'll explain it properly.
+        This is a plain-language summary of the terms that apply when you use Glam Site Studios. It's written
+        to be read rather than skimmed past — if anything here is unclear, email us and we'll explain it
+        properly. Our <a href="/privacy" className="underline underline-offset-2">Privacy Policy</a> explains
+        how we handle personal information.
       </p>
       <div className="mt-10 grid gap-8">
         {SECTIONS.map(([title, body]) => (
