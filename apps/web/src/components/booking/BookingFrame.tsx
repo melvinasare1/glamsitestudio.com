@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- owner logos come from storage at unknown sizes */
-import { Calendar } from "lucide-react";
+import { ArrowLeft, Calendar } from "lucide-react";
 import { sectionText } from "@glamsite/shared/site-content";
 import type { Business } from "@glamsite/shared/types";
 import { brandColors, brandStyle, inkOn } from "@/templates/shared";
@@ -39,7 +39,16 @@ export function BookingFrame({
             {logo ? <img src={logo} alt="" className="h-9 w-auto max-w-[140px] object-contain" /> : null}
             <span className="truncate font-[family-name:var(--font-heading)] text-lg">{business?.name ?? "Booking"}</span>
           </a>
-          <a href={homeHref} className="shrink-0 text-sm text-[#625E5A] underline-offset-4 hover:underline">
+          <a
+            href={homeHref}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand,#1f1a17)] sm:px-5"
+            style={{
+              backgroundColor: "var(--brand, #1f1a17)",
+              borderColor: "var(--brand, #1f1a17)",
+              color: "var(--brand-ink, #ffffff)",
+            }}
+          >
+            <ArrowLeft className="size-4" aria-hidden />
             Back to site
           </a>
         </div>
