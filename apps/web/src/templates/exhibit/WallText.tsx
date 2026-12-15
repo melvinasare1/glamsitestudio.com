@@ -65,7 +65,7 @@ export function WallText({
                 ))}
               </dl>
               <SampleNote demo={demo} className="mt-4">
-                Sample facts for the demo. Owners add their own.
+                Sample facts, shown until real ones are added.
               </SampleNote>
             </div>
           ) : null}

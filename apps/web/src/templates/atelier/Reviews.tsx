@@ -71,7 +71,7 @@ export function Reviews({ heading, reviews, demo }: { heading: string; reviews: 
             ))}
           </ul>
         ) : null}
-        <SampleNote demo={demo}>Sample reviews for the demo. Owners show their own clients&apos; words.</SampleNote>
+        <SampleNote demo={demo}>Sample reviews, shown until real ones are added.</SampleNote>
       </div>
     </section>
   );

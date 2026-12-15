@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { demoSiteData, seedableContent } from "@glamsite/shared/demo";
+import { demoSiteData } from "@glamsite/shared/demo";
 import { isSectionKey, parseSectionValues } from "@glamsite/shared/site-content";
 import { isDashboardTemplateId, isTemplateId } from "@glamsite/shared/templates";
 import { dbError, fail, ownerContext, type ActionResult, type ServerClient } from "@/lib/business";
@@ -37,19 +37,15 @@ async function isUntouched(supabase: ServerClient, businessId: string, content: 
 }
 
 /**
- * Populates a blank site from a template's demo: content copy, example
- * services/categories, staff and opening hours, so picking a template gives
- * an owner a fully-populated starting point to edit instead of a blank one.
+ * Populates a blank site from a template's demo: example services/categories,
+ * staff and opening hours, so picking a template gives an owner a
+ * fully-populated starting point to edit instead of a blank one. Content is
+ * not copied: a site shows its template's demo content until the owner saves
+ * their own (withTemplate), so it keeps matching whichever template is picked.
  * Only ever called once isUntouched() has confirmed there's nothing to lose.
  */
 async function seedFromTemplate(supabase: ServerClient, businessId: string, templateId: string): Promise<void> {
   const demo = demoSiteData(templateId);
-
-  const { error: contentError } = await supabase
-    .from("businesses")
-    .update({ content: seedableContent(templateId) })
-    .eq("id", businessId);
-  if (contentError) console.error("[dashboard] seed content failed", businessId, contentError);
 
   const categoryIdByDemoId = new Map<string, string>();
   for (const category of demo.categories) {
