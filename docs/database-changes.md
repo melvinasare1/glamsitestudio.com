@@ -1,4 +1,4 @@
-## Staging only · `20261215100000_booking_whatsapp_payments`
+## Staging and production · `20261215100000_booking_whatsapp_payments`
 
 **What:** additive. New nullable column
 `public.booking_settings.whatsapp_payment_number` (digits-only international
@@ -14,8 +14,8 @@ booking settings with `select *`, so order doesn't matter.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | History ended at `business_status_enum` | History ended at `business_status_enum` |
-| Applied | 15 Dec 2026, by Claude through the Supabase connection | Not yet |
-| Verified | Column present, `text`, nullable | |
+| Applied | 15 Dec 2026, by Claude through the Supabase connection | 15 Dec 2026 16:51 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Column present, `text`, nullable | Column present; Q90s Beauty & Spa set to `233542935941` (its only row) |
 
 ## Staging only · `20261207160000_business_status_enum`
 
