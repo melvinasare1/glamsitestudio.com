@@ -104,6 +104,7 @@ export default async function BookPage({ params, searchParams }: Props) {
           autoConfirm={site.rules.autoConfirm}
           paymentPolicy={site.rules.paymentPolicy}
           depositFixedCents={site.rules.depositFixedCents}
+          whatsappPaymentNumber={site.rules.whatsappPaymentNumber}
           homeHref={sitePath(business.slug, "/")}
           manageBase={sitePath(business.slug, "/appointment/")}
           paymentCancelled={searchParams.cancelled === "1"}

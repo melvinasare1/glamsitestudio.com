@@ -335,3 +335,16 @@ See `docs/booking-reliability-audit.md`.
   `checkout.session.async_payment_succeeded`/`_failed` aren't handled; card
   payments are the only method salons take today. Trigger: turning on a bank
   debit or other delayed method on salon checkouts.
+
+## Deferred from WhatsApp deposits (15 Dec 2026)
+
+- **No dashboard field for the WhatsApp payment number.** It's set directly
+  in `booking_settings.whatsapp_payment_number` (Q90s Beauty & Spa only).
+  Trigger: a second salon needs manual deposits, or an owner wants to change it.
+- **Stripe wins over WhatsApp, but the booking form doesn't know.** If a salon
+  has both a WhatsApp number and a Stripe account that can take charges, the
+  form says "pay on WhatsApp" and the API then sends the client to Stripe
+  Checkout. Trigger: a salon with a WhatsApp number connects Stripe.
+- **Unpaid WhatsApp bookings are never released.** They stay pending until the
+  owner confirms or cancels them. Trigger: an owner reports unpaid holds.
+

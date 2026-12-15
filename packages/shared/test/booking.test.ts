@@ -174,3 +174,20 @@ test("showcase dates: a Thursday books that Saturday, a Friday the next one", ()
   assert.equal(showcaseDates("2026-12-03").booked, "2026-12-05");
   assert.equal(showcaseDates("2026-12-04").booked, "2026-12-12");
 });
+
+test("WhatsApp payment number: only digits-only international numbers are used", async () => {
+  const { bookingRulesFromRow } = await import("../src/booking.ts");
+  assert.equal(bookingRulesFromRow({ whatsapp_payment_number: "233542935941" }).whatsappPaymentNumber, "233542935941");
+  assert.equal(bookingRulesFromRow({ whatsapp_payment_number: "+233 54 293 5941" }).whatsappPaymentNumber, null);
+  assert.equal(bookingRulesFromRow({ whatsapp_payment_number: "0542935941" }).whatsappPaymentNumber, null);
+  assert.equal(bookingRulesFromRow({}).whatsappPaymentNumber, null);
+  assert.equal(bookingRulesFromRow(null).whatsappPaymentNumber, null);
+});
+
+test("whatsappLink opens a chat with the message typed in", async () => {
+  const { whatsappLink } = await import("../src/booking.ts");
+  assert.equal(
+    whatsappLink("233542935941", "Hi Q90s Beauty & Spa,\nI'd like to pay ₵100"),
+    "https://wa.me/233542935941?text=Hi%20Q90s%20Beauty%20%26%20Spa%2C%0AI'd%20like%20to%20pay%20%E2%82%B5100"
+  );
+});
