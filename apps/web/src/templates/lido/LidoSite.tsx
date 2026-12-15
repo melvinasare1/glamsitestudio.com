@@ -356,6 +356,7 @@ export function LidoSite({ data, demo = false }: { data: SiteData; demo?: boolea
 
       <Footer
         name={business.name}
+        logo={text("brand", "footerLogo")}
         statement={text("seo", "description") || text("hero", "subheadline")}
         links={nav}
         categories={showMenu ? boards.map((board) => ({ href: `#menu-${board.id}`, label: board.name })) : []}
