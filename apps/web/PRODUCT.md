@@ -44,9 +44,11 @@ booking, or a link to Fresha, Booksy, Acuity and others).
 
 ## Evidence on Hand
 
-Demo sites are fictional. Demo reviews, ratings and credentials must read as
-placeholder content and are stripped before demo content is seeded onto a real
-business (`seedableContent`). Never present invented reviews or awards as real.
+Demo sites are fictional. A real business's site shows its template's demo
+until the owner changes it (`withTemplate`), so demo reviews, ratings and
+credentials can show there too: they are always labelled as samples, and the
+dashboard editor never copies them into the owner's own content. Never present
+invented reviews or awards as real.
 
 ## Product Principles
 

@@ -52,7 +52,7 @@ export function VisitorsBook({ heading, reviews, demo }: { heading: string; revi
         ) : null}
 
         <SampleNote demo={demo} className="mt-12">
-          Sample reviews for the demo. Owners add their own clients&apos; words.
+          Sample reviews, shown until real ones are added.
         </SampleNote>
       </div>
     </section>

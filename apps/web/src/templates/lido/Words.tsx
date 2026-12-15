@@ -24,7 +24,7 @@ export function Words({ heading, reviews, demo }: { heading: string; reviews: Re
           <h2 id="reviews-title" className={`${styles.serif} text-[1.5rem]`}>
             {heading}
           </h2>
-          <SampleNote demo={demo}>Sample reviews for the demo. Owners add their own.</SampleNote>
+          <SampleNote demo={demo}>Sample reviews, shown until real ones are added.</SampleNote>
         </div>
 
         <div className="mt-10 grid gap-14 border-t border-[color-mix(in_srgb,currentColor_20%,transparent)] pt-10 md:mt-14 md:pt-14 lg:grid-cols-12 lg:gap-x-10">

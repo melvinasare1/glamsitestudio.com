@@ -3,8 +3,8 @@
  * that a salon owner can picture their own site, never tied to a database row.
  */
 import { DEMO_SLUG } from "./domain";
-import { parseSiteContent, type SiteContent } from "./site-content";
-import { fillTemplateImages } from "./template-images";
+import type { SiteContent } from "./site-content";
+import { fillFromTemplate, templateContent } from "./template-images";
 import { getTemplate } from "./templates";
 import type { Business, OpeningHours, Product, ProductDetail, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
 
@@ -504,7 +504,7 @@ function hairStudioDemo(): SiteData {
  * are free-licence Unsplash images (Unsplash License: commercial use, no
  * attribution required; Unsplash+ images excluded) served from Unsplash's
  * CDN. The facts and reviews are invented placeholders: the template labels
- * them as samples in the demo and seedableContent strips them.
+ * them as samples wherever they show.
  */
 function atelierDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -758,7 +758,7 @@ function atelierDemo(): SiteData {
  * Wicker Park, Chicago. Photos are free-licence Unsplash images (Unsplash
  * License; Unsplash+ excluded) served from Unsplash's CDN, none shared with
  * the Atelier demo. Facts and reviews are invented placeholders: the
- * template labels them as samples in the demo and seedableContent strips them.
+ * template labels them as samples wherever they show.
  */
 function exhibitDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -1015,7 +1015,7 @@ function exhibitDemo(): SiteData {
  * Boulevard, Silver Lake, Los Angeles, in an old corner café that kept its yellow tiles.
  * Photos are free-licence Unsplash images (Unsplash License; Unsplash+
  * excluded) served from Unsplash's CDN, none shared with another demo. Facts and reviews are invented placeholders: the template
- * labels them as samples in the demo and seedableContent strips them.
+ * labels them as samples wherever they show.
  */
 function lidoDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -1289,32 +1289,19 @@ export function demoSiteData(templateId: string): SiteData {
   return { ...data, business: { ...data.business, templateId: id } };
 }
 
-/**
- * A template's demo content, safe to seed onto a real business's own site
- * when they pick that template on an otherwise-untouched site (see
- * apps/dashboard/.../website/actions.ts saveTemplate). Strips the demo's
- * fabricated reviews and social links -- real customer testimonials and
- * contact channels, not placeholder copy an owner is expected to replace --
- * so nobody ends up publishing fake ones under their own business's name
- * just because they never got around to editing that section.
- */
-export function seedableContent(templateId: string): SiteContent {
-  const content = parseSiteContent(demoSiteData(templateId).business.content);
-  if (content.reviews) content.reviews = { ...content.reviews, items: [] };
-  // Demo facts (ratings, founding year) are claims only the owner can make.
-  if (content.about) content.about = { ...content.about, facts: [] };
-  if (content.contact) {
-    const contact = { ...content.contact };
-    delete contact.instagram;
-    delete contact.tiktok;
-    delete contact.facebook;
-    delete contact.whatsapp;
-    content.contact = contact;
-  }
-  return content;
+/** A real business's site as its template's demo shows it, wherever the owner hasn't made it their own (see template-images.ts). */
+export function withTemplate(data: SiteData): SiteData {
+  return fillFromTemplate(data, demoSiteData(data.business.templateId));
 }
 
-/** A real business's site with its template's demo photos in every slot the owner hasn't filled yet. */
-export function withTemplateImages(data: SiteData): SiteData {
-  return fillTemplateImages(data, demoSiteData(data.business.templateId));
+/**
+ * What the dashboard editor starts from: the content the site shows (the
+ * owner's, over their template's demo), less the demo's invented reviews and
+ * facts, so saving a section never turns those into the owner's own claims.
+ */
+export function contentWithTemplate(business: Business): SiteContent {
+  const content = templateContent(business.content ?? {}, demoSiteData(business.templateId).business.content);
+  if (!business.content?.reviews && content.reviews) content.reviews = { ...content.reviews, items: [] };
+  if (!business.content?.about && content.about) content.about = { ...content.about, facts: [] };
+  return content;
 }
