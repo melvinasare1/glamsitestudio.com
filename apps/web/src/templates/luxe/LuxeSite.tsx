@@ -546,7 +546,10 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
 
       <footer className="border-t border-white/10 bg-[var(--lx-dark)] text-[var(--lx-dark-ink)]">
         <div className={`${container} grid gap-8 py-12 md:grid-cols-[auto_1fr_auto] md:items-center`}>
-          <Wordmark name={business.name} logo={sectionText(content, "brand", "logo")} />
+          <Wordmark
+            name={business.name}
+            logo={sectionText(content, "brand", "footerLogo") || sectionText(content, "brand", "logo")}
+          />
           {nav.length ? (
             <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-2 text-sm md:justify-center">
               {nav.map((link) => (

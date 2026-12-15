@@ -393,7 +393,7 @@ export function AtelierSite({ data, demo = false }: { data: SiteData; demo?: boo
 
       <Footer
         name={business.name}
-        logo={text("brand", "logo")}
+        logo={text("brand", "footerLogo") || text("brand", "logo")}
         statement={text("seo", "description") || text("hero", "subheadline")}
         links={nav}
         categories={

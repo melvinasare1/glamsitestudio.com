@@ -9,6 +9,7 @@ import styles from "./lido.module.css";
  */
 export function Footer({
   name,
+  logo,
   statement,
   links,
   categories,
@@ -23,6 +24,8 @@ export function Footer({
   policies,
 }: {
   name: string;
+  /** The owner's footer logo; the painted name is shown when there isn't one. */
+  logo: string;
   statement: string;
   links: NavLink[];
   categories: NavLink[];
@@ -49,7 +52,12 @@ export function Footer({
       <div className={`${container} pb-10 pt-16 md:pt-20`}>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-8">
           <div className="lg:col-span-4">
-            <p className={`${styles.sign} break-words pb-2 text-[clamp(3rem,2rem+4vw,5rem)] text-[var(--lido-footer-mark)]`}>{name}</p>
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- owner logos come in any shape.
+              <img src={logo} alt={name} className="max-h-32 w-auto max-w-[18rem] object-contain object-left pb-2" />
+            ) : (
+              <p className={`${styles.sign} break-words pb-2 text-[clamp(3rem,2rem+4vw,5rem)] text-[var(--lido-footer-mark)]`}>{name}</p>
+            )}
             {statement ? <p className="mt-5 max-w-[34ch] text-[1.0625rem] leading-relaxed opacity-90">{statement}</p> : null}
             <Button href={bookHref} tone="butter" className="mt-7">
               {bookLabel}

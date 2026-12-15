@@ -348,3 +348,10 @@ See `docs/booking-reliability-audit.md`.
 - **Unpaid WhatsApp bookings are never released.** They stay pending until the
   owner confirms or cancels them. Trigger: an owner reports unpaid holds.
 
+## Deferred from the footer logo (15 Dec 2026)
+
+- **Hair Studio, Exhibit and Starter ignore the footer logo.** Their footers
+  don't show the business name or logo today, so there was nothing to swap.
+  Trigger: an owner on one of those templates sets a footer logo and asks why
+  it doesn't show.
+

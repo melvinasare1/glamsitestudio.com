@@ -313,6 +313,7 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
 
       <Footer
         name={business.name}
+        logo={text("brand", "footerLogo")}
         tagline={text("hero", "tagline")}
         statement={text("seo", "description") || text("hero", "subheadline")}
         links={nav}
