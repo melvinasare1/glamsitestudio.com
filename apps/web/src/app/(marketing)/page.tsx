@@ -18,6 +18,7 @@ import { Accent, eyebrow, primaryButton, secondaryButton, sectionHeading } from 
 import { BookingShowcase } from "@/components/marketing/BookingShowcase";
 import { BrowserFrame } from "@/components/marketing/DeviceFrames";
 import { LeadForm } from "@/components/marketing/LeadForm";
+import { OwnerReviews } from "@/components/marketing/OwnerReviews";
 import { PlatformMap } from "@/components/marketing/PlatformMap";
 import { Pricing } from "@/components/marketing/Pricing";
 import { SitePreview } from "@/components/marketing/SitePreview";
@@ -225,6 +226,9 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+
+      {/* Real owner reviews; renders nothing until enough are approved. */}
+      <OwnerReviews />
 
       <section id="templates" className="scroll-mt-20 bg-ivory">
         <div className="mx-auto max-w-[82rem] px-5 py-20 md:px-8 lg:py-28">

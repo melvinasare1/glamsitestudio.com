@@ -331,6 +331,39 @@ export function platformReferralStaffNotifyEmail(d: PlatformReferralDetails): Re
   };
 }
 
+/** To our support inbox when an owner leaves a review, so staff can approve or hide it. */
+export function platformReviewStaffNotifyEmail(d: {
+  businessName: string;
+  rating: number;
+  quote: string;
+  reviewerName: string;
+  reviewerRole: string;
+  sharePublicly: boolean;
+}): Rendered {
+  const table = rows([
+    ["Business", d.businessName],
+    ["From", d.reviewerRole ? `${d.reviewerName}, ${d.reviewerRole}` : d.reviewerName],
+    ["Rating", `${d.rating} of 5`],
+    ["Review", d.quote],
+    ["Share on website", d.sharePublicly ? "Yes" : "No, keep it private"],
+  ]);
+  return {
+    subject: `New ${d.rating}-star review from ${d.businessName}`,
+    html: layout("New owner review", "Approve or hide it in the admin, under Reviews.", table.html),
+    text: `New owner review\n\n${table.text}\n\nApprove or hide it in the admin, under Reviews.`,
+  };
+}
+
+/** To a salon owner, once, after their site has been live for 14 days (see reviews.ts). */
+export function ownerReviewRequestEmail(d: { businessName: string; reviewUrl: string }): Rendered {
+  const intro = `Your ${escapeHtml(d.businessName)} website has been live for two weeks. How is it going? A star rating and a line or two about Glam Site Studios helps other salon owners decide, and tells us what to improve. It takes a minute.`;
+  return {
+    subject: "How is your new website going?",
+    html: layout("How are we doing?", intro, "", { label: "Leave a review", href: d.reviewUrl }, "You'll only get this email once. You can also leave a review any time from your dashboard."),
+    text: `How are we doing?\n\nYour ${d.businessName} website has been live for two weeks. How is it going? A star rating and a line or two about Glam Site Studios helps other salon owners decide, and tells us what to improve.\n\nLeave a review: ${d.reviewUrl}\n\nYou'll only get this email once.`,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Connect payout templates
 // ---------------------------------------------------------------------------

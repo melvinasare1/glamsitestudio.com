@@ -362,5 +362,46 @@ check("an unknown business status is rejected", Boolean(badStatus));
   check("the business status migration reapplies after its rollback", !upFailed, upFailed ?? "");
 }
 
+// ---------------------------------------------------------------------------
+// Owner reviews of the platform (20261217120000_platform_reviews.sql)
+// ---------------------------------------------------------------------------
+{
+  const SALON_A = "10000000-0000-0000-0000-00000000000a";
+  const SALON_B = "10000000-0000-0000-0000-00000000000b";
+  await as("anon", null, async () => {
+    check("anon cannot read owner reviews", Boolean(await rejects(() => db.query("select * from public.platform_reviews"))));
+  });
+  await as("authenticated", A, async () => {
+    const insertOwn = await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name, share_publicly) values ('${SALON_A}', 5, 'Love it', 'Ama', true)`));
+    check("an owner can review their own business", !insertOwn, insertOwn ?? "");
+    check("an owner cannot review another business", Boolean(await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name) values ('${SALON_B}', 5, 'Fake', 'X')`))));
+    const own = await db.query("select status from public.platform_reviews");
+    check("an owner sees only their own review, as pending", own.rows.length === 1 && own.rows[0].status === "pending");
+    check("an owner cannot approve their own review", Boolean(await rejects(() => db.query(
+      "update public.platform_reviews set status = 'approved'"))));
+    check("an owner cannot read review requests", Boolean(await rejects(() => db.query("select * from public.platform_review_requests"))));
+  });
+  await as("authenticated", B, async () => {
+    check("an owner cannot submit an approved review", Boolean(await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name, status) values ('${SALON_B}', 5, 'Hi', 'B', 'approved')`))));
+    check("a rating above 5 is rejected", Boolean(await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name) values ('${SALON_B}', 6, 'Hi', 'B')`))));
+    const others = await db.query("select * from public.platform_reviews");
+    check("another owner cannot read salon A's review", others.rows.length === 0);
+  });
+
+  const file = "20261217120000_platform_reviews";
+  const down = readFileSync(new URL(`../rollbacks/${file}.down.sql`, import.meta.url), "utf8");
+  const up = readFileSync(new URL(`${file}.sql`, migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the platform reviews rollback runs", !downFailed, downFailed ?? "");
+  check("the platform reviews migration reapplies after its rollback", !upFailed, upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);
