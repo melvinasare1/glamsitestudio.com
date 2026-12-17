@@ -22,7 +22,7 @@ import { PlatformMap } from "@/components/marketing/PlatformMap";
 import { Pricing } from "@/components/marketing/Pricing";
 import { SitePreview } from "@/components/marketing/SitePreview";
 import { TemplateGallery } from "@/components/marketing/TemplateGallery";
-import { ownerSignupHref } from "@/components/marketing/nav";
+import { FEATURED_TEMPLATES, ownerSignupHref } from "@/components/marketing/nav";
 
 export const metadata: Metadata = {
   title: "Glam Site Studios: websites and online booking for hair and beauty businesses",
@@ -37,6 +37,9 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const doneForYouNow = `$${doneForYouPriceCents() / 100}`;
 const doneForYouFull = `$${DONE_FOR_YOU_PRICE_CENTS / 100}`;
 const doneForYouOnOffer = doneForYouOfferActive();
+
+/** Shown under every "Get started" button: true of the signup flow (email only; card asked for at launch in Stripe Checkout). */
+const SIGNUP_REASSURANCE = "No card to sign up. Build for free, pay $1 when you launch. Cancel anytime.";
 
 const TRADES = ["Hair salons", "Barbers", "Nails", "Lashes & brows", "Makeup artists", "Wigs & extensions", "Beauty salons"];
 
@@ -156,10 +159,13 @@ export default function HomePage() {
               <a href={signup} className={`${primaryButton} w-full px-9 py-4 text-base sm:w-auto`}>
                 Get started for $1
               </a>
-              <a href="#templates" className={`${secondaryButton} w-full px-7 py-4 text-base sm:w-auto`}>
-                Explore templates
+              <a href={`/demo/${FEATURED_TEMPLATES[0].templateId}`} className={`${secondaryButton} w-full px-7 py-4 text-base sm:w-auto`}>
+                See a live salon site
               </a>
             </div>
+            <p className="enter mt-4 text-sm text-espresso/70" style={{ "--enter-delay": "280ms" } as React.CSSProperties}>
+              {SIGNUP_REASSURANCE}
+            </p>
             <ul
               className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-espresso/75"
               style={{ "--enter-delay": "320ms" } as React.CSSProperties}
@@ -279,9 +285,12 @@ export default function HomePage() {
             <p className="max-w-xl text-sm leading-relaxed text-ivory/65">
               Glam Site booking is included in every plan, with no add-on to buy and nothing extra each month.
             </p>
-            <a href={signup} className={`${primaryButton} shrink-0 px-7 py-3.5 text-[15px]`}>
-              Get started for $1
-            </a>
+            <div className="shrink-0 sm:text-right">
+              <a href={signup} className={`${primaryButton} px-7 py-3.5 text-[15px]`}>
+                Get started for $1
+              </a>
+              <p className="mt-3 text-xs text-ivory/60">{SIGNUP_REASSURANCE}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -368,7 +377,7 @@ export default function HomePage() {
               <StepLabel n="01" title="Choose your plan and design" />
               <div className="mt-6" aria-hidden>
                 <BrowserFrame>
-                  <SitePreview templateId="lido" viewportWidth={1280} viewportHeight={820} />
+                  <SitePreview shot="lido-tall" />
                 </BrowserFrame>
               </div>
             </li>
@@ -550,6 +559,7 @@ export default function HomePage() {
             >
               Get started for $1 <ArrowRight className="size-4" aria-hidden />
             </a>
+            <p className="mt-4 max-w-sm text-sm text-ivory/70">{SIGNUP_REASSURANCE}</p>
           </div>
         </div>
       </section>

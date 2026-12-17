@@ -148,7 +148,7 @@ function Stage({ stepKey, dates }: { stepKey: string; dates: ShowcaseDates }) {
     <PhoneFrame className="mx-auto w-[16.5rem] sm:w-[17.5rem]">
       {stepKey === "site" ? (
         <div className="absolute inset-0">
-          <SitePreview templateId="atelier" viewportWidth={390} viewportHeight={780} />
+          <SitePreview shot="atelier-mobile" sizes="280px" />
         </div>
       ) : (
         <BookingScreen stepKey={stepKey} dates={dates} />

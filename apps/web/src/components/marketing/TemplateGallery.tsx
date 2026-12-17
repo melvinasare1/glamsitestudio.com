@@ -13,7 +13,7 @@ export function TemplateGallery() {
             <div className="rounded-[0.35rem] bg-clay px-5 pb-6 pt-7 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_30px_60px_-40px_rgba(28,19,22,0.55)] sm:px-7">
               <div className="transition-transform duration-500 group-hover:scale-[1.02]">
                 <LaptopFrame>
-                  <SitePreview templateId={template.templateId} viewportWidth={1280} viewportHeight={760} />
+                  <SitePreview shot={`${template.templateId}-desktop`} />
                 </LaptopFrame>
               </div>
             </div>
@@ -23,8 +23,8 @@ export function TemplateGallery() {
                 <p className="mt-1 text-2xl font-extrabold tracking-[-0.04em] text-espresso">{template.name}</p>
                 <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-smoke">{template.line}</p>
               </div>
-              <span className="mt-5 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-lacquer">
-                <span className="link-draw">Try the live demo</span>
+              <span className="mt-4 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lacquer px-4 py-2.5 text-sm font-semibold text-ivory transition-colors duration-150 group-hover:bg-lacquer-dark">
+                Try the live demo
                 <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
               </span>
             </div>

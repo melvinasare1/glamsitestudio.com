@@ -1,58 +1,32 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { demoSiteData } from "@glamsite/shared/demo";
-import { SiteRenderer } from "@/templates";
+import Image from "next/image";
 
 /**
- * A real template rendered with its demo content, laid out at a fixed browser
- * size and scaled down to fit its frame. Decorative: not focusable or clickable.
+ * Screenshots of the templates with their demo content, for the home page.
+ *
+ * These used to be the live templates scaled down, but that put every demo
+ * salon's own <h1> and phone number into the home page's HTML. A still image
+ * keeps the page to one heading and none of the demo contact details, and the
+ * live demo is one click away (/demo/<template>).
+ *
+ * To refresh after a template changes: screenshot /demo/<template> (demo bar
+ * removed) at the viewport size below and save it as WebP in
+ * public/marketing/templates/.
  */
-export function SitePreview({
-  templateId,
-  viewportWidth = 1280,
-  viewportHeight = 800,
-}: {
-  templateId: string;
-  viewportWidth?: number;
-  viewportHeight?: number;
-}) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState<number | null>(null);
+const SCREENSHOTS = {
+  "atelier-desktop": { src: "/marketing/templates/atelier.webp", width: 1280, height: 760 },
+  "atelier-mobile": { src: "/marketing/templates/atelier-mobile.webp", width: 390, height: 780 },
+  "exhibit-desktop": { src: "/marketing/templates/exhibit.webp", width: 1280, height: 760 },
+  "lido-desktop": { src: "/marketing/templates/lido.webp", width: 1280, height: 760 },
+  "lido-tall": { src: "/marketing/templates/lido-tall.webp", width: 1280, height: 820 },
+} as const;
 
-  // inert keeps the preview's links and form out of the tab order (React 18 has no typed prop for it).
-  useEffect(() => {
-    contentRef.current?.setAttribute("inert", "");
-  }, []);
+export type SitePreviewShot = keyof typeof SCREENSHOTS;
 
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / viewportWidth));
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, [viewportWidth]);
-
+export function SitePreview({ shot, sizes = "(min-width: 768px) 33vw, 100vw" }: { shot: SitePreviewShot; sizes?: string }) {
+  const { src, width, height } = SCREENSHOTS[shot];
   return (
-    <div
-      ref={frameRef}
-      className="relative w-full overflow-hidden bg-white"
-      style={{ aspectRatio: `${viewportWidth} / ${viewportHeight}` }}
-    >
-      <div
-        ref={contentRef}
-        aria-hidden
-        className="pointer-events-none absolute left-0 top-0 origin-top-left select-none overflow-hidden transition-opacity duration-300"
-        style={{
-          width: viewportWidth,
-          height: viewportHeight,
-          transform: `scale(${scale ?? 0})`,
-          opacity: scale ? 1 : 0,
-        }}
-      >
-        <SiteRenderer data={demoSiteData(templateId)} demo />
-      </div>
+    <div className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: `${width} / ${height}` }}>
+      <Image src={src} alt="" aria-hidden fill sizes={sizes} className="object-cover object-top" />
     </div>
   );
 }
