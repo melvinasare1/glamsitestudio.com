@@ -428,3 +428,19 @@ export type OrderItem = {
   quantity: number;
   createdAt: string;
 };
+
+export type PlatformReviewStatus = "pending" | "approved" | "hidden";
+
+/** A salon owner's review of Glam Site Studios, shown on our home page once approved (see `reviews.ts`). */
+export type PlatformReview = {
+  businessId: string;
+  rating: number;
+  quote: string;
+  reviewerName: string;
+  reviewerRole: string;
+  /** The owner agreed we can show the review, their name and their salon on our website. */
+  sharePublicly: boolean;
+  status: PlatformReviewStatus;
+  createdAt: string;
+  updatedAt: string;
+};

@@ -2,5 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm install",
-  "buildCommand": "cd ../.. && npx turbo run build --filter=dashboard"
+  "buildCommand": "cd ../.. && npx turbo run build --filter=dashboard",
+  "schedules": {
+    "review-requests": {
+      "schedule": "0 10 * * *",
+      "path": "/api/review-requests",
+      "requestMethod": "GET"
+    }
+  }
 }
