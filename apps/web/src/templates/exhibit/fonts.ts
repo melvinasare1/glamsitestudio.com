@@ -15,6 +15,8 @@ export const exhibitSans = localFont({
   weight: "400 700",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
 
@@ -24,5 +26,7 @@ export const exhibitMono = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["ui-monospace", "Menlo", "monospace"],
 });

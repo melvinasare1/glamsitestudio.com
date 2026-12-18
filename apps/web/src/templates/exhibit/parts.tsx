@@ -77,7 +77,7 @@ export function Wordmark({ name, logo, className = "" }: { name: string; logo: s
 }
 
 const UNSPLASH = /^https:\/\/images\.unsplash\.com\//;
-const WIDTHS = [480, 768, 1080, 1440, 1920, 2560];
+const WIDTHS = [160, 320, 480, 768, 1080, 1440, 1920, 2560];
 
 /**
  * src/srcSet for a photo. Unsplash photos are resized by Unsplash's own CDN;
