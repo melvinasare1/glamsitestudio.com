@@ -16,6 +16,8 @@ export const heavenlySerif = localFont({
   ],
   variable: "--hm-font-serif",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Georgia", "serif"],
 });
 
@@ -25,5 +27,7 @@ export const heavenlySans = localFont({
   weight: "300 900",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });

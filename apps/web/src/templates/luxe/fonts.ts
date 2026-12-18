@@ -10,6 +10,8 @@ export const luxeSerif = localFont({
   ],
   variable: "--lx-font-serif",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Playfair Display", "Georgia", "serif"],
 });
 
@@ -19,5 +21,7 @@ export const luxeSans = localFont({
   weight: "400 600",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Montserrat", "ui-sans-serif", "system-ui", "sans-serif"],
 });

@@ -15,6 +15,8 @@ export const hairStudioSerif = localFont({
   ],
   variable: "--hs-font-serif",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Instrument Serif", "Georgia", "serif"],
 });
 
@@ -24,5 +26,7 @@ export const hairStudioSans = localFont({
   weight: "400 600",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
 });

@@ -16,6 +16,8 @@ export const salonHeading = localFont({
   weight: "500 800",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
 });
 
@@ -26,6 +28,8 @@ export const salonSerif = localFont({
   ],
   variable: "--sl-font-serif",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Fraunces", "Georgia", "serif"],
 });
 
@@ -35,5 +39,7 @@ export const salonSans = localFont({
   weight: "400 600",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
 });

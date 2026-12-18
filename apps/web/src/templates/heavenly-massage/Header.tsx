@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { external } from "./parts";
 import styles from "./hm.module.css";
+import { logoSources } from "../logo";
 
 type NavLink = { href: string; label: string };
 
@@ -81,7 +82,7 @@ export function Header({
         <a href="#top" className="flex min-w-0 items-center" aria-label={`${name}, back to top`}>
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- owner logos come in any shape.
-            <img src={logo} alt={name} className="max-h-10 w-auto max-w-40 object-contain" />
+            <img {...logoSources(logo, 160)} alt={name} className="max-h-10 w-auto max-w-40 object-contain" />
           ) : (
             <span className={`${styles.display} truncate whitespace-nowrap text-[1.375rem] leading-none sm:text-[1.625rem]`}>{name}</span>
           )}
