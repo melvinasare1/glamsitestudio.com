@@ -23,8 +23,8 @@ export function TemplateGallery() {
                 <p className="mt-1 text-2xl font-extrabold tracking-[-0.04em] text-espresso">{template.name}</p>
                 <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-smoke">{template.line}</p>
               </div>
-              <span className="mt-5 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-lacquer">
-                <span className="link-draw">Try the live demo</span>
+              <span className="mt-4 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lacquer px-4 py-2.5 text-sm font-semibold text-ivory transition-colors duration-150 group-hover:bg-lacquer-dark">
+                Try the live demo
                 <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
               </span>
             </div>
