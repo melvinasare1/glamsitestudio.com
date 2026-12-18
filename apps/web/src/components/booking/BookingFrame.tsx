@@ -37,8 +37,16 @@ export function BookingFrame({
       <header className="border-b border-[#EAE8E5] bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <a href={homeHref} className="flex min-w-0 items-center gap-3">
-            {logo ? <img {...logoSources(logo, 140)} alt="" className="h-9 w-auto max-w-[140px] object-contain" /> : null}
-            <span className="truncate font-[family-name:var(--font-heading)] text-lg">{business?.name ?? "Booking"}</span>
+            {/* The logo stands alone; the name only shows for salons without one. */}
+            {logo ? (
+              <img
+                {...logoSources(logo, 200)}
+                alt={business?.name ?? "Home"}
+                className="h-11 w-auto max-w-[200px] object-contain"
+              />
+            ) : (
+              <span className="truncate font-[family-name:var(--font-heading)] text-lg">{business?.name ?? "Booking"}</span>
+            )}
           </a>
           <a
             href={homeHref}
