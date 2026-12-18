@@ -1,5 +1,6 @@
 import { SocialLinks, external, type SocialLink } from "./parts";
 import styles from "./hm.module.css";
+import { logoSources } from "../logo";
 
 /** The owner's footer colour, with the name set large and everything else small and quiet. */
 export function Footer({
@@ -38,7 +39,7 @@ export function Footer({
           <div className="lg:col-span-6">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element -- owner logos come in any shape.
-              <img src={logo} alt={name} className="max-h-32 w-auto max-w-[18rem] object-contain object-left" />
+              <img {...logoSources(logo, 288)} alt={name} loading="lazy" decoding="async" className="max-h-32 w-auto max-w-[18rem] object-contain object-left" />
             ) : (
               <p className={`${styles.display} text-[clamp(2.75rem,2rem+3vw,4.5rem)] leading-[0.95]`}>{name}</p>
             )}

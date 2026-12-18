@@ -3,6 +3,7 @@ import { getImageProps } from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { opensInNewTab } from "../shared";
 import styles from "./atelier.module.css";
+import { logoSources } from "../logo";
 
 /** Small building blocks every Atelier section shares. */
 
@@ -77,7 +78,7 @@ export const container = "mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-10";
 
 /** The business name set as a wide-tracked wordmark, or their logo. */
 export function Wordmark({ name, logo, className = "" }: { name: string; logo: string; className?: string }) {
-  if (logo) return <img src={logo} alt={name} className={`h-9 w-auto max-w-[160px] object-contain ${className}`} />;
+  if (logo) return <img {...logoSources(logo, 160)} alt={name} className={`h-9 w-auto max-w-[160px] object-contain ${className}`} />;
   return (
     <span
       className={`block truncate font-[family-name:var(--at-font-sans)] text-[1.05rem] font-bold uppercase leading-none tracking-[0.32em] [font-stretch:118%] ${className}`}
@@ -88,7 +89,7 @@ export function Wordmark({ name, logo, className = "" }: { name: string; logo: s
 }
 
 const UNSPLASH = /^https:\/\/images\.unsplash\.com\//;
-const WIDTHS = [480, 768, 1080, 1440, 1920, 2560];
+const WIDTHS = [160, 320, 480, 768, 1080, 1440, 1920, 2560];
 
 /**
  * src/srcSet for a photo. Unsplash photos are resized by Unsplash's own CDN

@@ -2,6 +2,9 @@
 const nextConfig = {
   transpilePackages: ["@glamsite/shared"],
   images: {
+    // Optimized images are cached by browsers and Vercel's CDN for 31 days.
+    // Uploaded photos get a new file name each time, so nothing goes stale.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       { protocol: "https", hostname: "**.supabase.co" },
       { protocol: "https", hostname: "**.googleusercontent.com" },

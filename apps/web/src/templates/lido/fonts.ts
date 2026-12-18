@@ -15,6 +15,8 @@ export const lidoSerif = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Georgia", "serif"],
 });
 
@@ -24,6 +26,8 @@ export const lidoSign = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Georgia", "serif"],
 });
 
@@ -33,5 +37,7 @@ export const lidoSans = localFont({
   weight: "300 900",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });

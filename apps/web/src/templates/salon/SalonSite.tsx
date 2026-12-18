@@ -16,6 +16,7 @@ import { PriceList, type PriceGroup } from "./PriceList";
 import { Rail } from "./Rail";
 import { ShopSection } from "./ShopSection";
 import { SmoothScroll } from "./SmoothScroll";
+import { logoSources } from "../logo";
 
 /**
  * Salon (template 2, hair/nails/lash-brow/makeup), multipage size. Modern,
@@ -116,7 +117,7 @@ function OutlineButton({ href, children }: { href: string; children: React.React
 }
 
 function Wordmark({ name, logo }: { name: string; logo: string }) {
-  if (logo) return <img src={logo} alt={name} className="h-9 w-auto" />;
+  if (logo) return <img {...logoSources(logo, 320)} alt={name} className="h-9 w-auto" />;
   return <span className="font-[family-name:var(--sl-heading)] text-xl font-bold tracking-[-0.01em]">{name}</span>;
 }
 

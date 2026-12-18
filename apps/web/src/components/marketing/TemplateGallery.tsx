@@ -3,7 +3,7 @@ import { LaptopFrame } from "./DeviceFrames";
 import { FEATURED_TEMPLATES } from "./nav";
 import { SitePreview } from "./SitePreview";
 
-/** The 3 featured templates, one row on wide screens. Each is a real template rendered with demo content. */
+/** The 3 featured templates, one row on wide screens. Each shows the top of the template's live demo. */
 export function TemplateGallery() {
   return (
     <ul className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-3 lg:mt-14">
@@ -13,7 +13,7 @@ export function TemplateGallery() {
             <div className="rounded-[0.35rem] bg-clay px-5 pb-6 pt-7 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_30px_60px_-40px_rgba(28,19,22,0.55)] sm:px-7">
               <div className="transition-transform duration-500 group-hover:scale-[1.02]">
                 <LaptopFrame>
-                  <SitePreview shot={`${template.templateId}-desktop`} />
+                  <SitePreview templateId={template.templateId} viewportWidth={1280} viewportHeight={760} sizes="(min-width: 1312px) 380px, (min-width: 768px) 30vw, 90vw" />
                 </LaptopFrame>
               </div>
             </div>
@@ -28,7 +28,7 @@ export function TemplateGallery() {
                 <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
               </span>
             </div>
-            {/* One overlay link: the live preview has its own links, which can't sit inside another <a>. */}
+            {/* One overlay link over the whole card. */}
             <a
               href={`/demo/${template.templateId}`}
               className="absolute inset-0 rounded-[0.35rem] focus-visible:outline-offset-8"

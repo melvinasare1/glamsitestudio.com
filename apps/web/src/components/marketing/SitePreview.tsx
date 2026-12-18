@@ -1,32 +1,43 @@
 import Image from "next/image";
 
 /**
- * Screenshots of the templates with their demo content, for the home page.
- *
- * These used to be the live templates scaled down, but that put every demo
- * salon's own <h1> and phone number into the home page's HTML. A still image
- * keeps the page to one heading and none of the demo contact details, and the
- * live demo is one click away (/demo/<template>).
- *
- * To refresh after a template changes: screenshot /demo/<template> (demo bar
- * removed) at the viewport size below and save it as WebP in
- * public/marketing/templates/.
+ * Screenshots of the template demos, made by scripts/capture-template-previews.mjs.
+ * Each is the top of /demo/{template} at the size named in the key.
  */
-const SCREENSHOTS = {
-  "atelier-desktop": { src: "/marketing/templates/atelier.webp", width: 1280, height: 760 },
-  "atelier-mobile": { src: "/marketing/templates/atelier-mobile.webp", width: 390, height: 780 },
-  "exhibit-desktop": { src: "/marketing/templates/exhibit.webp", width: 1280, height: 760 },
-  "lido-desktop": { src: "/marketing/templates/lido.webp", width: 1280, height: 760 },
-  "lido-tall": { src: "/marketing/templates/lido-tall.webp", width: 1280, height: 820 },
+const SHOTS = {
+  "atelier-desktop": { src: "/marketing/templates/atelier-desktop.webp", width: 1280, height: 820 },
+  "exhibit-desktop": { src: "/marketing/templates/exhibit-desktop.webp", width: 1280, height: 820 },
+  "lido-desktop": { src: "/marketing/templates/lido-desktop.webp", width: 1280, height: 820 },
+  "atelier-phone": { src: "/marketing/templates/atelier-phone.webp", width: 390, height: 780 },
 } as const;
 
-export type SitePreviewShot = keyof typeof SCREENSHOTS;
+type ShotKey = keyof typeof SHOTS;
 
-export function SitePreview({ shot, sizes = "(min-width: 768px) 33vw, 100vw" }: { shot: SitePreviewShot; sizes?: string }) {
-  const { src, width, height } = SCREENSHOTS[shot];
+/**
+ * A template's demo, as it looks in a browser of the given size, shown in a
+ * device frame. Decorative.
+ *
+ * This used to render the real template live, which put every template's
+ * fonts, scripts and photos on the marketing homepage. A screenshot looks
+ * the same in the frame at a small fraction of the weight; re-run the capture
+ * script when a featured template's hero changes.
+ */
+export function SitePreview({
+  templateId,
+  viewportWidth = 1280,
+  viewportHeight = 800,
+  sizes,
+}: {
+  templateId: string;
+  viewportWidth?: number;
+  viewportHeight?: number;
+  /** How wide the frame shows on the page, so phones download a small file. */
+  sizes: string;
+}) {
+  const shot = SHOTS[`${templateId}-${viewportWidth < 600 ? "phone" : "desktop"}` as ShotKey];
   return (
-    <div className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: `${width} / ${height}` }}>
-      <Image src={src} alt="" aria-hidden fill sizes={sizes} className="object-cover object-top" />
+    <div className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: `${viewportWidth} / ${viewportHeight}` }}>
+      {shot ? <Image src={shot.src} alt="" aria-hidden fill sizes={sizes} className="object-cover object-top" /> : null}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { ContactSheet, type ContactDetails } from "./ContactSheet";
 import { LookDetail } from "./LookDetail";
 import { LookRing } from "./LookRing";
 import { PiecesPanel } from "./PiecesPanel";
+import { logoSources } from "../logo";
 
 // Three.js needs a browser, so keep it out of the server bundle entirely; it
 // only loads when someone opens "View in 3D".
@@ -173,7 +174,7 @@ export function HairStudioShop({
       <header className="flex items-center justify-between gap-4 border-b border-[var(--hs-line)] px-4 py-3 md:px-8">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- logo aspect ratio is unknown
-          <img src={logoUrl} alt={businessName} className="h-8 w-auto" />
+          <img {...logoSources(logoUrl, 320)} alt={businessName} className="h-8 w-auto" />
         ) : (
           <span className="truncate font-[family-name:var(--hs-serif)] text-2xl leading-none">{businessName}</span>
         )}
