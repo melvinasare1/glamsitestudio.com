@@ -13,6 +13,7 @@ import { luxeSans, luxeSerif } from "./fonts";
 import { MobileMenu } from "./MobileMenu";
 import { PriceList, type PriceGroup } from "./PriceList";
 import { Rail } from "./Rail";
+import { logoSources } from "../logo";
 
 /**
  * Luxe (template 1, hair), single-page size. Premium and warm: espresso,
@@ -70,7 +71,7 @@ function OutlineButton({ href, children }: { href: string; children: React.React
 
 /** "Luxe Hair Studio" → LUXE over HAIR STUDIO, like the Luxe wordmark. */
 function Wordmark({ name, logo }: { name: string; logo: string }) {
-  if (logo) return <img src={logo} alt={name} className="h-11 w-auto" />;
+  if (logo) return <img {...logoSources(logo, 320)} alt={name} className="h-11 w-auto" />;
   const [first, ...rest] = name.trim().split(/\s+/);
   return (
     <span className="flex flex-col leading-none">

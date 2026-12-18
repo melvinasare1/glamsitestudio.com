@@ -1,6 +1,7 @@
 import { PLATFORM_DOMAIN } from "@glamsite/shared/domain";
 import { Button, SocialLinks, TextLink, container, type NavLink, type SocialLink } from "./parts";
 import styles from "./lido.module.css";
+import { logoSources } from "../logo";
 
 /**
  * The footer on the footer colour (plum by default): the painted name in
@@ -54,7 +55,7 @@ export function Footer({
           <div className="lg:col-span-4">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element -- owner logos come in any shape.
-              <img src={logo} alt={name} className="max-h-32 w-auto max-w-[18rem] object-contain object-left pb-2" />
+              <img {...logoSources(logo, 288)} alt={name} loading="lazy" decoding="async" className="max-h-32 w-auto max-w-[18rem] object-contain object-left pb-2" />
             ) : (
               <p className={`${styles.sign} break-words pb-2 text-[clamp(3rem,2rem+4vw,5rem)] text-[var(--lido-footer-mark)]`}>{name}</p>
             )}

@@ -3,6 +3,7 @@ import { getImageProps } from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { opensInNewTab } from "../shared";
 import styles from "./lido.module.css";
+import { logoSources } from "../logo";
 
 /** Small building blocks every Lido section shares. */
 
@@ -69,7 +70,7 @@ export const quiet = "text-[color-mix(in_srgb,currentColor_72%,transparent)]";
 
 /** The business name in the shop-sign face, or their logo. */
 export function Wordmark({ name, logo, className = "" }: { name: string; logo: string; className?: string }) {
-  if (logo) return <img src={logo} alt={name} className={`h-9 w-auto max-w-[160px] object-contain ${className}`} />;
+  if (logo) return <img {...logoSources(logo, 160)} alt={name} className={`h-9 w-auto max-w-[160px] object-contain ${className}`} />;
   return <span className={`${styles.sign} block truncate pb-1 text-[1.75rem] ${className}`}>{name}</span>;
 }
 
