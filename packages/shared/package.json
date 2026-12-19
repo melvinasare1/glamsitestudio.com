@@ -9,6 +9,7 @@
     "./booking": "./src/booking.ts",
     "./credits": "./src/credits.ts",
     "./credits-sync": "./src/credits-sync.ts",
+    "./looks": "./src/looks.ts",
     "./call-slots": "./src/call-slots.ts",
     "./domain": "./src/domain.ts",
     "./earn": "./src/earn.ts",

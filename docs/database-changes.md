@@ -1,3 +1,21 @@
+## Not applied yet · `20261219120000_look_jobs`
+
+**What:** additive. New table `public.look_jobs` ("Create look" jobs: the
+source photo, the cut-out, the status and the model used). Owners read their
+own; only the service role writes. Two partial unique indexes on
+`ai_credit_entries.look_job_id` so a job is charged once and refunded at
+most once.
+
+**File:** `supabase/migrations/20261219120000_look_jobs.sql`
+(sha256 `b4c0f676…311f4817`).
+**Undo:** `supabase/rollbacks/20261219120000_look_jobs.down.sql`.
+`npm run test:db` checks the round trip.
+**Order:** after `20261219100000_ai_credits`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Applied | Not yet, waiting for the owner's go-ahead | Not yet, waiting for the owner's go-ahead |
+
 ## Not applied yet · `20261219100000_ai_credits`
 
 **What:** additive. New table `public.ai_credit_entries`, a ledger of AI

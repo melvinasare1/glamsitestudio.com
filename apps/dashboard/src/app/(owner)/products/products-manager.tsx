@@ -16,6 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { centsToInput } from "@/lib/order";
 import { useAction } from "@/lib/use-action";
 import { deleteProduct, moveProduct, saveProduct, type ProductInput } from "./actions";
+import { usesAiCredits } from "@glamsite/shared/credits";
+import { CreateLookField } from "./create-look-field";
 import { SpinVideoInput } from "./spin-video-input";
 
 const MAX_DETAILS = 12;
@@ -40,13 +42,16 @@ export function ProductsManager({
   businessId,
   products,
   currency,
+  templateId,
 }: {
   businessId: string;
   products: Product[];
   currency: string;
+  templateId: string;
 }) {
   const { pending, run } = useAction();
   const [draft, setDraft] = useState<ProductInput | null>(null);
+  const looksEnabled = usesAiCredits(templateId);
   const sorted = [...products].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
   const set = <K extends keyof ProductInput>(key: K, value: ProductInput[K]) =>
     setDraft((prev) => (prev ? { ...prev, [key]: value } : prev));
@@ -145,6 +150,18 @@ export function ProductsManager({
                 <Field label="Photo" description="Shown as the product thumbnail. For wigs, a PNG with the background removed looks best on Hair Studio. On iPhone, long-press the subject in Photos to lift it out.">
                   <ImageInput businessId={businessId} value={draft.thumbnailUrl} aspect="square" onChange={(url) => set("thumbnailUrl", url)} />
                 </Field>
+                {looksEnabled && draft.id ? (
+                  <Field
+                    label="Model look"
+                    description="We put the wig on a model and remove the background, ready for your Hair Studio line-up."
+                  >
+                    <CreateLookField
+                      productId={draft.id}
+                      hasSavedPhoto={Boolean(products.find((product) => product.id === draft.id)?.thumbnailUrl)}
+                      onApproved={(url) => set("thumbnailUrl", url)}
+                    />
+                  </Field>
+                ) : null}
                 <Field id="prd-name" label="Name">
                   <Input id="prd-name" required maxLength={120} value={draft.name} placeholder="e.g. Bob wig" onChange={(event) => set("name", event.target.value)} />
                 </Field>
