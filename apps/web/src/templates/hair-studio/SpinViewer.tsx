@@ -31,8 +31,13 @@ export function SpinViewer({ frames, alt }: { frames: string[]; alt: string }) {
     let alive = true;
     for (const src of frames) {
       const image = new Image();
-      image.onload = image.onerror = () => alive && setLoaded((value) => value + 1);
       image.src = src;
+      // decode() finishes only once the pixels are ready to paint, so the
+      // first time a frame is shown it can't come up blank for a moment.
+      image
+        .decode()
+        .catch(() => undefined)
+        .then(() => alive && setLoaded((value) => value + 1));
     }
     return () => {
       alive = false;
@@ -108,12 +113,25 @@ export function SpinViewer({ frames, alt }: { frames: string[]; alt: string }) {
       style={{ touchAction: "pan-y" }}
     >
       {ready ? (
-        <>
-          <img src={frames[base]} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain object-bottom" style={{ opacity: 1 - mix }} />
-          {mix > 0 ? (
-            <img src={frames[next]} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain object-bottom" style={{ opacity: mix }} />
-          ) : null}
-        </>
+        // Every frame stays mounted and decoded; turning only changes which
+        // one is visible. Swapping one <img>'s src instead made the browser
+        // repaint from scratch, which showed as a white flash. The frame
+        // underneath stays fully opaque and the next one fades in on top, so
+        // the figure never goes see-through mid-turn.
+        frames.map((src, index) => {
+          const opacity = index === base ? 1 : index === next ? mix : 0;
+          return (
+            <img
+              key={index}
+              src={src}
+              alt=""
+              draggable={false}
+              decoding="sync"
+              className="absolute inset-0 h-full w-full object-contain object-bottom"
+              style={{ opacity, zIndex: index === next ? 2 : index === base ? 1 : 0, willChange: "opacity" }}
+            />
+          );
+        })
       ) : (
         <>
           <img src={frames[0]} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain object-bottom opacity-60" />
