@@ -1,4 +1,4 @@
-## Not applied yet · `20261219120000_look_jobs`
+## Staging and production · `20261219120000_look_jobs`
 
 **What:** additive. New table `public.look_jobs` ("Create look" jobs: the
 source photo, the cut-out, the status and the model used). Owners read their
@@ -14,9 +14,11 @@ most once.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Applied | Not yet, waiting for the owner's go-ahead | Not yet, waiting for the owner's go-ahead |
+| Before | History ended at `ai_credits` | History ended at `ai_credits` |
+| Applied | 19 Dec 2026 ~21:40 UTC, by Claude through the Supabase connection, approved by the owner | 19 Dec 2026 ~21:42 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Table has RLS and one owner-read policy; anon can't read, owners can't insert | Same checks pass |
 
-## Not applied yet · `20261219100000_ai_credits`
+## Staging and production · `20261219100000_ai_credits`
 
 **What:** additive. New table `public.ai_credit_entries`, a ledger of AI
 look credits per business (welcome, top_up, look_charge, look_refund; the
@@ -36,7 +38,9 @@ shows the panel only for Hair Studio sites.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Applied | Not yet, waiting for the owner's go-ahead | Not yet, waiting for the owner's go-ahead |
+| Before | History ended at `booking_whatsapp_payments` | History ended at `booking_whatsapp_payments` |
+| Applied | 19 Dec 2026 ~21:40 UTC, by Claude through the Supabase connection, approved by the owner | 19 Dec 2026 ~21:42 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Table has RLS and one owner-read policy; anon can't read, owners can't insert; owners can't call the credit functions | Same checks pass |
 
 ## Staging and production · `20261215100000_booking_whatsapp_payments`
 
