@@ -28,15 +28,15 @@ function lookModel(): string {
   return process.env.LOOK_IMAGE_MODEL?.trim() || DEFAULT_LOOK_IMAGE_MODEL;
 }
 
-async function fetchBytes(url: string): Promise<Uint8Array> {
+export async function fetchBytes(url: string): Promise<Uint8Array> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`download failed (${response.status})`);
   return new Uint8Array(await response.arrayBuffer());
 }
 
-async function upload(path: string, bytes: Uint8Array, contentType: string): Promise<string> {
+export async function upload(path: string, bytes: Uint8Array, contentType: string, upsert = false): Promise<string> {
   const storage = createAdminClient().storage.from(SITE_MEDIA_BUCKET);
-  const { error } = await storage.upload(path, bytes, { contentType, cacheControl: CACHE_CONTROL, upsert: false });
+  const { error } = await storage.upload(path, bytes, { contentType, cacheControl: CACHE_CONTROL, upsert });
   if (error) throw new Error(`upload failed: ${error.message}`);
   return storage.getPublicUrl(path).data.publicUrl;
 }
@@ -63,7 +63,7 @@ async function generatePortrait(sourceUrl: string, productName: string): Promise
 }
 
 /** Removes the background with fal's BiRefNet (Portrait), returning a WebP cut-out. */
-async function removeBackground(imageUrl: string): Promise<Uint8Array> {
+export async function removeBackground(imageUrl: string): Promise<Uint8Array> {
   const response = await fetch(LOOK_BACKGROUND_REMOVAL_URL, {
     method: "POST",
     headers: { Authorization: `Key ${process.env.FAL_KEY}`, "Content-Type": "application/json" },

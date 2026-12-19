@@ -446,5 +446,31 @@ check("an unknown business status is rejected", Boolean(badStatus));
   check("the look jobs rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
 }
 
+{
+  // Spin jobs: a ready spin needs frames; the rollback undoes it cleanly.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const spin = (await db.query(`insert into public.look_jobs (business_id, product_id, source_url, model, kind)
+    values ('${bizA}', '60000000-0000-0000-0000-00000000000a', 'https://x.test/a.webp', 'test', 'spin') returning id`)).rows[0].id;
+  check("a ready spin needs its frames", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready' where id = '${spin}'`))));
+  check("a ready spin with frames is accepted", !(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready', frames = array['https://x.test/0.webp'] where id = '${spin}'`))));
+  check("a ready look still needs its picture", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready', frames = array['https://x.test/0.webp'] where kind = 'look'`))));
+  check("an unknown job kind is refused", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set kind = 'model' where id = '${spin}'`))));
+  await as("authenticated", A, async () => {
+    check("owner A cannot change spin jobs", Boolean(await rejects(() => db.query(`update public.look_jobs set frames = '{}' where id = '${spin}'`))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261219140000_spin_jobs.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261219140000_spin_jobs.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the spin jobs rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

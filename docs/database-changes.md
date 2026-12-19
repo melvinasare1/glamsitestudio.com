@@ -1,3 +1,22 @@
+## Staging and production · `20261219140000_spin_jobs`
+
+**What:** additive. `public.look_jobs` gains `kind` ('look' or 'spin',
+default 'look', so existing rows are looks), `video_operation` (jsonb),
+`video_url` and `frames` (text[], at most 72). The check "a ready job has
+its picture" becomes `look_jobs_ready_has_result`: a look needs `look_url`,
+a spin needs at least one frame. Policies and grants are unchanged.
+
+**File:** `supabase/migrations/20261219140000_spin_jobs.sql`.
+**Undo:** `supabase/rollbacks/20261219140000_spin_jobs.down.sql` (deletes
+spin jobs; their ledger entries stay). `npm run test:db` checks the round trip.
+**Order:** after `20261219120000_look_jobs`; apply before the code ships.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | History ends at `look_jobs` | History ends at `look_jobs` |
+| Applied | Not yet; waiting for the owner's go-ahead | Not yet; waiting for the owner's go-ahead |
+| Verified | | |
+
 ## Staging and production · `20261219120000_look_jobs`
 
 **What:** additive. New table `public.look_jobs` ("Create look" jobs: the

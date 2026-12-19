@@ -14,8 +14,14 @@ export const AI_CREDIT_MIN_TOP_UP_CENTS = 500;
 export const AI_CREDIT_MAX_TOP_UP_CENTS = 10000;
 /** The top-ups the billing page offers. */
 export const AI_CREDIT_TOP_UP_OPTIONS = [500, 1000, 2000] as const;
-/** What one look (a portrait plus a 360° turnaround) costs the owner. */
+/** What one look (an AI portrait of a model wearing the wig) costs the owner. */
 export const LOOK_PRICE_CENTS = 50;
+/**
+ * What one 360° spin of a look costs the owner: an AI orbit video plus 36
+ * background removals. Priced above our cost for the default video model
+ * (docs/hair-studio-looks.md has the sums).
+ */
+export const SPIN_PRICE_CENTS = 150;
 
 /** Templates whose owners get AI look credits. */
 export const AI_CREDIT_TEMPLATES = new Set(["hair-studio"]);

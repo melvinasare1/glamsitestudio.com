@@ -41,21 +41,8 @@ export function SpinVideoInput({
     try {
       setStatus("Reading video…");
       const frames = await extractFrames(file, (done) => setStatus(`Taking frames ${done}/${FRAME_COUNT}…`));
-      const supabase = createClient();
-      const urls: string[] = new Array(frames.length);
-      let uploaded = 0;
       setStatus(`Uploading 0/${frames.length}…`);
-      for (let start = 0; start < frames.length; start += UPLOAD_CONCURRENCY) {
-        await Promise.all(
-          frames.slice(start, start + UPLOAD_CONCURRENCY).map(async (blob, offset) => {
-            const index = start + offset;
-            const image = new File([blob], `spin-${String(index).padStart(2, "0")}.webp`, { type: blob.type });
-            urls[index] = await uploadSiteImage(supabase, businessId, image, () => {});
-            uploaded += 1;
-            setStatus(`Uploading ${uploaded}/${frames.length}…`);
-          }),
-        );
-      }
+      const urls = await uploadFrames(businessId, frames, (uploaded) => setStatus(`Uploading ${uploaded}/${frames.length}…`));
       setFrame(0);
       onChange(urls);
     } catch (err) {
@@ -112,10 +99,16 @@ export function SpinVideoInput({
   );
 }
 
-/** Sample `FRAME_COUNT` evenly spaced frames from a video file, as WebP blobs. */
-async function extractFrames(file: File, onProgress: (done: number) => void): Promise<Blob[]> {
-  const url = URL.createObjectURL(file);
+/**
+ * Sample `FRAME_COUNT` evenly spaced frames from a video, as WebP blobs. Takes
+ * an uploaded file or the public URL of a video in site media (which allows
+ * cross-origin reads, so the canvas stays exportable).
+ */
+export async function extractFrames(source: File | string, onProgress: (done: number) => void): Promise<Blob[]> {
+  const isFile = typeof source !== "string";
+  const url = isFile ? URL.createObjectURL(source) : source;
   const video = document.createElement("video");
+  if (!isFile) video.crossOrigin = "anonymous";
   video.muted = true;
   video.playsInline = true;
   video.preload = "auto";
@@ -148,8 +141,27 @@ async function extractFrames(file: File, onProgress: (done: number) => void): Pr
     }
     return frames;
   } finally {
-    URL.revokeObjectURL(url);
+    if (isFile) URL.revokeObjectURL(url);
   }
+}
+
+/** Uploads frames to the business's media folder, in order; returns their public URLs. */
+export async function uploadFrames(businessId: string, frames: Blob[], onProgress: (uploaded: number) => void): Promise<string[]> {
+  const supabase = createClient();
+  const urls: string[] = new Array(frames.length);
+  let uploaded = 0;
+  for (let start = 0; start < frames.length; start += UPLOAD_CONCURRENCY) {
+    await Promise.all(
+      frames.slice(start, start + UPLOAD_CONCURRENCY).map(async (blob, offset) => {
+        const index = start + offset;
+        const image = new File([blob], `spin-${String(index).padStart(2, "0")}.webp`, { type: blob.type });
+        urls[index] = await uploadSiteImage(supabase, businessId, image, () => {});
+        uploaded += 1;
+        onProgress(uploaded);
+      }),
+    );
+  }
+  return urls;
 }
 
 function seek(video: HTMLVideoElement, time: number): Promise<void> {
