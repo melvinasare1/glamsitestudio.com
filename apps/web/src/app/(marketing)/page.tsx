@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ArrowRight, CalendarCheck, Check, Lock, Mail, Repeat2, TicketPercent } from "lucide-react";
 import {
   DONE_FOR_YOU_OFFER_ENDS_LABEL,
@@ -105,6 +105,39 @@ const FAQS: { q: string; a: string }[] = [
 
 ];
 
+/** 1x1 transparent GIF: what the hero <img> shows below xl, so phones never download the desk photo. */
+const BLANK_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/**
+ * The full-bleed desk photo behind the hero copy, on xl screens only. A plain
+ * hidden next/image is still downloaded (and preloaded) on phones, so the
+ * photo sits in a <picture> source that only matches wide screens.
+ */
+function WideScreenHero() {
+  const { props } = getImageProps({
+    src: "/marketing/hero-desk.webp",
+    alt: "",
+    width: 2400,
+    height: 1350,
+    sizes: "100vw",
+    priority: true,
+  });
+  return (
+    <picture>
+      <source media="(min-width: 1280px)" srcSet={props.srcSet} sizes="100vw" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={BLANK_PIXEL}
+        alt=""
+        aria-hidden
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 hidden h-full w-full object-cover object-right xl:block"
+      />
+    </picture>
+  );
+}
+
 /**
  * Rebuilt every few hours so the booking walkthrough's dates (showcaseDates:
  * a Saturday at least two days out) never fall in the past.
@@ -121,15 +154,7 @@ export default function HomePage() {
     <main>
       {/* Hero: copy on the left; the Luxe template on a desktop screen, staged on a salon vanity. */}
       <section className="relative overflow-hidden bg-ivory">
-        <Image
-          src="/marketing/hero-desk.webp"
-          alt=""
-          aria-hidden
-          fill
-          priority
-          sizes="100vw"
-          className="hidden object-cover object-right xl:block"
-        />
+        <WideScreenHero />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 hidden w-[58%] bg-gradient-to-r from-ivory via-ivory/90 to-transparent xl:block"
@@ -372,7 +397,7 @@ export default function HomePage() {
               <StepLabel n="01" title="Choose your plan and design" />
               <div className="mt-6" aria-hidden>
                 <BrowserFrame>
-                  <SitePreview templateId="lido" viewportWidth={1280} viewportHeight={820} />
+                  <SitePreview templateId="lido" viewportWidth={1280} viewportHeight={820} sizes="(min-width: 1312px) 400px, (min-width: 768px) 30vw, 90vw" />
                 </BrowserFrame>
               </div>
             </li>

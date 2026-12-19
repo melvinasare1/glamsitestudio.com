@@ -148,7 +148,7 @@ function Stage({ stepKey, dates }: { stepKey: string; dates: ShowcaseDates }) {
     <PhoneFrame className="mx-auto w-[16.5rem] sm:w-[17.5rem]">
       {stepKey === "site" ? (
         <div className="absolute inset-0">
-          <SitePreview templateId="atelier" viewportWidth={390} viewportHeight={780} />
+          <SitePreview templateId="atelier" viewportWidth={390} viewportHeight={780} sizes="280px" />
         </div>
       ) : (
         <BookingScreen stepKey={stepKey} dates={dates} />
@@ -225,7 +225,7 @@ function Avatar({ person, size = 30 }: { person: StaffMember; size?: number }) {
     .slice(0, 2);
   return person.photoUrl ? (
     // eslint-disable-next-line @next/next/no-img-element -- tiny decorative avatar inside a scaled mock
-    <img src={`${person.photoUrl}&w=96&h=96&q=60`} alt="" className="rounded-full object-cover" style={{ width: size, height: size }} />
+    <img src={`${person.photoUrl}&w=96&h=96&q=60`} alt="" loading="lazy" decoding="async" className="rounded-full object-cover" style={{ width: size, height: size }} />
   ) : (
     <span
       className="flex items-center justify-center rounded-full text-[9px] font-semibold text-white"

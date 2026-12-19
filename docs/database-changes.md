@@ -1,3 +1,43 @@
+## Not applied yet · `20261219120000_look_jobs`
+
+**What:** additive. New table `public.look_jobs` ("Create look" jobs: the
+source photo, the cut-out, the status and the model used). Owners read their
+own; only the service role writes. Two partial unique indexes on
+`ai_credit_entries.look_job_id` so a job is charged once and refunded at
+most once.
+
+**File:** `supabase/migrations/20261219120000_look_jobs.sql`
+(sha256 `b4c0f676…311f4817`).
+**Undo:** `supabase/rollbacks/20261219120000_look_jobs.down.sql`.
+`npm run test:db` checks the round trip.
+**Order:** after `20261219100000_ai_credits`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Applied | Not yet, waiting for the owner's go-ahead | Not yet, waiting for the owner's go-ahead |
+
+## Not applied yet · `20261219100000_ai_credits`
+
+**What:** additive. New table `public.ai_credit_entries`, a ledger of AI
+look credits per business (welcome, top_up, look_charge, look_refund; the
+balance is the sum). Owners can read their own rows; only the service role
+writes. Two service-role functions: `grant_ai_welcome_credit` (once per
+business, enforced by a partial unique index) and `charge_ai_credits`
+(locks per business, refuses a charge above the balance). A top-up's
+Stripe Checkout Session id is unique, so the webhook and the billing page
+can both record it safely.
+
+**File:** `supabase/migrations/20261219100000_ai_credits.sql`
+(sha256 `8b9ce86e…794c3374`).
+**Undo:** `supabase/rollbacks/20261219100000_ai_credits.down.sql`.
+`npm run test:db` checks the round trip.
+**Order:** apply before the code that reads it ships; the billing page
+shows the panel only for Hair Studio sites.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Applied | Not yet, waiting for the owner's go-ahead | Not yet, waiting for the owner's go-ahead |
+
 ## Staging and production · `20261215100000_booking_whatsapp_payments`
 
 **What:** additive. New nullable column

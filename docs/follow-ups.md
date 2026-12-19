@@ -355,3 +355,21 @@ See `docs/booking-reliability-audit.md`.
   Trigger: an owner on one of those templates sets a footer logo and asks why
   it doesn't show.
 
+
+## Deferred after AI look credits
+
+- **No credit history list.** The billing page shows the balance only, not
+  each top-up and look. Trigger: first owner asks where credits went.
+- **No refunds of unused credits.** Credits don't expire and aren't
+  refundable through the dashboard. Trigger: first refund request.
+
+## Deferred after "Create look"
+
+- **The 360° spin isn't generated yet.** Create look makes the line-up
+  portrait only; spin frames still come from a turntable video or the
+  manual script. Trigger: first owners approve portrait looks and ask for
+  the spin.
+- **Looks run inside the request** (up to 120 s). Trigger: timeouts in the
+  logs; then move the job to a queue and poll its row.
+- **Raw pictures stay in storage** next to the cut-outs. Trigger: storage
+  cost matters; delete `*-raw.*` after a job finishes.

@@ -466,16 +466,16 @@ function hairStudioDemo(): SiteData {
     seo: { description: "Wigs to see on before you buy, from Crown & Co, London." },
   };
   // Demo photos: AI-generated pictures of fictional women, cut out of their
-  // background (apps/web/scripts/prepare-look-photos.swift). Each wig has a
+  // background (apps/web/scripts/prepare-look-photos.py). Each wig has a
   // portrait for the ring and 8 turnaround frames for its 360° spin.
   // docs/hair-studio-demo-photos.md has the prompts.
   const dir = "/templates/hair-studio";
-  const spin = (slug: string) => Array.from({ length: 8 }, (_, i) => `${dir}/${slug}/spin-${i}.png`);
+  const spin = (slug: string) => Array.from({ length: 8 }, (_, i) => `${dir}/${slug}/spin-${i}.webp`);
   const specs = (...rows: [string, string][]) => rows.map(([label, value]) => ({ label, value }));
   const wig = (id: string, name: string, priceCents: number, position: number, slug: string, description: string, details: ProductDetail[]) =>
     product(id, name, priceCents, position, {
       category: "Wigs",
-      thumbnailUrl: `${dir}/${slug}/look.png`,
+      thumbnailUrl: `${dir}/${slug}/look.webp`,
       spinFrames: spin(slug),
       description,
       details,
@@ -492,9 +492,9 @@ function hairStudioDemo(): SiteData {
       wig("hs3", "Honey pixie", 9900, 2, "pixie", "Cropped and textured with a side-swept fringe.", specs(["Length", "4 inches"], ["Texture", "Textured pixie"], ["Colour", "Honey blonde"], ["Lace", "Closure 4×4"], ["Cap size", "Medium, adjustable"])),
       wig("hs4", "Kinky afro", 14900, 3, "afro", "Full, rounded volume in natural 4C texture.", specs(["Length", "12 inches"], ["Texture", "4C kinky curly"], ["Lace", "Glueless 5×5"], ["Density", "250%"], ["Cap size", "Medium, adjustable"])),
       wig("hs5", "Knotless braids", 16900, 4, "braids", "Waist-length, lightweight and pre-styled.", specs(["Length", "30 inches"], ["Style", "Knotless box braids"], ["Lace", "Full lace"], ["Weight", "Lightweight"], ["Cap size", "Medium, adjustable"])),
-      product("hs6", "Silk scarf", 2400, 5, { category: "Accessories", thumbnailUrl: `${dir}/scarf.png`, description: "Protects your wig overnight." }),
-      product("hs7", "Wig shampoo", 1600, 6, { category: "Hair care", thumbnailUrl: `${dir}/shampoo.png`, description: "Sulphate-free, gentle on fibres." }),
-      product("hs8", "Lace tint spray", 1200, 7, { category: "Hair care", thumbnailUrl: `${dir}/lace-tint.png`, description: "Blends the lace to your skin." }),
+      product("hs6", "Silk scarf", 2400, 5, { category: "Accessories", thumbnailUrl: `${dir}/scarf.webp`, description: "Protects your wig overnight." }),
+      product("hs7", "Wig shampoo", 1600, 6, { category: "Hair care", thumbnailUrl: `${dir}/shampoo.webp`, description: "Sulphate-free, gentle on fibres." }),
+      product("hs8", "Lace tint spray", 1200, 7, { category: "Hair care", thumbnailUrl: `${dir}/lace-tint.webp`, description: "Blends the lace to your skin." }),
     ],
   };
 }

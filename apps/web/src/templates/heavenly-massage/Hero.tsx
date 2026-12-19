@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { HeroPhoto } from "../HeroPhoto";
 import { BookingStrip, type StripTreatment } from "./BookingStrip";
 import { OpenToday, type Day } from "./Hours";
 import { Section, type Ground } from "./parts";
@@ -43,14 +43,15 @@ export function Hero({
       <div className={`grid ${photo ? "lg:min-h-[min(calc(100svh-4rem),920px)] lg:grid-cols-12 lg:grid-rows-[1fr_auto]" : ""}`}>
         {photo ? (
           <div className="relative col-start-1 row-start-1 min-h-[56svh] overflow-hidden bg-[var(--hm-oak)] lg:col-span-7 lg:row-span-2 lg:min-h-0">
-            {mobileImage && image && mobileImage !== image ? (
-              <>
-                <Image src={mobileImage} alt="" fill priority sizes="100vw" className={`${styles.settle} object-cover lg:hidden`} />
-                <Image src={image} alt="" fill priority sizes="58vw" className={`${styles.settle} hidden object-cover lg:block`} />
-              </>
-            ) : (
-              <Image src={photo} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className={`${styles.settle} object-cover`} />
-            )}
+            {/* One download per device: the phone photo below lg, the main photo above. */}
+            <HeroPhoto
+              image={image || photo}
+              mobileImage={mobileImage}
+              priority
+              sizes={mobileImage && mobileImage !== image ? "58vw" : "(min-width: 1024px) 58vw, 100vw"}
+              mobileMaxWidth={1023}
+              className={`${styles.settle} object-cover`}
+            />
             <div
               aria-hidden
               className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[rgb(26_18_14/0.8)] via-[rgb(26_18_14/0.35)] to-transparent lg:hidden"
