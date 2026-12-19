@@ -406,5 +406,45 @@ check("an unknown business status is rejected", Boolean(badStatus));
   check("the AI credits rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
 }
 
+{
+  // Look jobs: owners read their own; only the server writes; one charge and one refund per job.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const bizB = "10000000-0000-0000-0000-00000000000b";
+  await db.query(`insert into public.products (id, business_id, name, price_cents, currency) values
+    ('60000000-0000-0000-0000-00000000000a', '${bizA}', 'Bob wig', 4999, 'USD'),
+    ('60000000-0000-0000-0000-00000000000b', '${bizB}', 'Long wave', 5999, 'USD')`);
+  const jobA = (await db.query(`insert into public.look_jobs (business_id, product_id, source_url, model)
+    values ('${bizA}', '60000000-0000-0000-0000-00000000000a', 'https://x.test/a.webp', 'test') returning id`)).rows[0].id;
+  await db.query(`insert into public.look_jobs (business_id, product_id, source_url, model)
+    values ('${bizB}', '60000000-0000-0000-0000-00000000000b', 'https://x.test/b.webp', 'test')`);
+  check("a ready look needs its picture", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready' where id = '${jobA}'`))));
+  const charged = (await db.query(`select public.charge_ai_credits('${bizA}', 50, '${jobA}') as ok`)).rows[0].ok;
+  const chargedTwice = await rejects(() => db.query(`select public.charge_ai_credits('${bizA}', 50, '${jobA}')`));
+  check("a look job is charged once", charged === true && Boolean(chargedTwice));
+  const refund = `insert into public.ai_credit_entries (business_id, kind, amount_cents, look_job_id) values ('${bizA}', 'look_refund', 50, '${jobA}')`;
+  await db.query(refund);
+  check("a look job is refunded at most once", Boolean(await rejects(() => db.query(refund))));
+
+  await as("authenticated", A, async () => {
+    const rows = await db.query("select business_id from public.look_jobs");
+    check("owner A reads only own look jobs", rows.rows.length === 1 && rows.rows[0].business_id === bizA);
+    check("owner A cannot create look jobs", Boolean(await rejects(() => db.query(`insert into public.look_jobs (business_id, product_id, source_url, model)
+      values ('${bizA}', '60000000-0000-0000-0000-00000000000a', 'https://x.test/c.webp', 'test')`))));
+    check("owner A cannot change look jobs", Boolean(await rejects(() => db.query("update public.look_jobs set status = 'failed'"))));
+  });
+  await as("anon", null, async () => {
+    check("anon cannot read look jobs", Boolean(await rejects(() => db.query("select * from public.look_jobs"))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261219120000_look_jobs.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261219120000_look_jobs.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the look jobs rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

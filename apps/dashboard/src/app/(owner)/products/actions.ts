@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { dbError, fail, ownerContext, type ActionResult } from "@/lib/business";
+import { looksConfigured, runLookJob } from "@/lib/looks";
 import { moveRow, parsePrice } from "@/lib/order";
+import { usesAiCredits } from "@glamsite/shared/credits";
+import { canCreateLook } from "@glamsite/shared/looks";
+import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import type { ProductDetail } from "@glamsite/shared/types";
 
 export type ProductInput = {
@@ -88,4 +92,75 @@ export async function moveProduct(id: string, delta: -1 | 1): Promise<ActionResu
   if (listError) return dbError("list products", listError);
   const { error } = await moveRow(ctx.supabase, "products", rows ?? [], id, delta);
   return error ? dbError("move product", error) : done();
+}
+
+export type CreateLookResult = { ok: true; jobId: string; lookUrl: string } | { ok: false; error: string };
+
+/**
+ * "Create look" (Hair Studio): turns the product's photo into a picture of a
+ * person wearing it. Costs one look of AI credits; refunded if it fails.
+ */
+const lookFail = (error: string): CreateLookResult => ({ ok: false, error });
+
+export async function createLook(productId: string): Promise<CreateLookResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  if (!usesAiCredits(ctx.business.templateId)) return lookFail("AI looks aren't part of your template.");
+  if (!looksConfigured()) return lookFail("Creating looks isn't switched on yet. Please try again later.");
+
+  const { data: product, error } = await ctx.supabase
+    .from("products")
+    .select("id, name, thumbnail_url")
+    .eq("id", productId)
+    .eq("business_id", ctx.business.id)
+    .maybeSingle();
+  if (error) {
+    console.error("[dashboard] read product for look", error);
+    return lookFail("Something went wrong. Please try again.");
+  }
+  if (!product) return lookFail("That product no longer exists.");
+  const sourceUrl = String(product.thumbnail_url ?? "");
+  if (!canCreateLook({ thumbnailUrl: sourceUrl })) return lookFail("Upload a photo of the wig first, then save.");
+
+  return runLookJob({ businessId: ctx.business.id, productId, productName: String(product.name), sourceUrl });
+}
+
+/** Uses a finished look as the product's photo. */
+export async function approveLook(jobId: string): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  const admin = createAdminClient();
+  const { data: job } = await admin
+    .from("look_jobs")
+    .select("id, product_id, look_url, status")
+    .eq("id", jobId)
+    .eq("business_id", ctx.business.id)
+    .maybeSingle();
+  if (!job || job.status !== "ready" || !job.look_url) return fail("That look isn't ready any more.");
+
+  const { error } = await ctx.supabase
+    .from("products")
+    .update({ thumbnail_url: job.look_url })
+    .eq("id", job.product_id)
+    .eq("business_id", ctx.business.id);
+  if (error) return dbError("approve look", error);
+  await admin
+    .from("look_jobs")
+    .update({ status: "approved", updated_at: new Date().toISOString() })
+    .eq("id", jobId)
+    .eq("business_id", ctx.business.id);
+  return done();
+}
+
+/** Discards a finished look. The credit was spent on making it, so it isn't returned. */
+export async function rejectLook(jobId: string): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  const { error } = await createAdminClient()
+    .from("look_jobs")
+    .update({ status: "rejected", updated_at: new Date().toISOString() })
+    .eq("id", jobId)
+    .eq("business_id", ctx.business.id)
+    .eq("status", "ready");
+  return error ? dbError("reject look", error) : { ok: true };
 }

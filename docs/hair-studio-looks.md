@@ -49,16 +49,41 @@ The credit is added by whichever arrives first, both idempotent:
 `addCreditsFromSession` checks the session is paid, in USD, and that the
 amount paid matches the metadata before writing.
 
-## Making a look (not built yet)
+## Making a look
 
-Planned flow, waiting on the model test and the background-removal choice:
+On the product form (Hair Studio only, saved products with a photo) the
+owner presses **Create look ($0.50)**. `createLook` in
+`apps/dashboard/src/app/(owner)/products/actions.ts` checks ownership, then
+`runLookJob` in `apps/dashboard/src/lib/looks.ts`:
 
-1. Owner uploads a wig photo on the product form and presses "Create look".
-2. A `look_jobs` row is created and `charge_ai_credits` takes $0.50.
-3. The server asks an image model on the Vercel AI Gateway for a model
-   wearing that wig (portrait, plus an 8-angle turntable sheet for the spin).
-4. The background is removed and the images are cut and saved to
-   `site-media/{businessId}/looks/…` (same steps as
-   `apps/web/scripts/prepare-look-photos.py`).
-5. Owner approves or tries again. If generation fails, a `look_refund`
-   returns the credit.
+1. Adds a `look_jobs` row (`working`) and charges one look with
+   `charge_ai_credits`. Out of credits: the job is marked `failed` and the
+   owner is sent to Billing.
+2. Sends the wig photo and `lookPrompt()` to the image model on the Vercel
+   AI Gateway (`LOOK_IMAGE_MODEL`, default `google/gemini-3-pro-image`, 3:4).
+3. Saves the raw picture to `site-media/{businessId}/looks/{jobId}-raw.*`
+   and sends its URL to fal's BiRefNet v2 (`Portrait`, WebP).
+4. Saves the cut-out to `site-media/{businessId}/looks/{jobId}.webp` and
+   marks the job `ready`.
+5. Any failure after the charge marks the job `failed` and writes one
+   `look_refund` (unique per job).
+
+The owner then picks **Use this look** (`approveLook`: the cut-out becomes
+the product photo, job `approved`), **Discard** (`rejectLook`, credit kept
+because the model was paid for), or **Try again** (a new job, another look).
+
+### Environment (dashboard project on Vercel)
+
+| Variable | What |
+| --- | --- |
+| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key. Not needed on Vercel when OIDC is on (`VERCEL_OIDC_TOKEN`). |
+| `FAL_KEY` | fal.ai API key for background removal. |
+| `LOOK_IMAGE_MODEL` | Optional. Overrides the Gateway model. |
+
+Without the keys the button answers "Creating looks isn't switched on yet."
+The page allows 120 seconds for the request (`maxDuration`).
+
+### Not yet
+
+The 360° spin (an 8-angle turntable sheet cut into frames) is still made by
+hand with `apps/web/scripts/prepare-look-photos.py`. See `docs/follow-ups.md`.
