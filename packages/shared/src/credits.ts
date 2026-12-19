@@ -1,0 +1,49 @@
+/**
+ * AI look credits (Hair Studio): owners spend these to turn a wig photo into
+ * AI pictures of a person wearing it. Amounts are USD cents of our own money,
+ * whatever currency the salon sells in. The ledger lives in
+ * public.ai_credit_entries (supabase/migrations/20261219100000_ai_credits.sql);
+ * docs/hair-studio-looks.md explains the flow.
+ */
+
+/** Given once to every Hair Studio business. */
+export const AI_CREDIT_WELCOME_CENTS = 500;
+/** Smallest top-up an owner can buy. */
+export const AI_CREDIT_MIN_TOP_UP_CENTS = 500;
+/** Largest single top-up, to keep a mistyped amount from becoming a big charge. */
+export const AI_CREDIT_MAX_TOP_UP_CENTS = 10000;
+/** The top-ups the billing page offers. */
+export const AI_CREDIT_TOP_UP_OPTIONS = [500, 1000, 2000] as const;
+/** What one look (a portrait plus a 360° turnaround) costs the owner. */
+export const LOOK_PRICE_CENTS = 50;
+
+/** Templates whose owners get AI look credits. */
+export const AI_CREDIT_TEMPLATES = new Set(["hair-studio"]);
+
+export type AiCreditKind = "welcome" | "top_up" | "look_charge" | "look_refund";
+
+/** Checkout Session metadata for a credits top-up (read by the Stripe webhook). */
+export const AI_CREDITS_CHECKOUT_KIND = "ai_credits";
+
+export function usesAiCredits(templateId: string): boolean {
+  return AI_CREDIT_TEMPLATES.has(templateId);
+}
+
+export function creditBalanceCents(entries: ReadonlyArray<{ amountCents: number }>): number {
+  return entries.reduce((sum, entry) => sum + entry.amountCents, 0);
+}
+
+/** How many looks a balance pays for. */
+export function looksAffordable(balanceCents: number): number {
+  return Math.max(0, Math.floor(balanceCents / LOOK_PRICE_CENTS));
+}
+
+/** A top-up amount an owner may buy: whole dollars between the minimum and the maximum. */
+export function isValidTopUpCents(cents: number): boolean {
+  return (
+    Number.isInteger(cents) &&
+    cents % 100 === 0 &&
+    cents >= AI_CREDIT_MIN_TOP_UP_CENTS &&
+    cents <= AI_CREDIT_MAX_TOP_UP_CENTS
+  );
+}
