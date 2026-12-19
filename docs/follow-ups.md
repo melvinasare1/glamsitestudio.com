@@ -355,3 +355,10 @@ See `docs/booking-reliability-audit.md`.
   Trigger: an owner on one of those templates sets a footer logo and asks why
   it doesn't show.
 
+
+## Deferred after AI look credits
+
+- **No credit history list.** The billing page shows the balance only, not
+  each top-up and look. Trigger: first owner asks where credits went.
+- **No refunds of unused credits.** Credits don't expire and aren't
+  refundable through the dashboard. Trigger: first refund request.
