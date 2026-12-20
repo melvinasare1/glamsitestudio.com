@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { confirmLaunchFromSession } from "@glamsite/shared/billing-sync";
 import { addCreditsFromSession, isCreditsCheckout } from "@glamsite/shared/credits-sync";
+import { isTemplateCheckout, recordTemplatePurchase } from "@glamsite/shared/template-purchases-sync";
 import { formatDayLong, safeTimeZone, zonedParts } from "@glamsite/shared/booking";
 import {
   disputeOpenedEmail,
@@ -68,6 +69,9 @@ export async function POST(request: NextRequest) {
           // Checked first: a credits top-up must never reach the launch
           // branch below, which also keys off a business id.
           await addCreditsFromSession(session);
+        } else if (isTemplateCheckout(session)) {
+          // A premium template purchase; also checked before the launch branch.
+          await recordTemplatePurchase(session);
         } else if (session.metadata?.appointmentId) {
           await confirmBookingPayment(session);
         } else if (session.metadata?.orderId) {

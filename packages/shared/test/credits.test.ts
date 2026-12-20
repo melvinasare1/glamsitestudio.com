@@ -8,6 +8,7 @@ import {
   isValidTopUpCents,
   looksAffordable,
   usesAiCredits,
+  creditEntryLabel,
 } from "../src/credits.ts";
 
 test("the balance is the sum of the ledger", () => {
@@ -34,4 +35,16 @@ test("top-ups start at $5, in whole dollars, up to $100", () => {
 test("only Hair Studio uses AI look credits", () => {
   assert.equal(usesAiCredits("hair-studio"), true);
   assert.equal(usesAiCredits("salon"), false);
+});
+
+test("credit history lines say what each entry was", () => {
+  assert.equal(creditEntryLabel({ kind: "welcome", amountCents: 500 }), "Included with your template");
+  assert.equal(creditEntryLabel({ kind: "top_up", amountCents: 1000 }), "Credits bought");
+  assert.equal(creditEntryLabel({ kind: "look_charge", amountCents: -50, job: { kind: "look", productName: "Bob wig" } }), "Look for Bob wig");
+  assert.equal(creditEntryLabel({ kind: "look_charge", amountCents: -150, job: { kind: "spin", productName: "Bob wig" } }), "360° spin for Bob wig");
+  assert.equal(
+    creditEntryLabel({ kind: "look_refund", amountCents: 150, job: { kind: "spin", productName: "Bob wig" } }),
+    "Refund: 360° spin for Bob wig didn't work",
+  );
+  assert.equal(creditEntryLabel({ kind: "look_charge", amountCents: -50, job: null }), "AI look");
 });

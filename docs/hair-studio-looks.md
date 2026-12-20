@@ -6,6 +6,26 @@ dashboard makes them: the owner uploads a wig photo, an image model puts it
 on a model, the background is removed, and the owner approves the result
 before it appears on the site.
 
+## Buying the template
+
+Hair Studio is a premium template: **$60 once** (`priceCents` in
+`packages/shared/src/templates.ts`), and the purchase includes **$5 of AI
+credit**. Free templates switch straight away; a premium one shows **Buy for
+$60** on its details page in the dashboard (`/templates/hair-studio`).
+
+1. `startTemplateCheckout` (`apps/dashboard/src/app/(owner)/website/actions.ts`)
+   opens a one-off Stripe Checkout on the Glam Site Studios account (rule 9).
+   Metadata: `kind=template_purchase`, `templateBusinessId`, `templateId`.
+2. `recordTemplatePurchase` (`packages/shared/src/template-purchases-sync.ts`)
+   checks the session is paid, in USD, at the template's price, then writes
+   `public.template_purchases` (unique per business and template, and per
+   session) and grants the welcome credit. Run by whichever comes first: the
+   Stripe webhook, or the details page on return
+   (`?purchase=done&session_id=…`, `completeTemplatePurchase`), which also
+   switches the site to the template.
+3. `saveTemplate` refuses a premium template the business hasn't bought
+   (`canUseTemplate`). A site already on Hair Studio keeps it.
+
 ## Credits
 
 Making a look costs money (about $0.03 to $0.07 of model time), so it's paid
@@ -13,8 +33,9 @@ for with credits, in US dollars.
 
 | | |
 | --- | --- |
-| Welcome credit | $5, once per business, granted when the billing page first loads |
+| Welcome credit | $5, once per business, granted with the Hair Studio purchase |
 | Price of one look | $0.50 (`LOOK_PRICE_CENTS`) |
+| Price of one 360° spin | $1.50 (`SPIN_PRICE_CENTS`) |
 | Top-up | $5 minimum, $100 maximum, whole dollars; buttons for $5, $10, $20 |
 | Templates | Only `hair-studio` (`AI_CREDIT_TEMPLATES`) |
 
@@ -35,16 +56,24 @@ per change; the balance is the sum of `amount_cents`.
 Owners read their own rows (RLS). Only the service role writes or calls the
 functions.
 
+### The AI credits page
+
+`/ai-credits` in the dashboard (in the sidebar under Products for Hair Studio
+sites) shows the balance, what it buys, every ledger entry with what it paid
+for (`creditEntryLabel`: "Look for Bob wig", "360° spin for Bob wig",
+refunds, top-ups, the included credit) and the top-up buttons. The billing
+page links to it.
+
 ### Buying credits
 
-"Add $N" on the billing page calls `startCreditsCheckout`, a one-off Stripe
+"Add $N" on the AI credits page calls `startCreditsCheckout`, a one-off Stripe
 Checkout payment on the Glam Site Studios account (our revenue, rule 9).
 Metadata: `kind=ai_credits`, `creditBusinessId`, `amountCents`.
 
 The credit is added by whichever arrives first, both idempotent:
 
 1. the Stripe webhook (`checkout.session.completed`, apps/web), or
-2. the billing page on return (`?credits=added&session_id=…`).
+2. the AI credits page on return (`?credits=added&session_id=…`).
 
 `addCreditsFromSession` checks the session is paid, in USD, and that the
 amount paid matches the metadata before writing.

@@ -664,8 +664,8 @@ export async function startCreditsCheckout(amountCents: number): Promise<PortalR
           quantity: 1,
         },
       ],
-      success_url: `${getDashboardUrl()}/billing?credits=added&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${getDashboardUrl()}/billing?credits=cancelled`,
+      success_url: `${getDashboardUrl()}/ai-credits?credits=added&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${getDashboardUrl()}/ai-credits?credits=cancelled`,
       metadata: { kind: AI_CREDITS_CHECKOUT_KIND, creditBusinessId: ctx.business.id, amountCents: String(amountCents) },
     });
     if (!session.url) return { ok: false, error: "Couldn't start checkout. Try again." };
@@ -676,7 +676,7 @@ export async function startCreditsCheckout(amountCents: number): Promise<PortalR
   }
 }
 
-/** Called by the billing page right after the "Buy credits" redirect. Idempotent. */
+/** Called by the AI credits page right after the "Buy credits" redirect. Idempotent. */
 export async function confirmCreditsIfNeeded(sessionId: string): Promise<void> {
   const ctx = await ownerContext();
   if (!ctx.ok) return;

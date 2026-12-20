@@ -6,7 +6,7 @@
  * docs/hair-studio-looks.md explains the flow.
  */
 
-/** Given once to every Hair Studio business. */
+/** Included once with a Hair Studio purchase. */
 export const AI_CREDIT_WELCOME_CENTS = 500;
 /** Smallest top-up an owner can buy. */
 export const AI_CREDIT_MIN_TOP_UP_CENTS = 500;
@@ -52,4 +52,28 @@ export function isValidTopUpCents(cents: number): boolean {
     cents >= AI_CREDIT_MIN_TOP_UP_CENTS &&
     cents <= AI_CREDIT_MAX_TOP_UP_CENTS
   );
+}
+
+export type CreditHistoryEntry = {
+  kind: AiCreditKind;
+  amountCents: number;
+  /** For look charges and refunds: what was made, and for which product. */
+  job?: { kind: "look" | "spin"; productName: string } | null;
+};
+
+/** One line describing a ledger entry, for the owner's credit history. */
+export function creditEntryLabel(entry: CreditHistoryEntry): string {
+  const what = entry.job
+    ? `${entry.job.kind === "spin" ? "360° spin" : "Look"}${entry.job.productName ? ` for ${entry.job.productName}` : ""}`
+    : "AI look";
+  switch (entry.kind) {
+    case "welcome":
+      return "Included with your template";
+    case "top_up":
+      return "Credits bought";
+    case "look_charge":
+      return what;
+    case "look_refund":
+      return `Refund: ${what.charAt(0).toLowerCase()}${what.slice(1)} didn't work`;
+  }
 }

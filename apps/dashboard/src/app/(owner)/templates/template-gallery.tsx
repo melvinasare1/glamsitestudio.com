@@ -30,7 +30,15 @@ type TierFilter = "all" | TemplateTier;
 const TIER_FILTERS: TemplateTier[] = ["single-page", "multipage", "premium"];
 
 /** Filterable gallery of the dashboard templates, with switching built in. */
-export function TemplateGallery({ templateId, demoBaseUrl }: { templateId: string; demoBaseUrl: string }) {
+export function TemplateGallery({
+  templateId,
+  demoBaseUrl,
+  ownedTemplateIds,
+}: {
+  templateId: string;
+  demoBaseUrl: string;
+  ownedTemplateIds: string[];
+}) {
   const router = useRouter();
   const [businessType, setBusinessType] = useState<TemplateBusinessType>("all");
   const [tier, setTier] = useState<TierFilter>("all");
@@ -152,7 +160,9 @@ export function TemplateGallery({ templateId, demoBaseUrl }: { templateId: strin
                     <div className="flex items-center gap-1">
                       {selected ? <Badge>Selected</Badge> : null}
                       <Badge variant="outline">{TEMPLATE_TIER_LABEL[item.tier]}</Badge>
-                      <Badge variant="outline">{item.priceCents === 0 ? "Free" : `$${item.priceCents / 100}`}</Badge>
+                      <Badge variant="outline">
+                        {item.priceCents === 0 ? "Free" : ownedTemplateIds.includes(item.id) ? "Purchased" : `$${item.priceCents / 100}`}
+                      </Badge>
                     </div>
                   </div>
                   <CardDescription>{item.tagline}</CardDescription>
@@ -160,14 +170,21 @@ export function TemplateGallery({ templateId, demoBaseUrl }: { templateId: strin
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/templates/${item.id}`}>Details</Link>
                     </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => onSelect(item.id)}
-                      disabled={switching || selected}
-                    >
-                      {selected ? "Selected" : switching && switchingId === item.id ? "Switching…" : "Select"}
-                    </Button>
+                    {!selected && item.priceCents > 0 && !ownedTemplateIds.includes(item.id) ? (
+                      // Premium and not bought: buying happens on the details page.
+                      <Button asChild size="sm">
+                        <Link href={`/templates/${item.id}`}>Buy ${item.priceCents / 100}</Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => onSelect(item.id)}
+                        disabled={switching || selected}
+                      >
+                        {selected ? "Selected" : switching && switchingId === item.id ? "Switching…" : "Select"}
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>

@@ -11,8 +11,7 @@ import { usesAiCredits } from "@glamsite/shared/credits";
 import { formatMoney } from "@glamsite/shared/format";
 import { PageBody, PageHeader, Panel } from "@/components/page";
 import { getDashboardSession } from "@/lib/business";
-import { confirmCreditsIfNeeded, refreshConnectStatus } from "./actions";
-import { AiCreditsPanel } from "./ai-credits-panel";
+import { refreshConnectStatus } from "./actions";
 import { ConnectStripeButton } from "./connect-stripe-button";
 import { EmailCampaignsPanel } from "./email-campaigns-panel";
 import { EmailNotificationsForm } from "./email-notifications-form";
@@ -34,7 +33,7 @@ const STATUS: Record<string, string> = {
   incomplete: "Incomplete",
 };
 
-type Props = { searchParams: { checkout?: string; credits?: string; session_id?: string } };
+type Props = { searchParams: { checkout?: string } };
 
 function longDate(iso: string | null): string {
   if (!iso) return "the end of this billing period";
@@ -46,11 +45,6 @@ export default async function BillingPage({ searchParams }: Props) {
   // the session, instead of trusting the account.updated webhook to have
   // landed by now (see refreshConnectStatus's own comment for why).
   await refreshConnectStatus();
-  // Adds bought credits straight from Stripe on return, in case the webhook
-  // hasn't landed yet. Safe to repeat: the session id is unique in the ledger.
-  if (searchParams.credits === "added" && searchParams.session_id) {
-    await confirmCreditsIfNeeded(searchParams.session_id);
-  }
   const session = await getDashboardSession();
   const billing = session?.billing;
   const hostingTier = billing?.hostingTier ?? "basic";
@@ -136,12 +130,11 @@ export default async function BillingPage({ searchParams }: Props) {
         </Panel>
 
         {session?.business && usesAiCredits(session.business.templateId) ? (
-          <AiCreditsPanel
-            businessId={session.business.id}
-            notice={
-              searchParams.credits === "added" || searchParams.credits === "cancelled" ? searchParams.credits : undefined
-            }
-          />
+          <Panel title="AI credits" description="For AI looks and 360° spins of your products.">
+            <Link href="/ai-credits" className="text-sm font-medium underline underline-offset-4">
+              See your balance, history and top-ups
+            </Link>
+          </Panel>
         ) : null}
 
         <Panel title="Online booking" description="Included in every plan. No add-on to buy.">

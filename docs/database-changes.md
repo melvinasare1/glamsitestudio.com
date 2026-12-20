@@ -1,3 +1,22 @@
+## Staging and production · `20261220100000_template_purchases`
+
+**What:** additive. New table `public.template_purchases` (one row per
+premium template a business has bought: template, amount, currency, unique
+Stripe Checkout Session id; unique per business and template). Owners read
+their own; only the service role writes.
+
+**File:** `supabase/migrations/20261220100000_template_purchases.sql`.
+**Undo:** `supabase/rollbacks/20261220100000_template_purchases.down.sql`.
+`npm run test:db` checks the round trip.
+**Order:** after `20261219140000_spin_jobs`; apply before the code ships
+(the templates pages read it).
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | History ends at `spin_jobs` | History ends at `spin_jobs` |
+| Applied | Not yet; waiting for the owner's go-ahead | Not yet; waiting for the owner's go-ahead |
+| Verified | | |
+
 ## Staging and production · `20261219140000_spin_jobs`
 
 **What:** additive. `public.look_jobs` gains `kind` ('look' or 'spin',
