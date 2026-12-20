@@ -262,6 +262,27 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   the map panel shows blank (headless Chrome and cross-site iframes); check
   the map in a viewport shot or a real browser.
 
+## Deferred after the Curl Assembly template
+
+- **Curl Assembly's catalogue row isn't in staging or production yet.**
+  `20261220190000_curl_assembly_template` adds it (position 8). Until it is
+  applied, the template is reachable only at `/demo/curl-assembly`; it is not
+  in `LAUNCH_TEMPLATE_IDS` or `DASHBOARD_TEMPLATE_IDS`, so no business can be
+  switched to it (the foreign key would refuse it). Trigger: the owner
+  approves applying the migration (staging first) and decides whether it
+  joins the launch or dashboard lists.
+- **Curl Assembly isn't on the marketing home page.** It needs a
+  `curl-assembly-desktop.webp` preview and a decision on which featured
+  template it replaces. Trigger: same as Lido's.
+- **Curl Assembly demo photos are hot-linked from Unsplash's CDN** (free
+  licence, none shared with another demo). Same trigger as Atelier's.
+- **The demo's services, prices, hours, team and policies are the Atelier
+  demo's, re-keyed**, so both demos quote the same prices and stylist names.
+  Trigger: a real curl salon's price list replaces them.
+- **Department names ("Editor's letter", "The field guide", "Letters"…) are
+  fixed template copy**, like Exhibit's "What we do". Trigger: an owner asks
+  to rename one; then it needs a shared schema field, not a template one.
+
 ## Booking included in every plan (December 2026)
 
 Glam Site booking (online booking, service and staff selection,
