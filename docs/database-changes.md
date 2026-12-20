@@ -5,7 +5,8 @@ premium template a business has bought: template, amount, currency, unique
 Stripe Checkout Session id; unique per business and template). Owners read
 their own; only the service role writes.
 
-**File:** `supabase/migrations/20261220100000_template_purchases.sql`.
+**File:** `supabase/migrations/20261220100000_template_purchases.sql`
+(sha256 `34617840…2efa949f`).
 **Undo:** `supabase/rollbacks/20261220100000_template_purchases.down.sql`.
 `npm run test:db` checks the round trip.
 **Order:** after `20261219140000_spin_jobs`; apply before the code ships
@@ -14,8 +15,8 @@ their own; only the service role writes.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | History ends at `spin_jobs` | History ends at `spin_jobs` |
-| Applied | Not yet; waiting for the owner's go-ahead | Not yet; waiting for the owner's go-ahead |
-| Verified | | |
+| Applied | 20 Dec 2026 ~09:29 UTC, by Claude through the Supabase connection, approved by the owner | 20 Dec 2026 ~09:30 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Table present; RLS on, one policy; anon can't read; owners can read but not insert; `hair-studio` row exists in `templates` | Same checks pass |
 
 ## Staging and production · `20261219140000_spin_jobs`
 
