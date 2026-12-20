@@ -17,7 +17,9 @@ import { centsToInput } from "@/lib/order";
 import { useAction } from "@/lib/use-action";
 import { deleteProduct, moveProduct, saveProduct, type ProductInput } from "./actions";
 import { usesAiCredits } from "@glamsite/shared/credits";
+import type { OpenSpin } from "@glamsite/shared/looks";
 import { CreateLookField } from "./create-look-field";
+import { CreateSpinField } from "./create-spin-field";
 import { SpinVideoInput } from "./spin-video-input";
 
 const MAX_DETAILS = 12;
@@ -43,11 +45,13 @@ export function ProductsManager({
   products,
   currency,
   templateId,
+  openSpins = {},
 }: {
   businessId: string;
   products: Product[];
   currency: string;
   templateId: string;
+  openSpins?: Record<string, OpenSpin>;
 }) {
   const { pending, run } = useAction();
   const [draft, setDraft] = useState<ProductInput | null>(null);
@@ -180,6 +184,21 @@ export function ProductsManager({
                 >
                   <SpinVideoInput businessId={businessId} value={draft.spinFrames} onChange={(frames) => set("spinFrames", frames)} disabled={pending} />
                 </Field>
+                {looksEnabled && draft.id ? (
+                  <Field
+                    label="AI 360° spin"
+                    description="No video? We film a camera circling the model in your look, then cut out 36 frames for a smooth spin."
+                  >
+                    <CreateSpinField
+                      key={draft.id}
+                      businessId={businessId}
+                      productId={draft.id}
+                      hasSavedPhoto={Boolean(products.find((product) => product.id === draft.id)?.thumbnailUrl)}
+                      open={openSpins[draft.id]}
+                      onApproved={(frames) => set("spinFrames", frames)}
+                    />
+                  </Field>
+                ) : null}
                 <Field label="Details" description="Optional specs shown with the product, e.g. Length: 24 inches.">
                   <div className="grid gap-2">
                     {draft.details.map((row, index) => (

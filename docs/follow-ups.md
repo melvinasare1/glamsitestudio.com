@@ -365,10 +365,17 @@ See `docs/booking-reliability-audit.md`.
 
 ## Deferred after "Create look"
 
-- **The 360° spin isn't generated yet.** Create look makes the line-up
-  portrait only; spin frames still come from a turntable video or the
-  manual script. Trigger: first owners approve portrait looks and ask for
-  the spin.
+- **Spins assume the video is exactly one turn.** Frames are spread evenly
+  over the whole clip; if a model turns more or less than 360° the spin
+  jumps where it loops. The owner previews before approving. Trigger:
+  owners discard spins for this; then find the loop point by comparing
+  frames with frame 0.
+- **A spin left mid-cut stays open.** If the owner closes the page while
+  frames are uploading, the job resumes on the next visit; if they never
+  come back, it stays `working` with its credit spent. Trigger: such jobs
+  show up; then refund `working` spins older than a day on a schedule.
+- **The demo's spins are still 8 angles.** Regenerate them as 36-frame
+  orbit videos once the first real spin looks right.
 - **Looks run inside the request** (up to 120 s). Trigger: timeouts in the
   logs; then move the job to a queue and poll its row.
 - **Raw pictures stay in storage** next to the cut-outs. Trigger: storage
