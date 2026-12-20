@@ -472,5 +472,35 @@ check("an unknown business status is rejected", Boolean(badStatus));
   check("the spin jobs rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
 }
 
+{
+  // Template purchases: owners read their own; only the server writes; one per template and per session.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const bizB = "10000000-0000-0000-0000-00000000000b";
+  await db.query(`insert into public.templates (id, name, position) values ('hair-studio', 'Hair Studio', 4) on conflict (id) do nothing`);
+  const buy = (biz, session) => `insert into public.template_purchases (business_id, template_id, amount_cents, currency, stripe_checkout_session_id)
+    values ('${biz}', 'hair-studio', 6000, 'usd', '${session}')`;
+  await db.query(buy(bizA, "cs_test_a"));
+  await db.query(buy(bizB, "cs_test_b"));
+  check("a template is bought once per business", Boolean(await rejects(() => db.query(buy(bizA, "cs_test_a2")))));
+  check("a checkout session records one purchase", Boolean(await rejects(() => db.query(buy(bizB, "cs_test_a")))));
+  await as("authenticated", A, async () => {
+    const rows = await db.query("select business_id from public.template_purchases");
+    check("owner A reads only own template purchases", rows.rows.length === 1 && rows.rows[0].business_id === bizA);
+    check("owner A cannot record a purchase", Boolean(await rejects(() => db.query(buy(bizA, "cs_test_free")))));
+    check("owner A cannot change a purchase", Boolean(await rejects(() => db.query("update public.template_purchases set amount_cents = 0"))));
+  });
+  await as("anon", null, async () => {
+    check("anon cannot read template purchases", Boolean(await rejects(() => db.query("select * from public.template_purchases"))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261220100000_template_purchases.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261220100000_template_purchases.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the template purchases rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

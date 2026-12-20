@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { AI_CREDIT_TOP_UP_OPTIONS, looksAffordable } from "@glamsite/shared/credits";
 import { formatMoney } from "@glamsite/shared/format";
 import { Button } from "@/components/ui/button";
-import { startCreditsCheckout } from "./actions";
+import { startCreditsCheckout } from "../billing/actions";
 
 /** One button per top-up amount; each redirects to Stripe Checkout, like LaunchButton. */
 export function BuyCreditsButtons() {

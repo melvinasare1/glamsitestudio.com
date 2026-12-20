@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeftIcon, CheckIcon, MonitorIcon, SmartphoneIcon } from "lucide-react";
@@ -10,7 +10,7 @@ import { TemplatePreviewFrame } from "@/components/template-preview-frame";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { saveTemplate } from "../../website/actions";
+import { completeTemplatePurchase, saveTemplate, startTemplateCheckout } from "../../website/actions";
 
 const DEVICES = {
   desktop: { label: "Desktop", icon: MonitorIcon, width: 1280, height: 900 },
@@ -28,10 +28,16 @@ export function TemplatePreviewDetailsScreen({
   templateId,
   currentTemplateId,
   demoBaseUrl,
+  owned,
+  purchase,
 }: {
   templateId: string;
   currentTemplateId: string;
   demoBaseUrl: string;
+  /** True when the business has bought this (premium) template. */
+  owned: boolean;
+  /** Set on return from Stripe Checkout. */
+  purchase?: { status: "done"; sessionId: string } | { status: "cancelled" };
 }) {
   const router = useRouter();
   const template = getTemplate(templateId);
@@ -39,6 +45,39 @@ export function TemplatePreviewDetailsScreen({
   const [device, setDevice] = useState<keyof typeof DEVICES>("desktop");
   const [switching, startSwitching] = useTransition();
   const demoHref = `${demoBaseUrl}/demo/${templateId}`;
+
+  const mustBuy = !selected && template.priceCents > 0 && !owned;
+  const price = `$${template.priceCents / 100}`;
+  const completed = useRef(false);
+
+  // Back from Stripe: record the purchase and switch to the template.
+  useEffect(() => {
+    if (!purchase || completed.current) return;
+    completed.current = true;
+    if (purchase.status === "cancelled") {
+      toast("Payment wasn't completed, so nothing was charged.");
+      router.replace(`/templates/${templateId}`);
+      return;
+    }
+    startSwitching(async () => {
+      const result = await completeTemplatePurchase(purchase.sessionId);
+      if (!result.ok) toast.error(result.error);
+      else toast.success(`Thanks! ${template.name} is yours and your site now uses it.`);
+      router.replace(`/templates/${templateId}`);
+      router.refresh();
+    });
+  }, [purchase, router, template.name, templateId]);
+
+  function onBuy() {
+    startSwitching(async () => {
+      const result = await startTemplateCheckout(templateId);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      window.location.href = result.url;
+    });
+  }
 
   function onSelect() {
     startSwitching(async () => {
@@ -104,7 +143,7 @@ export function TemplatePreviewDetailsScreen({
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Badge variant="outline">{TEMPLATE_TIER_LABEL[template.tier]}</Badge>
-              <Badge variant="outline">{template.priceCents === 0 ? "Free" : `$${template.priceCents / 100}`}</Badge>
+              <Badge variant="outline">{template.priceCents === 0 ? "Free" : owned ? "Purchased" : price}</Badge>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{template.description ?? template.tagline}</p>
           </div>
@@ -121,9 +160,18 @@ export function TemplatePreviewDetailsScreen({
           ) : null}
 
           <div className="flex flex-col gap-2 border-t border-black/5 pt-5">
-            <Button type="button" size="lg" onClick={onSelect} disabled={selected || switching}>
-              {selected ? "Currently selected" : switching ? "Switching…" : "Use this template"}
-            </Button>
+            {mustBuy ? (
+              <>
+                <Button type="button" size="lg" onClick={onBuy} disabled={switching}>
+                  {switching ? "Opening checkout…" : `Buy for ${price}`}
+                </Button>
+                <p className="text-xs text-muted-foreground">One-off payment. Your site switches to it straight after.</p>
+              </>
+            ) : (
+              <Button type="button" size="lg" onClick={onSelect} disabled={selected || switching}>
+                {selected ? "Currently selected" : switching ? "Switching…" : "Use this template"}
+              </Button>
+            )}
             <Button asChild variant="outline" size="lg">
               <a href={demoHref} target="_blank" rel="noopener noreferrer">
                 Open live demo

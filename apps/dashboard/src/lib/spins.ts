@@ -123,7 +123,7 @@ export async function startSpinJob(input: {
       .eq("id", jobId);
     return chargeError
       ? { ok: false, error: "Couldn't start the 360° spin. Please try again." }
-      : { ok: false, error: "You're out of AI look credits. Add more on the Billing page." };
+      : { ok: false, error: "You're out of AI look credits. Add more on the AI credits page." };
   }
 
   try {

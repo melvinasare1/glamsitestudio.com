@@ -17,6 +17,7 @@ import {
   PiggyBankIcon,
   ReceiptIcon,
   ScissorsIcon,
+  SparklesIcon,
   Settings2Icon,
   SettingsIcon,
   TagIcon,
@@ -25,6 +26,7 @@ import {
 import { usePathname } from "next/navigation";
 import { NavMain, type NavSection } from "@/components/nav-main";
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
+import { usesAiCredits } from "@glamsite/shared/credits";
 import { useBusiness } from "@/lib/business-context";
 
 const SECTIONS: NavSection[] = [
@@ -68,9 +70,15 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const { business, siteUrl, pendingCount } = useBusiness();
 
+  // AI credits sit under Products, for templates that make AI looks.
+  const aiCredits = usesAiCredits(business.templateId);
   const sections = SECTIONS.map((section) => ({
     ...section,
-    items: section.items.map((item) => (item.url === "/appointments" ? { ...item, badge: pendingCount } : item)),
+    items: section.items.flatMap((item) => {
+      if (item.url === "/appointments") return [{ ...item, badge: pendingCount }];
+      if (item.url === "/products" && aiCredits) return [item, { title: "AI credits", url: "/ai-credits", icon: SparklesIcon }];
+      return [item];
+    }),
   }));
   const withSite: NavSection[] =
     business.status === "live"

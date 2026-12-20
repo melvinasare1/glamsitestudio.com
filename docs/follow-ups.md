@@ -380,3 +380,11 @@ See `docs/booking-reliability-audit.md`.
   logs; then move the job to a queue and poll its row.
 - **Raw pictures stay in storage** next to the cut-outs. Trigger: storage
   cost matters; delete `*-raw.*` after a job finishes.
+
+## Deferred after premium Hair Studio
+
+- **The marketing site doesn't sell Hair Studio yet.** It's bought from the
+  dashboard's Templates page; the home page gallery keeps its own list of
+  launch templates. Trigger: Hair Studio demo is ready to show off.
+- **No refunds of template purchases from the dashboard.** Refund in Stripe
+  and delete the `template_purchases` row by hand. Trigger: first refund.
