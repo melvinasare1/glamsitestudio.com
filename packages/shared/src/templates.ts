@@ -115,6 +115,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "curl-assembly",
+    name: "Curl Assembly",
+    tagline: "A curl and textured-hair salon, laid out like a city culture magazine.",
+    description:
+      "A one-page site for independent curl, coil and wave specialists. The page reads like an issue of a neighborhood magazine: your name set as the nameplate on the cover, your story as the editor's letter, your work in photo spreads, and your prices as a clear field guide that's easy to scan on a phone. Booking is in the header the whole way down.",
+    features: [
+      "Magazine cover with your name as the nameplate and an 'in this issue' contents",
+      "Your work in magazine photo spreads with varied crops",
+      "Services and prices as a field guide, every category on one scroll",
+      "Team, client letters, Q&A, listings with hours and map, and booking one tap away",
+    ],
+    sections: ["hero", "about", "gallery", "services", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",

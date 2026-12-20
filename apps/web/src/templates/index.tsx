@@ -1,6 +1,7 @@
 import { getTemplate } from "@glamsite/shared/templates";
 import type { SiteData } from "@glamsite/shared/types";
 import { AtelierSite } from "./atelier/AtelierSite";
+import { CurlAssemblySite } from "./curl-assembly/CurlAssemblySite";
 import { ExhibitSite } from "./exhibit/ExhibitSite";
 import { LidoSite } from "./lido/LidoSite";
 import { LuxeSite } from "./luxe/LuxeSite";
@@ -17,6 +18,7 @@ type SiteComponent = (props: { data: SiteData; demo?: boolean }) => React.ReactN
  */
 const SITE_COMPONENTS: Record<string, SiteComponent> = {
   atelier: AtelierSite,
+  "curl-assembly": CurlAssemblySite,
   exhibit: ExhibitSite,
   lido: LidoSite,
   luxe: LuxeSite,

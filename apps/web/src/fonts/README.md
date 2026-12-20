@@ -27,6 +27,8 @@ the weight range in the file name.
 | `young-serif-latin-400` | Young Serif v2 | Lido |
 | `shrikhand-latin-400` | Shrikhand v17 | Lido |
 | `figtree-latin-300-900` | Figtree v9 | Lido, Heavenly Massage |
+| `big-shoulders-display-latin-500-900` | Big Shoulders Display v24 | Curl Assembly |
+| `newsreader-latin-400-700` (+ `-400-600-italic`) | Newsreader v26 (optical size axis) | Curl Assembly |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 

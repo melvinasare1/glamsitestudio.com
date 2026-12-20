@@ -58,6 +58,11 @@ Next in stage 2:
 - [x] Template "Lido" (hair), single-page: `apps/web/src/templates/lido`,
       demo salon "Lido" at `/demo/lido`. A café-shopfront design, distinct
       from Atelier and Exhibit; no schema additions. Catalogue row not yet applied
+- [x] Template "Curl Assembly" (hair), single-page:
+      `apps/web/src/templates/curl-assembly`, demo salon "Curl Assembly" at
+      `/demo/curl-assembly`. A city culture magazine design for curl and
+      textured-hair salons, distinct from Atelier, Exhibit and Lido; no schema
+      additions. Catalogue row not yet applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

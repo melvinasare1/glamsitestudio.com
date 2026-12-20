@@ -1271,8 +1271,203 @@ function lidoDemo(): SiteData {
   return data;
 }
 
+/**
+ * Curl Assembly demo: "Curl Assembly", a fictional curl, coil and wave
+ * salon on Milwaukee Avenue in Logan Square, Chicago. Its services, prices,
+ * opening hours, team and salon policies are the Atelier demo's, re-keyed,
+ * so the two demos never disagree on what a service costs; only the words,
+ * photos and contact details are its own. Contact details are fictional
+ * (555 number, .example email). Photos are free-licence Unsplash images
+ * (Unsplash License; Unsplash+ excluded) served from Unsplash's CDN, none
+ * shared with another demo. Facts and reviews are invented placeholders:
+ * the template labels them as samples wherever they show.
+ */
+function curlAssemblyDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#f2462e", accentColor: "#9fd6f2", font: "elegant", footerColor: "#141414" },
+    hero: {
+      tagline: "Curl, coil & wave salon · Logan Square, Chicago",
+      headline: "Every curl pattern, cut like it matters.",
+      subheadline:
+        "Waves, curls and coils, from a first big chop to a copper refresh. Every appointment starts with a real conversation about your hair.",
+      image: photo("1780953727560-2db5c5aadd51"),
+      ctaLabel: "Book a chair",
+    },
+    about: {
+      heading: "Made for the hair other salons send away.",
+      body:
+        "Curl Assembly started with a simple idea: nobody should have to explain their own hair to the person cutting it.\n\n" +
+        "We cut curls dry, one at a time, so you can see the shape take form as we go. We talk about how your hair behaves on a humid August afternoon and a dry January morning, how long you really spend on it, and what you'd like it to do next. Then we plan the cut or color around you.\n\n" +
+        "Our chairs are for every texture, from loose waves to tight 4C coils, and for anyone who has ever left a salon with hair that didn't look like theirs. Come as you are. Bring photos, questions and your usual products.",
+      image: photo("1761839256840-7780a45b85dc"),
+      facts: [
+        { value: "Dry cut", label: "every curl cut starts on dry hair" },
+        { value: "2A to 4C", label: "loose waves to tight coils" },
+        { value: "4 chairs", label: "and a lot of conversation" },
+        { value: "Milwaukee Ave", label: "a short walk from the Blue Line" },
+      ],
+    },
+    services: {
+      heading: "Services & prices",
+      intro:
+        "Every appointment includes a consultation and a finish. Very long or dense hair can take a little longer, and we'll always confirm the price before we start.",
+    },
+    team: {
+      heading: "The people with the scissors",
+      intro: "Each of us has a specialty. Book the person you love, or book the service and let us pair you up.",
+    },
+    gallery: {
+      heading: "Curls on Milwaukee Avenue",
+      images: [
+        { image: photo("1544535379-b81233c1a64e"), caption: "Big, loose 3C curls, shaken out" },
+        { image: photo("1641522682419-7e52d83a8ce5"), caption: "Honey tips on tight ringlets" },
+        { image: photo("1676025911719-32ff252572e9"), caption: "Curl cut and define on 3B hair" },
+        { image: photo("1757866332696-ce0edc39b733"), caption: "Knotless braids in progress" },
+        { image: photo("1560264641-1b5191cc63e2"), caption: "Soft 2C waves, no heat" },
+        { image: photo("1588527962980-72746d95973e"), caption: "Coily crown, twisted and set" },
+        { image: photo("1615418098934-5dfdff1318a6"), caption: "Dense curls, cut to fall forward" },
+        { image: photo("1757866332825-42368c1105e8"), caption: "Square parts, neat and even" },
+        { image: photo("1672857994550-154578be9f41"), caption: "Grown-out curls, cleaned up" },
+        { image: photo("1707741902060-f6caee412f26"), caption: "Picked-out afro" },
+        { image: photo("1770576568718-6747e3d85de8"), caption: "Long waves with a soft shape" },
+      ],
+    },
+    reviews: {
+      heading: "Letters from the chair",
+      items: [
+        {
+          quote:
+            "First time anyone has cut my 4C hair dry and actually explained what they were doing. Two months later the shape still holds.",
+          name: "Danielle R.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "I walked in with frizz and a photo from 2016. I walked out with my own curls back.",
+          name: "Marcus T.",
+          source: "Instagram",
+        },
+        {
+          quote: "Ciara talked me out of bleaching it all in one go. Two sessions later, the copper is perfect and my curls still bounce.",
+          name: "Ana P.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "Ruth's knotless braids lasted seven weeks and my edges are fine. That's the review.",
+          name: "Keisha M.",
+          source: "Google",
+          rating: "5",
+        },
+      ],
+    },
+    booking: {
+      heading: "Your chair is waiting.",
+      body: "Pick a service, a stylist and a time in about a minute. Not sure what to book? Start with a consultation and we'll plan it together.",
+      ctaLabel: "Book a chair",
+    },
+    faqs: {
+      heading: "Asked and answered",
+      items: [
+        {
+          question: "How should I come to a curl cut?",
+          answer:
+            "With your hair clean, dry and worn the way you usually wear it: no ponytail, braids or slicked-back styles, so we can see your pattern. Bring the products you use at home.",
+        },
+        {
+          question: "Do I need a consultation first?",
+          answer:
+            "Not for cuts, styling or treatments. For extensions, color correction or a big color change, book a consultation first so we can plan the time and price properly.",
+        },
+        {
+          question: "Do you work with every texture?",
+          answer:
+            "Yes. Our team works with loose waves, curls and tight coils, and with locs and braids. If you're not sure which service fits your hair, send us a message with a photo.",
+        },
+        {
+          question: "Do you take a deposit?",
+          answer: "Only for appointments over two hours, such as color and braids. The deposit comes off your final bill.",
+        },
+        {
+          question: "How do I reschedule?",
+          answer:
+            "Use the link in your confirmation email, or message us on WhatsApp. Changes are free up to 48 hours before your appointment.",
+        },
+        {
+          question: "Where are you?",
+          answer:
+            "On Milwaukee Avenue in Logan Square, a short walk from the Logan Square Blue Line station. There's metered street parking and bike racks outside.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Come find us",
+      directions:
+        "A short walk from the Logan Square Blue Line station. Step-free entrance, and the shampoo bowls are on the ground floor.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Write to us",
+      intro: "Questions about your curls, a quote for braids, or not sure what to book? Send us a note and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+      whatsapp: "+1 773 555 0187",
+    },
+    seo: {
+      description: "Curl Assembly is a curl, coil and wave salon in Logan Square, Chicago, for every curl pattern.",
+    },
+  };
+
+  // Services, prices, hours, team and policies: the Atelier demo's, re-keyed.
+  const base = atelierDemo();
+  const rekey = (id: string) => id.replace(/^at-/, "ca-");
+  const servicePhotos: Record<string, string> = {
+    "at-cut3": photo("1580618672591-eb180b1a973f"),
+    "at-col2": photo("1760044567431-423934a340fa"),
+    "at-bl1": photo("1500917293891-ef795e70e1f6"),
+    "at-cu1": photo("1648600076524-06f310f0e489"),
+    "at-ex3": photo("1527203561188-dae1bc1a417f"),
+  };
+  const staffPhotos: Record<string, string> = {
+    "at-p1": photo("1765607476376-9574ea76b2ee"),
+    "at-p2": photo("1787293420024-ef3d702a834b"),
+    "at-p3": photo("1786077065293-6c3811a8166c"),
+    "at-p4": photo("1774660810725-fb04e002003d"),
+  };
+
+  const data: SiteData = {
+    business: demoBusiness("curl-assembly", "Curl Assembly", content),
+    categories: base.categories.map((item) => ({ ...item, id: rekey(item.id) })),
+    services: base.services.map((item) => ({
+      ...item,
+      id: rekey(item.id),
+      categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
+      imageUrl: servicePhotos[item.id] ?? "",
+    })),
+    staff: base.staff.map((item) => ({
+      ...item,
+      id: rekey(item.id),
+      bio: item.bio.replace(/Carmine/g, "Curl Assembly"),
+      photoUrl: staffPhotos[item.id] ?? "",
+      serviceIds: item.serviceIds.map(rekey),
+    })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@curlassembly.example";
+  data.business.phone = "(773) 555-0187";
+  data.business.address = { line1: "2741 N Milwaukee Ave", line2: "", city: "Chicago, IL", postcode: "60647", country: "US" };
+  data.business.timezone = "America/Chicago";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
+  "curl-assembly": curlAssemblyDemo,
   exhibit: exhibitDemo,
   lido: lidoDemo,
   luxe: luxeDemo,
