@@ -1,26 +1,35 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const display = Space_Grotesk({
-  subsets: ["latin"],
+// Self-hosted (see src/fonts/README.md): next/font/google fails Vercel builds
+// with "Cannot read properties of null (reading '1')" when Google Fonts sends
+// font addresses without a file extension.
+const display = localFont({
+  src: "../fonts/space-grotesk-latin-500-700.woff2",
   variable: "--font-display-src",
-  weight: ["500", "600", "700"],
+  weight: "500 700",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
-const body = Inter({
-  subsets: ["latin"],
+const body = localFont({
+  src: "../fonts/inter-latin-400-600.woff2",
   variable: "--font-body-src",
-  weight: ["400", "500", "600"],
+  weight: "400 600",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
+const mono = localFont({
+  src: "../fonts/jetbrains-mono-latin-400-500.woff2",
   variable: "--font-mono-src",
-  weight: ["400", "500"],
+  weight: "400 500",
+  display: "swap",
+  fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
 });
 
 export const metadata: Metadata = {

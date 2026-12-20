@@ -1465,6 +1465,219 @@ function curlAssemblyDemo(): SiteData {
   return data;
 }
 
+/**
+ * Sundown Club demo: "Sundown Club", a fictional nail studio in Palm Springs,
+ * California. Everything here is sample content: the services and prices are
+ * a plausible nail menu written for the demo (no real studio's price list),
+ * contact details are fictional (555 number, .example email), and the facts
+ * and reviews are invented placeholders that the template labels as samples
+ * wherever they show. The team has no photos on purpose: the template shows
+ * initials, so no stock face stands in for a real nail tech. Photos are
+ * free-licence Unsplash images (Unsplash License; Unsplash+ excluded) served
+ * from Unsplash's CDN, none shared with another demo.
+ */
+function sundownClubDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#2fa9d6", accentColor: "#ffc93c", font: "elegant", footerColor: "#14254a" },
+    hero: {
+      tagline: "Nail studio · Palm Springs, CA",
+      headline: "Nails with a little sunshine.",
+      subheadline:
+        "Classic manicures, poolside pedicures and nail art with a sense of humor. Pull up a chair, pick a color and stay a while.",
+      image: photo("1571290274554-6a2eaa771e5f"),
+      ctaLabel: "Book a chair",
+    },
+    about: {
+      heading: "Welcome to the club.",
+      body:
+        "Sundown Club is a neighborhood nail studio for locals, snowbirds and anyone in town for the weekend. Membership is free: just book a chair.\n\n" +
+        "We do the classics properly, with clean tools, careful cuticle work and polish that lasts past check-out. And when you want something louder, our nail artists will happily paint stripes, sunsets, cherries or a tiny swimming pool on every finger.\n\n" +
+        "Come in with a photo, an idea or no plan at all. We'll pour you something cold and find a shade you'll love.",
+      image: photo("1619607146034-5a05296c8f9a"),
+      facts: [
+        { value: "200+", label: "polish shades on the wall" },
+        { value: "6", label: "manicure chairs" },
+        { value: "3", label: "pedicure loungers" },
+        { value: "7 days", label: "open every day of the week" },
+      ],
+    },
+    services: {
+      heading: "The club menu",
+      intro: "Every service includes shaping, cuticle care and your choice of color. Nail art is priced per set, and we'll always confirm the price before we start.",
+    },
+    team: {
+      heading: "The crew",
+      intro: "Book the nail tech you love, or book the service and we'll pair you with whoever's free.",
+    },
+    gallery: {
+      heading: "Greetings from the club",
+      images: [
+        { image: photo("1754799670312-8e7da8e40ad7"), caption: "Navy, gold and white nail art" },
+        { image: photo("1629711667596-1b5f69bdba7f"), caption: "Candy-colored tips" },
+        { image: photo("1599718822084-2c541d99afc8"), caption: "Sunshine yellow, short and square" },
+        { image: photo("1764069373561-25954ac5a81c"), caption: "Long red almonds" },
+        { image: photo("1777288390469-828f8816231c"), caption: "Leopard and leaf nail art" },
+        { image: photo("1743594789863-dc461a9b283e"), caption: "Soft nudes for two" },
+        { image: photo("1519014816548-bf5fe059798b"), caption: "Red tips with a little message" },
+        { image: photo("1664643411326-6c589531be3c"), caption: "Classic pedicure in hot pink" },
+        { image: photo("1735236007245-9dc6e28bbe56"), caption: "Hand-painted winter trees" },
+        { image: photo("1770210257340-dc2b0f44642a"), caption: "Gold chrome almonds" },
+        { image: photo("1736434518489-0eb84070017f"), caption: "Glossy taupe, almond shape" },
+        { image: photo("1779636198585-658170ee0283"), caption: "Tools out, ready for the next guest" },
+      ],
+    },
+    reviews: {
+      heading: "Postcards from guests",
+      items: [
+        {
+          quote: "Came in for a quick gel manicure, left with tiny lemons on two fingers. Zero regrets. Lasted the whole trip.",
+          name: "Priya S.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "The best pedicure I've had in the desert. They took their time and the chair faces the mountains.",
+          name: "Denise W.",
+          source: "Yelp",
+          rating: "5",
+        },
+        {
+          quote: "I showed them a blurry screenshot and they nailed it. Literally.",
+          name: "Jordan K.",
+          source: "Instagram",
+        },
+      ],
+    },
+    booking: {
+      heading: "Your chair is waiting.",
+      body: "Pick a service, a nail tech and a time in about a minute. Walk-ins are welcome when there's a free chair.",
+      ctaLabel: "Book a chair",
+    },
+    faqs: {
+      heading: "Club rules",
+      items: [
+        {
+          question: "Do you take walk-ins?",
+          answer: "Yes, when a chair is free. Weekends book up fast, so booking online is the surest way to get the time you want.",
+        },
+        {
+          question: "How long does gel last?",
+          answer: "Usually two to three weeks. Book a gel removal with your next set, or come back for a soak-off so we can take it off gently.",
+        },
+        {
+          question: "Can I bring my own design?",
+          answer: "Please do. Bring a photo or a sketch. Simple art is priced per set; for detailed hand-painting, book a nail art consultation first.",
+        },
+        {
+          question: "Do you take a deposit?",
+          answer: "Only for extension sets and group bookings. The deposit comes off your final bill.",
+        },
+        {
+          question: "How do I reschedule?",
+          answer: "Use the link in your confirmation email, or call us. Changes are free up to 24 hours before your appointment.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Find the club",
+      directions: "On Palm Canyon Drive, two blocks south of the fountain. Free parking behind the building, and a step-free entrance from the lot.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Send us a note",
+      intro: "Planning a bachelorette, a group visit or a big nail art idea? Tell us about it and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    seo: {
+      description: "Sundown Club is a cheerful nail studio in Palm Springs, California: manicures, pedicures, gel, extensions and nail art.",
+    },
+  };
+
+  const c = (id: string, name: string, position: number) => category(`sc-${id}`, name, position);
+  const s = (
+    id: string,
+    cat: string,
+    name: string,
+    minutes: number,
+    dollars: number | null,
+    position: number,
+    extra: Partial<Service> = {}
+  ) => service(`sc-${id}`, `sc-${cat}`, name, minutes, dollars == null ? null : dollars * 100, position, extra);
+
+  const data: SiteData = {
+    business: demoBusiness("sundown-club", "Sundown Club", content),
+    categories: [
+      c("mani", "Manicures", 0),
+      c("pedi", "Pedicures", 1),
+      c("gel", "Gel & extensions", 2),
+      c("art", "Nail art", 3),
+      c("extra", "Little extras", 4),
+    ],
+    services: [
+      s("m1", "mani", "Club manicure", 30, 30, 0, {
+        description: "Shape, cuticle care and a classic polish in any shade on the wall.",
+        imageUrl: photo("1637851362556-46d07c374023"),
+      }),
+      s("m2", "mani", "Gel manicure", 45, 45, 1, { description: "Glossy, chip-free color for two to three weeks." }),
+      s("m3", "mani", "French manicure", 45, 40, 2),
+      s("m4", "mani", "Express polish change", 15, 18, 3),
+      s("m5", "mani", "Kids' polish (under 12)", 15, 15, 4),
+      s("p1", "pedi", "Poolside pedicure", 45, 48, 0, {
+        description: "Soak, scrub, shape and polish, with a long foot and calf massage.",
+        imageUrl: photo("1778098221994-015e8abb4336"),
+      }),
+      s("p2", "pedi", "Gel pedicure", 60, 60, 1),
+      s("p3", "pedi", "Deluxe cabana pedicure", 75, 72, 2, { description: "Everything in the poolside, plus a mask, hot towels and paraffin." }),
+      s("p4", "pedi", "Express pedicure", 30, 35, 3),
+      s("g1", "gel", "Gel-X extensions", 90, 75, 0, {
+        priceIsFrom: true,
+        description: "Soft gel tips in any shape and length, finished in your color.",
+        imageUrl: photo("1772322586702-73125782bd99"),
+      }),
+      s("g2", "gel", "Builder gel overlay", 60, 55, 1, { description: "Strength for natural nails, no tips." }),
+      s("g3", "gel", "Extension fill", 60, 50, 2, { priceIsFrom: true }),
+      s("g4", "gel", "Gel or extension removal", 20, 15, 3),
+      s("a1", "art", "Simple art, per set", 20, 12, 0, {
+        description: "Dots, stripes, tips, a little cherry. Add it to any manicure.",
+        imageUrl: photo("1771441580033-3979bc33627b"),
+      }),
+      s("a2", "art", "Statement art, per set", 45, 30, 1, { priceIsFrom: true, description: "Hand-painted designs on every nail." }),
+      s("a3", "art", "Chrome or cat-eye finish", 15, 10, 2),
+      s("a4", "art", "Nail art consultation", 15, 0, 3, { description: "Bring your idea; we'll plan the design, time and price." }),
+      s("x1", "extra", "Paraffin dip", 15, 12, 0),
+      s("x2", "extra", "Nail repair, per nail", 10, 5, 1),
+      s("x3", "extra", "10-minute hand massage", 10, 10, 2),
+    ],
+    staff: [
+      {
+        ...person("sc-p1", "Marisol Vega", "Founder · Nail art", "Started painting cherries on friends' nails in high school and never stopped. Happiest with a tiny brush and a big idea.", 0),
+        serviceIds: ["sc-a2", "sc-g1", "sc-a4"],
+      },
+      {
+        ...person("sc-p2", "Dee Carter", "Pedicures & classics", "Runs the pedicure loungers like a well-kept pool deck. Known for the longest massages in the studio.", 1),
+        serviceIds: ["sc-p1", "sc-p3", "sc-m1"],
+      },
+      {
+        ...person("sc-p3", "Kim Tran", "Gel & extensions", "Builds gel sets that last and shapes them to suit your hands. Ask about soft square.", 2),
+        serviceIds: ["sc-g1", "sc-g2", "sc-m2"],
+      },
+    ],
+    hours: [...weekHours("10:00", "18:00", [0, 1, 2]), ...weekHours("10:00", "19:00", [3, 4]), ...weekHours("09:00", "18:00", [5]), ...weekHours("11:00", "16:00", [6])],
+    products: [],
+  };
+  data.business.email = "hello@sundownclub.example";
+  data.business.phone = "(760) 555-0148";
+  data.business.address = { line1: "1190 S Palm Canyon Dr", line2: "", city: "Palm Springs, CA", postcode: "92264", country: "US" };
+  data.business.timezone = "America/Los_Angeles";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText =
+    "Extension sets and group bookings need a $20 deposit, which comes off your bill. Free changes up to 24 hours before your appointment; later cancellations and no-shows keep the deposit. Please arrive with bare nails, or book a removal with your service.";
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "curl-assembly": curlAssemblyDemo,
@@ -1472,6 +1685,7 @@ const DEMOS: Record<string, () => SiteData> = {
   lido: lidoDemo,
   luxe: luxeDemo,
   salon: salonDemo,
+  "sundown-club": sundownClubDemo,
   "hair-studio": hairStudioDemo,
   barber: barberDemo,
   "heavenly-massage": heavenlyMassageDemo,

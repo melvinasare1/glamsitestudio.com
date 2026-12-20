@@ -283,6 +283,33 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   fixed template copy**, like Exhibit's "What we do". Trigger: an owner asks
   to rename one; then it needs a shared schema field, not a template one.
 
+## Deferred after the Sundown Club template
+
+- **Sundown Club's catalogue row isn't in staging or production yet.**
+  `20261220200000_sundown_club_template` adds it (position 9). Until it is
+  applied, the template is reachable only at `/demo/sundown-club`; it is not
+  in `LAUNCH_TEMPLATE_IDS` or `DASHBOARD_TEMPLATE_IDS`, so no business can be
+  switched to it (the foreign key would refuse it). Trigger: the owner
+  approves applying the migration (staging first) and decides whether it
+  joins the launch or dashboard lists.
+- **Sundown Club isn't on the marketing home page.** It needs a
+  `sundown-club-desktop.webp` preview and a decision on which featured
+  template it replaces. Trigger: same as Lido's.
+- **Sundown Club demo photos are hot-linked from Unsplash's CDN** (free
+  licence, Unsplash+ excluded, none shared with another demo). Same trigger
+  as Atelier's.
+- **The demo's nail menu, prices, team and hours are written for the demo.**
+  There was no nail studio demo to borrow from, so they are plausible sample
+  values in USD, not a real studio's price list. Trigger: a real nail studio's
+  price list replaces them.
+- **The demo team has no photos on purpose**: the template shows initials on
+  a coloured disc, so no stock face stands in for a nail tech. Trigger: a real
+  studio supplies team photos.
+- **Section kickers ("About the club", "Guest reviews", "Questions"…) and the
+  hero's "This way to…" are fixed template copy**, like Exhibit's "What we
+  do". Trigger: an owner asks to rename one; then it needs a shared schema
+  field, not a template one.
+
 ## Booking included in every plan (December 2026)
 
 Glam Site booking (online booking, service and staff selection,

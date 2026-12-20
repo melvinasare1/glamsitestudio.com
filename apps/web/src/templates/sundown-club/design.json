@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T20:00:00Z",
+  "title": "Design System: Sundown Club",
+  "scope": "src/templates/sundown-club only; not the whole web app.",
+  "northStar": "A modern nail studio with the visual charm of a 1960s Palm Springs swim club.",
+  "extensions": {
+    "colorMeta": {
+      "pool": { "role": "primary", "displayName": "Pool", "canonical": "var(--sc-pool)", "source": "owner primary colour, default #2fa9d6" },
+      "on-pool": { "role": "primary", "displayName": "Text on Pool", "canonical": "var(--sc-on-pool)", "source": "navy or chalk, whichever contrasts more" },
+      "grout": { "role": "primary", "displayName": "Tile Grout", "canonical": "var(--sc-grout)", "source": "pool mixed 30% toward white (or navy when on-pool is chalk)" },
+      "sun": { "role": "secondary", "displayName": "Sun", "canonical": "var(--sc-sun)", "source": "owner accent colour, default #ffc93c" },
+      "on-sun": { "role": "secondary", "displayName": "Text on Sun", "canonical": "var(--sc-on-sun)", "source": "navy or chalk by contrast" },
+      "persimmon": { "role": "tertiary", "displayName": "Persimmon", "canonical": "#ee5a2f" },
+      "on-persimmon": { "role": "tertiary", "displayName": "Text on Persimmon", "canonical": "#14254a" },
+      "navy": { "role": "neutral", "displayName": "Deep Navy", "canonical": "#14254a" },
+      "chalk": { "role": "neutral", "displayName": "Sun-bleached White", "canonical": "#fffaf0" },
+      "footer": { "role": "neutral", "displayName": "Footer", "canonical": "var(--sc-footer)", "source": "owner footer colour, default #14254a" },
+      "footer-mark": { "role": "neutral", "displayName": "Footer Wordmark", "canonical": "var(--sc-footer-mark)", "source": "sun when 3:1 or more on the footer, otherwise on-footer" }
+    },
+    "typographyMeta": {
+      "sign": { "displayName": "Resort sign", "purpose": "Bowlby One. h1, h2, board names, prices, plates, depth markers, open sign." },
+      "script": { "displayName": "Motel script", "purpose": "Yellowtail. Wordmark and the hero's 'This way to…' only." },
+      "body": { "displayName": "Body", "purpose": "Outfit 300–800. All copy, service names, buttons." },
+      "kicker": { "displayName": "Kicker plate", "purpose": "Outfit 700, 0.8125rem, 0.14em tracking, uppercase, on a pill of solid colour." }
+    }
+  },
+  "colors": {
+    "pool": "#2fa9d6",
+    "sun": "#ffc93c",
+    "persimmon": "#ee5a2f",
+    "navy": "#14254a",
+    "chalk": "#fffaf0",
+    "footer": "#14254a"
+  },
+  "typography": {
+    "h1": { "fontFamily": "var(--sc-display)", "fontSize": "clamp(3rem, 1.4rem + 6.4vw, 7rem)", "lineHeight": 0.92 },
+    "h2": { "fontFamily": "var(--sc-display)", "fontSize": "clamp(2.5rem, 1.6rem + 3.6vw, 5.25rem)", "lineHeight": 0.98 },
+    "close": { "fontFamily": "var(--sc-display)", "fontSize": "clamp(2.75rem, 1.4rem + 5.6vw, 6.5rem)", "lineHeight": 0.92 },
+    "board-name": { "fontFamily": "var(--sc-display)", "fontSize": "clamp(1.6rem, 1.3rem + 1vw, 2.125rem)" },
+    "price": { "fontFamily": "var(--sc-display)", "fontSize": "1.1875rem", "fontFeature": "tabular-nums" },
+    "wordmark": { "fontFamily": "var(--sc-font-script)", "fontSize": "2rem (header), clamp(3rem, 2rem + 4vw, 5.5rem) (footer)" },
+    "body": { "fontFamily": "var(--sc-font-sans)", "fontSize": "1.0625rem–1.3125rem", "lineHeight": "1.55–1.7" },
+    "kicker": { "fontFamily": "var(--sc-font-sans)", "fontSize": "0.8125rem", "fontWeight": 700, "letterSpacing": "0.14em", "textTransform": "uppercase" }
+  },
+  "shapes": {
+    "awning": "repeating persimmon/chalk stripes, scalloped hem via CSS mask; 2.5rem scallop on phones, 3.5rem from md",
+    "tiles": "2.25rem square grid of 2px grout lines over pool",
+    "waterline": "1.5rem band of alternating navy and pool tiles under the hero arch",
+    "sun": "circle; persimmon behind the hero photo, sun behind the story photo and in the close",
+    "arch": "hero photo frame: 4:5 with a fully rounded top",
+    "plate": "2px navy outline, 0.9rem radius, 0.3rem hard navy drop",
+    "board": "2px navy outline, 1.25rem radius, 0.45rem hard navy drop",
+    "postcard": "white 0.65rem border, tilt ±1.8°, soft navy shadow",
+    "stamp": "pool square with a 0.3rem dotted white edge"
+  },
+  "spacing": {
+    "container": "max-width 1320px; padding 1.25rem / 2rem (sm) / 3rem (lg)",
+    "section": "5rem top and bottom on phones, 7rem from md",
+    "header": "4rem, 4.5rem from lg"
+  },
+  "interaction": {
+    "buttons": "lift 2px on hover with a deeper drop; press down 0.2rem on click",
+    "plates": "lift on hover; arrow nudges down 3px",
+    "postcards": "straighten and lift 4px on hover",
+    "header": "navy rule appears after 8px of scroll",
+    "menu": "phones: full-screen pool-tile dialog of plates; focus trapped; Escape closes",
+    "faqs": "native details; plus turns 45°",
+    "reducedMotion": "all transitions off; smooth scroll off; postcards keep their tilt"
+  },
+  "sections": ["header", "hero", "services", "about", "gallery", "team", "reviews", "faqs", "visit+contact", "booking", "footer"]
+}
