@@ -29,6 +29,9 @@ the weight range in the file name.
 | `figtree-latin-300-900` | Figtree v9 | Lido, Heavenly Massage |
 | `big-shoulders-display-latin-500-900` | Big Shoulders Display v24 | Curl Assembly |
 | `newsreader-latin-400-700` (+ `-400-600-italic`) | Newsreader v26 (optical size axis) | Curl Assembly |
+| `bowlby-one-latin-400` | Bowlby One v25 | Sundown Club |
+| `yellowtail-latin-400` | Yellowtail v25 | Sundown Club |
+| `outfit-latin-300-800` | Outfit v15 | Sundown Club |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 

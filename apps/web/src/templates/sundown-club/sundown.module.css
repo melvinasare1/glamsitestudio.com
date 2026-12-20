@@ -1,0 +1,495 @@
+/*
+ * Sundown Club: a nail studio with the charm of a 1960s Palm Springs swim club.
+ *
+ * Bold grounds, not cards: sun yellow (the owner's accent), pool blue (the
+ * owner's main colour), persimmon and deep navy, set as full-width bands on a
+ * sun-bleached white page. Three shapes do all the decorating: the striped
+ * cabana awning with its scalloped hem, the square pool tile, and the sun
+ * disc. Type is signage: a heavy display face on plates and boards, a motel
+ * script for the name.
+ */
+
+.root {
+  --header: 4rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --plate-shadow: 0 0.3rem 0 var(--sc-navy);
+  font-family: var(--sc-font-sans);
+  color: var(--sc-navy);
+  background: var(--sc-chalk);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --header: 4.5rem;
+  }
+}
+
+.root ::selection {
+  background: var(--sc-sun);
+  color: var(--sc-on-sun);
+}
+
+.root :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.root section[id] {
+  scroll-margin-top: var(--header);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Type ---------- */
+
+/* The resort sign: headlines, prices and plates. */
+.sign {
+  font-family: var(--sc-display);
+  font-weight: var(--sc-display-weight);
+  letter-spacing: var(--sc-display-tracking);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* The motel script: wordmark and small flourishes only. */
+.script {
+  font-family: var(--sc-font-script);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.h2 {
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5.25rem);
+}
+
+/* A small wayfinding plate: uppercase, tracked, on a solid ground. */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Shapes ---------- */
+
+/* The cabana awning: persimmon and white stripes with a scalloped hem. */
+.awning {
+  --scallop: 2.5rem;
+  height: 2.25rem;
+  background: repeating-linear-gradient(90deg, var(--sc-persimmon) 0 calc(var(--scallop) / 2), var(--sc-chalk) 0 var(--scallop));
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 calc(var(--scallop) / 2 - 0.5px), transparent calc(var(--scallop) / 2)) 0 100% / var(--scallop) calc(var(--scallop) / 2) repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--scallop) / 2 + 1px) no-repeat;
+  mask: radial-gradient(circle at 50% 0, #000 calc(var(--scallop) / 2 - 0.5px), transparent calc(var(--scallop) / 2)) 0 100% / var(--scallop) calc(var(--scallop) / 2) repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--scallop) / 2 + 1px) no-repeat;
+}
+
+@media (min-width: 768px) {
+  .awning {
+    --scallop: 3.5rem;
+    height: 3rem;
+  }
+}
+
+/* Pool tiles: a square grid of grout lines over the pool blue. */
+.tiles {
+  background-color: var(--sc-pool);
+  background-image: linear-gradient(var(--sc-grout) 2px, transparent 2px), linear-gradient(90deg, var(--sc-grout) 2px, transparent 2px);
+  background-size: 2.25rem 2.25rem;
+  background-position: -1px -1px;
+}
+
+/* A band of bigger tiles in two blues, like the pool's waterline. */
+.waterline {
+  height: 1.5rem;
+  background-image: linear-gradient(90deg, var(--sc-navy) 0 50%, var(--sc-pool) 0);
+  background-size: 3rem 100%;
+}
+
+/* The sun disc. Its colour comes from the section that uses it. */
+.sun {
+  border-radius: 999px;
+}
+
+/* ---------- Buttons and links ---------- */
+
+/* The one button: a sign plate with a hard navy drop. */
+.btn {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 2px solid var(--sc-navy);
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  box-shadow: var(--plate-shadow);
+  transition:
+    transform 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+
+.btn[data-tone="sun"] {
+  background: var(--sc-sun);
+  color: var(--sc-on-sun);
+}
+
+.btn[data-tone="navy"] {
+  background: var(--sc-navy);
+  color: var(--sc-chalk);
+  border-color: var(--sc-navy);
+  box-shadow: 0 0.3rem 0 color-mix(in srgb, var(--sc-navy) 45%, transparent);
+}
+
+.btn[data-tone="chalk"] {
+  background: var(--sc-chalk);
+  color: var(--sc-navy);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.45rem 0 var(--sc-navy);
+}
+
+.btn[data-tone="navy"]:hover {
+  box-shadow: 0 0.45rem 0 color-mix(in srgb, var(--sc-navy) 45%, transparent);
+}
+
+.btn:active {
+  transform: translateY(0.2rem);
+  box-shadow: 0 0.1rem 0 var(--sc-navy);
+}
+
+.link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 160ms var(--ease);
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  transition: box-shadow 200ms var(--ease);
+}
+
+.header[data-scrolled="true"] {
+  box-shadow: 0 2px 0 var(--sc-navy);
+}
+
+.navLink {
+  position: relative;
+  font-weight: 600;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.1rem;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--sc-persimmon);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms var(--ease);
+}
+
+.navLink:hover::after {
+  transform: scaleX(1);
+}
+
+.sheet {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease),
+    visibility 0s linear 200ms;
+}
+
+.sheet[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+
+/* ---------- Directory (the hero's wayfinding sign) ---------- */
+
+.plate {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 4.5rem;
+  border: 2px solid var(--sc-navy);
+  border-radius: 0.9rem;
+  padding: 0.85rem 1.1rem;
+  box-shadow: var(--plate-shadow);
+  transition:
+    transform 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+
+a.plate:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.45rem 0 var(--sc-navy);
+}
+
+.plateArrow {
+  transition: transform 160ms var(--ease);
+}
+
+a.plate:hover .plateArrow {
+  transform: translateY(3px);
+}
+
+/* ---------- Club menu ---------- */
+
+.board {
+  break-inside: avoid;
+  border: 2px solid var(--sc-navy);
+  border-radius: 1.25rem;
+  background: var(--sc-chalk);
+  color: var(--sc-navy);
+  box-shadow: 0 0.45rem 0 var(--sc-navy);
+  overflow: hidden;
+}
+
+.boardHead[data-tone="0"] {
+  background: var(--sc-sun);
+  color: var(--sc-on-sun);
+}
+
+.boardHead[data-tone="1"] {
+  background: var(--sc-persimmon);
+  color: var(--sc-on-persimmon);
+}
+
+.boardHead[data-tone="2"] {
+  background: var(--sc-navy);
+  color: var(--sc-chalk);
+}
+
+/* Dotted leader from the service name to its price. */
+.leader {
+  flex: 1 1 1.5rem;
+  min-width: 1.5rem;
+  align-self: end;
+  margin-bottom: 0.4rem;
+  border-bottom: 2px dotted color-mix(in srgb, var(--sc-navy) 45%, transparent);
+}
+
+.chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 2px solid var(--sc-navy);
+  border-radius: 999px;
+  background: var(--sc-chalk);
+  color: var(--sc-navy);
+  padding: 0.4rem 1rem;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  transition: background-color 160ms var(--ease);
+}
+
+.chip:hover {
+  background: var(--sc-sun);
+  color: var(--sc-on-sun);
+}
+
+/* ---------- Depth markers (about facts) ---------- */
+
+.depth {
+  border: 2px solid var(--sc-navy);
+  background: var(--sc-chalk);
+  box-shadow: inset 0 0 0 0.4rem var(--sc-chalk), inset 0 0 0 0.55rem var(--sc-pool);
+}
+
+/* ---------- Postcards ---------- */
+
+.postcard {
+  background: #fff;
+  padding: 0.65rem 0.65rem 0;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--sc-navy) 18%, transparent),
+    0 0.75rem 1.5rem -0.75rem color-mix(in srgb, var(--sc-navy) 45%, transparent);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 220ms var(--ease);
+}
+
+.postcard:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+/* Faded, sunny print. */
+.postcard img {
+  filter: saturate(1.08) contrast(1.02);
+}
+
+.rack {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.rack::-webkit-scrollbar {
+  display: none;
+}
+
+.rack > li {
+  scroll-snap-align: center;
+}
+
+/* A stamp: pool blue with a white perforated edge. */
+.stamp {
+  background: var(--sc-pool);
+  color: var(--sc-on-pool);
+  border: 0.3rem dotted #fff;
+  outline: 2px solid var(--sc-pool);
+  outline-offset: -0.45rem;
+}
+
+/* ---------- FAQs ---------- */
+
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqMark {
+  transition: transform 200ms var(--ease);
+}
+
+.faq[open] .faqMark {
+  transform: rotate(45deg);
+}
+
+/* ---------- Visit ---------- */
+
+.map {
+  border: 2px solid var(--sc-navy);
+  box-shadow: 0 0.45rem 0 var(--sc-navy);
+}
+
+.map iframe {
+  filter: saturate(0.85) hue-rotate(-8deg);
+}
+
+.openSign[data-open="true"] {
+  background: var(--sc-sun);
+  color: var(--sc-on-sun);
+}
+
+.openSign[data-open="false"] {
+  background: var(--sc-chalk);
+  color: var(--sc-navy);
+}
+
+.today {
+  background: var(--sc-persimmon);
+}
+
+/* The shared contact form, dressed for the club. */
+.form input,
+.form textarea {
+  border-radius: 0.75rem;
+  border: 2px solid var(--sc-navy);
+  background: #fff;
+  font-size: 1rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.form input:focus,
+.form textarea:focus {
+  border-color: var(--sc-navy);
+  box-shadow: 0 0 0 3px var(--sc-sun);
+}
+
+.form label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.form button[type="submit"] {
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  border: 2px solid var(--sc-navy);
+  border-radius: 999px;
+  background: var(--sc-sun);
+  color: var(--sc-on-sun);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  box-shadow: var(--plate-shadow);
+}
+
+/* ---------- Close: the sun going down ---------- */
+
+.horizon {
+  background-image: linear-gradient(
+    var(--sc-navy) 0 0.6rem,
+    transparent 0.6rem 1.4rem,
+    var(--sc-navy) 1.4rem 2.6rem,
+    transparent 2.6rem 3.4rem,
+    var(--sc-navy) 3.4rem 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+
+  .postcard,
+  .postcard:hover {
+    transform: rotate(var(--tilt, 0deg));
+  }
+
+  .btn:hover,
+  a.plate:hover {
+    transform: none;
+  }
+}

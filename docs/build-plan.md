@@ -63,6 +63,11 @@ Next in stage 2:
       `/demo/curl-assembly`. A city culture magazine design for curl and
       textured-hair salons, distinct from Atelier, Exhibit and Lido; no schema
       additions. Catalogue row not yet applied
+- [x] Template "Sundown Club" (nails), single-page:
+      `apps/web/src/templates/sundown-club`, demo nail studio "Sundown Club" at
+      `/demo/sundown-club`. A 1960s Palm Springs swim-club design for nail
+      salons and nail art studios, distinct from Lido, Curl Assembly and the
+      rest; no schema additions. Catalogue row not yet applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

@@ -132,6 +132,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "sundown-club",
+    name: "Sundown Club",
+    tagline: "A sunny nail studio site with the charm of a 1960s swim club.",
+    description:
+      "A cheerful one-page site for independent nail salons and nail art studios. It opens like a desert resort: your headline on a big sun-yellow sign under a striped cabana awning, with a directory that points clients to the menu, the crew and today's hours. Services read as a playful club menu with clear prices, your work hangs as a rack of postcards, and booking is one tap away the whole way down.",
+    features: [
+      "Resort-sign opening with a directory to your menu, team and today's hours",
+      "Services and prices as a clear club menu, one board per category",
+      "Your nail work as a rack of postcards, swipeable on phones",
+      "Team, guest reviews, club rules (FAQs), a map and booking one tap away",
+    ],
+    sections: ["hero", "services", "about", "gallery", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",
