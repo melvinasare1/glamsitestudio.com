@@ -67,6 +67,16 @@ export async function saveDetails(input: DetailsInput): Promise<ActionResult> {
     .eq("id", ctx.business.id);
   if (error) return dbError("save details", error);
 
+  // Saving this form, currency picker included, is what ticks off "Check
+  // your currency" on the Overview. Separate update so the details still
+  // save if the column isn't there yet (20261221100000_currency_confirmed).
+  const confirm = await ctx.supabase
+    .from("businesses")
+    .update({ currency_confirmed_at: new Date().toISOString() })
+    .eq("id", ctx.business.id)
+    .is("currency_confirmed_at", null);
+  if (confirm.error) console.error("[details] currency confirmation not saved", confirm.error.message);
+
   revalidatePath("/", "layout");
   return { ok: true };
 }

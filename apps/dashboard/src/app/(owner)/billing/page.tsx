@@ -145,7 +145,7 @@ export default async function BillingPage({ searchParams }: Props) {
                 : "Online booking, appointments, your client list, deposits and payments, discount codes and client referrals are all part of your plan."}
             </p>
             <Link href="/booking" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
-              {session?.business?.bookingMode === "glamsite" ? "Booking settings" : "Set up booking"}
+              {session?.business?.bookingMode === "glamsite" ? "Booking rules" : "Set up booking"}
             </Link>
           </div>
           {billing && hasLegacyBookingAddonCharge(billing) ? (

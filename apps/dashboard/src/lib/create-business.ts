@@ -3,8 +3,17 @@ import { slugProblem, slugify } from "@glamsite/shared/domain";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { randomLaunchTemplateId } from "@glamsite/shared/templates";
 
-/** Where a brand-new business starts. Owners change these in Business details. */
-const NEW_BUSINESS_DEFAULTS = { country: "US", currency: "USD", timezone: "America/New_York" } as const;
+/**
+ * Where a brand-new business starts. Owners change country, currency and
+ * time zone in Business details, and booking under Rules. Every new site
+ * takes bookings through Glam Site booking from the start.
+ */
+const NEW_BUSINESS_DEFAULTS = {
+  country: "US",
+  currency: "USD",
+  timezone: "America/New_York",
+  booking_mode: "glamsite",
+} as const;
 
 function randomSuffix(): string {
   return randomBytes(3).toString("hex");

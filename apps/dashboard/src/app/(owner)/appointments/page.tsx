@@ -9,7 +9,7 @@ import { AppointmentsBoard } from "./appointments-board";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: { week?: string; staff?: string; new?: string } };
+type Props = { searchParams: { week?: string; staff?: string; new?: string; view?: string } };
 
 export default async function AppointmentsPage({ searchParams }: Props) {
   const { business } = await requireBusiness();
@@ -54,7 +54,7 @@ export default async function AppointmentsPage({ searchParams }: Props) {
     <>
       <PageHeader
         title="Appointments"
-        description="Everything booked online or added by you, a week at a time."
+        description="Everything booked online or added by you, a week at a time, as a list or a calendar."
         actions={
           <Link
             href={{ query: { ...searchParams, new: "1" } }}
@@ -83,6 +83,7 @@ export default async function AppointmentsPage({ searchParams }: Props) {
           today={today}
           week={week}
           staffFilter={staffFilter}
+          view={searchParams.view === "calendar" ? "calendar" : "list"}
           appointments={(appointments.data ?? []).map(appointmentFromRow)}
           pending={(pending.data ?? []).map(appointmentFromRow)}
           staff={team}
