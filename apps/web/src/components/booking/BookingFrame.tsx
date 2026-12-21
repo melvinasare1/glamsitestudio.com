@@ -1,8 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- owner logos come from storage at unknown sizes */
-import { Calendar } from "lucide-react";
+import { ArrowLeft, Calendar } from "lucide-react";
 import { sectionText } from "@glamsite/shared/site-content";
 import type { Business } from "@glamsite/shared/types";
 import { brandColors, brandStyle, inkOn } from "@/templates/shared";
+import { logoSources } from "@/templates/logo";
 
 /**
  * The page around booking and "manage your appointment": the salon's own
@@ -36,10 +37,27 @@ export function BookingFrame({
       <header className="border-b border-[#EAE8E5] bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <a href={homeHref} className="flex min-w-0 items-center gap-3">
-            {logo ? <img src={logo} alt="" className="h-9 w-auto max-w-[140px] object-contain" /> : null}
-            <span className="truncate font-[family-name:var(--font-heading)] text-lg">{business?.name ?? "Booking"}</span>
+            {/* The logo stands alone; the name only shows for salons without one. */}
+            {logo ? (
+              <img
+                {...logoSources(logo, 200)}
+                alt={business?.name ?? "Home"}
+                className="h-11 w-auto max-w-[200px] object-contain"
+              />
+            ) : (
+              <span className="truncate font-[family-name:var(--font-heading)] text-lg">{business?.name ?? "Booking"}</span>
+            )}
           </a>
-          <a href={homeHref} className="shrink-0 text-sm text-[#625E5A] underline-offset-4 hover:underline">
+          <a
+            href={homeHref}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand,#1f1a17)] sm:px-5"
+            style={{
+              backgroundColor: "var(--brand, #1f1a17)",
+              borderColor: "var(--brand, #1f1a17)",
+              color: "var(--brand-ink, #ffffff)",
+            }}
+          >
+            <ArrowLeft className="size-4" aria-hidden />
             Back to site
           </a>
         </div>

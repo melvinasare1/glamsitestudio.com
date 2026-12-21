@@ -3,6 +3,8 @@ import { getImageProps } from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { opensInNewTab } from "../shared";
 import styles from "./lido.module.css";
+import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /** Small building blocks every Lido section shares. */
 
@@ -69,18 +71,19 @@ export const quiet = "text-[color-mix(in_srgb,currentColor_72%,transparent)]";
 
 /** The business name in the shop-sign face, or their logo. */
 export function Wordmark({ name, logo, className = "" }: { name: string; logo: string; className?: string }) {
-  if (logo) return <img src={logo} alt={name} className={`h-9 w-auto max-w-[160px] object-contain ${className}`} />;
+  if (logo) return <img {...logoSources(logo, 160)} alt={name} className={`h-9 w-auto max-w-[160px] object-contain ${className}`} />;
   return <span className={`${styles.sign} block truncate pb-1 text-[1.75rem] ${className}`}>{name}</span>;
 }
 
 const UNSPLASH = /^https:\/\/images\.unsplash\.com\//;
-const WIDTHS = [480, 768, 1080, 1440, 1920];
+const WIDTHS = [160, 320, 480, 768, 1080, 1440, 1920];
 
 /**
  * src/srcSet for a photo. Unsplash photos are resized by Unsplash's own CDN;
  * everything else, such as owner uploads, goes through next/image.
  */
-export function photoSources(src: string, sizes: string, priority = false) {
+export function photoSources(src: string, wanted: string, priority = false) {
+  const sizes = capPhoneDensity(wanted);
   if (UNSPLASH.test(src)) {
     const url = new URL(src);
     const at = (width: number) => {

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T19:00:00Z",
+  "title": "Design System: Curl Assembly",
+  "scope": "src/templates/curl-assembly only; not the whole web app.",
+  "extensions": {
+    "colorMeta": {
+      "spot": {
+        "role": "primary",
+        "displayName": "Spot",
+        "canonical": "var(--ca-spot)",
+        "source": "owner primary colour, default #f2462e"
+      },
+      "on-spot": {
+        "role": "primary",
+        "displayName": "Text on Spot",
+        "canonical": "var(--ca-on-spot)",
+        "source": "ink or paper, whichever contrasts more with the spot"
+      },
+      "spot-text": {
+        "role": "primary",
+        "displayName": "Spot Text",
+        "canonical": "var(--ca-spot-text)",
+        "source": "the spot when it reads 3:1 or more on paper, otherwise ink; large or decorative marks only"
+      },
+      "spot-on-ink": {
+        "role": "primary",
+        "displayName": "Spot on Ink",
+        "canonical": "var(--ca-spot-on-ink)",
+        "source": "the spot when it reads 3:1 or more on ink, otherwise paper"
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky Plate",
+        "canonical": "var(--ca-sky)",
+        "source": "owner accent colour, default #9fd6f2"
+      },
+      "on-sky": {
+        "role": "secondary",
+        "displayName": "Text on Sky",
+        "canonical": "var(--ca-on-sky)",
+        "source": "ink or paper by contrast"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141414"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Newsprint",
+        "canonical": "#f1f0ea"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "color-mix(in srgb, currentColor 18%, transparent)"
+      },
+      "footer": {
+        "role": "neutral",
+        "displayName": "Footer",
+        "canonical": "var(--ca-footer)",
+        "source": "owner footer colour, default #141414"
+      }
+    },
+    "typographyMeta": {
+      "nameplate": {
+        "displayName": "Nameplate",
+        "purpose": "The business name on the cover, sized from its length to fill the measure."
+      },
+      "cover-line": {
+        "displayName": "Cover line",
+        "purpose": "The hero headline (the page's h1)."
+      },
+      "department-head": {
+        "displayName": "Department head",
+        "purpose": "Every section heading, uppercase."
+      },
+      "kicker": {
+        "displayName": "Kicker",
+        "purpose": "Department names, page numbers, labels, buttons."
+      },
+      "entry": {
+        "displayName": "Field guide entry",
+        "purpose": "Service names and prices, tabular numerals."
+      },
+      "pull-quote": {
+        "displayName": "Pull quote",
+        "purpose": "The story's opening line and the lead review."
+      },
+      "deck": {
+        "displayName": "Deck",
+        "purpose": "Hero subheadline and section intros, italic."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading copy, Newsreader with optical sizes."
+      }
+    },
+    "shadows": {
+      "button": "4px 4px 0 var(--ca-ink)",
+      "button-hover": "5px 5px 0 var(--ca-ink)",
+      "button-active": "2px 2px 0 var(--ca-ink)",
+      "cover-plate": "spot rectangle offset 10px (16px on lg) behind the cover photo"
+    },
+    "motion": {
+      "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "button": "140ms transform and shadow",
+      "nav-underline": "200ms scaleX",
+      "sheet": "200ms fade + 8px slide",
+      "photo-hover": "600ms scale(1.025), fine pointers only",
+      "reduced-motion": "all transitions and smooth scrolling off"
+    },
+    "breakpoints": {
+      "sm": "640px: landscape cover crop, owner's phone photo below",
+      "md": "768px: running head, 12-column spreads, field guide plates",
+      "lg": "1024px: inline nav, sticky field guide index, two-column letter"
+    }
+  },
+  "components": {
+    "Button": "Square display-caps button with a hard ink shadow; tones spot, ink, paper.",
+    "Header": "Sticky paper bar with name, running head, inline nav (lg) or Contents sheet, and Book.",
+    "Cover": "Folio line, nameplate between double rules, cover photo on a spot plate, cover lines and In this issue contents.",
+    "DepartmentHead": "Kicker and No. NN over a double rule, then the heading.",
+    "Letter": "About: pull quote, drop cap, two columns, photo, In brief facts.",
+    "Feature": "Gallery: rotating spread layouts, numbered photos, grouped captions, on ink.",
+    "FieldGuide": "Services: numbered chapters, dotted leaders, plates, sticky index or strip.",
+    "Contributors": "Team: staggered portraits, role, bio, Book for.",
+    "Letters": "Reviews: lead pull quote, then columns.",
+    "Qa": "FAQs on the sky plate with native details.",
+    "Listings": "Where / When / Reach us, greyscale map, Write to us form.",
+    "BackPage": "Booking close on the spot ground.",
+    "Colophon": "Footer with contents, field guide, find us, small print."
+  },
+  "narrative": "A neighbourhood curl studio presented like a lively Chicago culture magazine: newsprint, black ink, one spot colour and one tint plate, a nameplate cover with contents, numbered departments with a running head, and prices as a field guide that reads well on a phone."
+}

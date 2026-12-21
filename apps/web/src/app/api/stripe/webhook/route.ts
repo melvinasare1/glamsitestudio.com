@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { confirmLaunchFromSession } from "@glamsite/shared/billing-sync";
+import { addCreditsFromSession, isCreditsCheckout } from "@glamsite/shared/credits-sync";
+import { isTemplateCheckout, recordTemplatePurchase } from "@glamsite/shared/template-purchases-sync";
 import { formatDayLong, safeTimeZone, zonedParts } from "@glamsite/shared/booking";
 import {
   disputeOpenedEmail,
@@ -17,12 +19,13 @@ import { confirmBookingPayment } from "@/lib/booking";
 import { confirmOrderPayment } from "@/lib/shop";
 
 /**
- * Sign-up (apps/dashboard/src/app/signup/actions.ts) creates the business
+ * Sign-up (apps/dashboard/src/lib/sign-in-code.ts) creates the business
  * directly, with no payment involved. The Checkout flows that land here for
  * a business are "launch" — the $1 first month of hosting that
  * makes a draft site public (apps/dashboard/src/app/(owner)/billing/actions.ts
  * startLaunchCheckout) — the booking-deposit flow, and the shop checkout
- * flow below. Keeps subscription_status in sync afterwards.
+ * flow below, plus AI look credit top-ups (packages/shared/src/credits-sync.ts).
+ * Keeps subscription_status in sync afterwards.
  */
 export async function POST(request: NextRequest) {
   const signature = request.headers.get("stripe-signature");
@@ -62,7 +65,14 @@ export async function POST(request: NextRequest) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        if (session.metadata?.appointmentId) {
+        if (isCreditsCheckout(session)) {
+          // Checked first: a credits top-up must never reach the launch
+          // branch below, which also keys off a business id.
+          await addCreditsFromSession(session);
+        } else if (isTemplateCheckout(session)) {
+          // A premium template purchase; also checked before the launch branch.
+          await recordTemplatePurchase(session);
+        } else if (session.metadata?.appointmentId) {
           await confirmBookingPayment(session);
         } else if (session.metadata?.orderId) {
           await confirmOrderPayment(session);

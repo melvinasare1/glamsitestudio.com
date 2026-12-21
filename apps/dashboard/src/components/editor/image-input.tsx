@@ -6,6 +6,7 @@ import { ImageIcon, Loader2Icon, Trash2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@glamsite/shared/supabase/client";
 import { IMAGE_ACCEPT, uploadSiteImage } from "@/lib/media";
+import { previewSources } from "@/lib/image-sources";
 import { cn } from "@/lib/utils";
 
 /** Upload one image to the business's media folder; stores its public URL. */
@@ -52,7 +53,7 @@ export function ImageInput({
         )}
       >
         {value ? (
-          <img src={value} alt="" className="h-full w-full object-cover" />
+          <img {...previewSources(value, 448)} alt="" className="h-full w-full object-cover" />
         ) : (
           <ImageIcon className="size-6 text-muted-foreground" aria-hidden />
         )}

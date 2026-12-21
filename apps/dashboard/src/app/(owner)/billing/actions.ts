@@ -16,7 +16,16 @@ import {
   type CancelReason,
 } from "@glamsite/shared/billing";
 import { confirmLaunchFromSession } from "@glamsite/shared/billing-sync";
+import {
+  AI_CREDIT_MIN_TOP_UP_CENTS,
+  AI_CREDITS_CHECKOUT_KIND,
+  isValidTopUpCents,
+  looksAffordable,
+  usesAiCredits,
+} from "@glamsite/shared/credits";
+import { addCreditsFromSession } from "@glamsite/shared/credits-sync";
 import { cancellationFeedbackStaffEmail, sendEmail } from "@glamsite/shared/email";
+import { formatMoney } from "@glamsite/shared/format";
 import { billingFromRow } from "@glamsite/shared/mappers";
 import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { getDashboardUrl } from "@glamsite/shared/supabase/env";
@@ -618,4 +627,64 @@ async function recordCancelFlow(
       outcome: outcomeText,
     }),
   }).catch((error) => console.error("[billing] cancellation email failed", error));
+}
+
+/**
+ * "Buy credits": a one-off Stripe Checkout payment on the Glam Site Studios
+ * account (our revenue, rule 9), not the salon's connected account. The
+ * webhook adds the credit (addCreditsFromSession); the billing page also
+ * confirms it on return in case the webhook is slower than the redirect.
+ */
+export async function startCreditsCheckout(amountCents: number): Promise<PortalResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  if (!usesAiCredits(ctx.business.templateId)) return { ok: false, error: "AI looks aren't part of your template." };
+  if (!isValidTopUpCents(amountCents)) {
+    return { ok: false, error: `Top-ups start at ${formatMoney(AI_CREDIT_MIN_TOP_UP_CENTS, "USD")}.` };
+  }
+
+  const { data: billingRow } = await ctx.supabase
+    .from("business_billing")
+    .select("stripe_customer_id")
+    .eq("business_id", ctx.business.id)
+    .maybeSingle();
+  const customerId = (billingRow?.stripe_customer_id as string | null) ?? null;
+
+  try {
+    const session = await getStripe().checkout.sessions.create({
+      mode: "payment",
+      ...(customerId ? { customer: customerId } : ctx.business.email ? { customer_email: ctx.business.email } : {}),
+      line_items: [
+        {
+          price_data: {
+            currency: "usd",
+            product_data: { name: `AI look credits (${looksAffordable(amountCents)} looks)` },
+            unit_amount: amountCents,
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: `${getDashboardUrl()}/ai-credits?credits=added&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${getDashboardUrl()}/ai-credits?credits=cancelled`,
+      metadata: { kind: AI_CREDITS_CHECKOUT_KIND, creditBusinessId: ctx.business.id, amountCents: String(amountCents) },
+    });
+    if (!session.url) return { ok: false, error: "Couldn't start checkout. Try again." };
+    return { ok: true, url: session.url };
+  } catch (error) {
+    console.error("[billing] credits checkout failed", error);
+    return { ok: false, error: "Couldn't start checkout. Try again." };
+  }
+}
+
+/** Called by the AI credits page right after the "Buy credits" redirect. Idempotent. */
+export async function confirmCreditsIfNeeded(sessionId: string): Promise<void> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return;
+  try {
+    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    if (session.metadata?.creditBusinessId !== ctx.business.id) return; // not this business's session
+    await addCreditsFromSession(session);
+  } catch (error) {
+    console.error("[dashboard] confirm credits from session failed", error);
+  }
 }

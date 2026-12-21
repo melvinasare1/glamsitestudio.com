@@ -1,3 +1,141 @@
+## Staging and production · `20261220200000_sundown_club_template`
+
+**What:** additive. Adds the Sundown Club template to `public.templates`
+(`sundown-club`, position 9) so owners can pick it. Existing template rows and
+business content are unchanged.
+
+**File:** `supabase/migrations/20261220200000_sundown_club_template.sql` (sha256 `e6c0edf6…29dcb54f`).
+**Undo:** `supabase/rollbacks/20261220200000_sundown_club_template.down.sql`.
+**Order:** after `20261220190000_curl_assembly_template`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | No `sundown-club` row | No `sundown-club` row |
+| Applied | 20–21 Dec 2026, by Claude through the Supabase connection, asked for by the owner | 21 Dec 2026 ~04:05 UTC, by Claude through the Supabase connection, asked for by the owner |
+| Verified | `sundown-club` row present at position 9 | Same check passes |
+
+## Staging and production · `20261220190000_curl_assembly_template`
+
+**What:** adds the `curl-assembly` row to `public.templates` (position 8),
+allowing businesses to select the Curl Assembly (magazine-style one-page curl
+salon) template. Additive; no existing rows or business content are changed.
+
+**File:** `supabase/migrations/20261220190000_curl_assembly_template.sql`
+(sha256 `4b502bfd…7b05da5`, as merged in #67).
+**Undo:** `supabase/rollbacks/20261220190000_curl_assembly_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; 8 templates (luxe … lido, positions 0–7); history ended at `template_purchases` | Same eight templates; same history end |
+| Applied | 20 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 20 Dec 2026 21:56 UTC, history version `20261220215633`, same way, after staging verified |
+| Verified | `curl-assembly` present at position 8, `is_active` true, 9 templates | Same checks |
+
+Note: on 21 Dec ~04:01 UTC the same insert was run again on both projects (a no-op thanks to `on conflict do nothing`), so each history has a second entry named `curl_assembly_template`.
+
+## Staging and production · `20261220100000_template_purchases`
+
+**What:** additive. New table `public.template_purchases` (one row per
+premium template a business has bought: template, amount, currency, unique
+Stripe Checkout Session id; unique per business and template). Owners read
+their own; only the service role writes.
+
+**File:** `supabase/migrations/20261220100000_template_purchases.sql`
+(sha256 `34617840…2efa949f`).
+**Undo:** `supabase/rollbacks/20261220100000_template_purchases.down.sql`.
+`npm run test:db` checks the round trip.
+**Order:** after `20261219140000_spin_jobs`; apply before the code ships
+(the templates pages read it).
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | History ends at `spin_jobs` | History ends at `spin_jobs` |
+| Applied | 20 Dec 2026 ~09:29 UTC, by Claude through the Supabase connection, approved by the owner | 20 Dec 2026 ~09:30 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Table present; RLS on, one policy; anon can't read; owners can read but not insert; `hair-studio` row exists in `templates` | Same checks pass |
+
+## Staging and production · `20261219140000_spin_jobs`
+
+**What:** additive. `public.look_jobs` gains `kind` ('look' or 'spin',
+default 'look', so existing rows are looks), `video_operation` (jsonb),
+`video_url` and `frames` (text[], at most 72). The check "a ready job has
+its picture" becomes `look_jobs_ready_has_result`: a look needs `look_url`,
+a spin needs at least one frame. Policies and grants are unchanged.
+
+**File:** `supabase/migrations/20261219140000_spin_jobs.sql`
+(sha256 `667a73fa…6e910b646`).
+**Undo:** `supabase/rollbacks/20261219140000_spin_jobs.down.sql` (deletes
+spin jobs; their ledger entries stay). `npm run test:db` checks the round trip.
+**Order:** after `20261219120000_look_jobs`; apply before the code ships.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | History ends at `look_jobs` | History ends at `look_jobs` |
+| Applied | 20 Dec 2026 ~09:16 UTC, by Claude through the Supabase connection, approved by the owner | 20 Dec 2026 ~09:17 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Four new columns present; `look_jobs_check` replaced by `look_jobs_ready_has_result`; RLS on, one policy; anon can't read, owners can't update; existing rows are all `kind = 'look'` | Same checks pass |
+
+## Staging and production · `20261219120000_look_jobs`
+
+**What:** additive. New table `public.look_jobs` ("Create look" jobs: the
+source photo, the cut-out, the status and the model used). Owners read their
+own; only the service role writes. Two partial unique indexes on
+`ai_credit_entries.look_job_id` so a job is charged once and refunded at
+most once.
+
+**File:** `supabase/migrations/20261219120000_look_jobs.sql`
+(sha256 `b4c0f676…311f4817`).
+**Undo:** `supabase/rollbacks/20261219120000_look_jobs.down.sql`.
+`npm run test:db` checks the round trip.
+**Order:** after `20261219100000_ai_credits`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | History ended at `ai_credits` | History ended at `ai_credits` |
+| Applied | 19 Dec 2026 ~21:40 UTC, by Claude through the Supabase connection, approved by the owner | 19 Dec 2026 ~21:42 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Table has RLS and one owner-read policy; anon can't read, owners can't insert | Same checks pass |
+
+## Staging and production · `20261219100000_ai_credits`
+
+**What:** additive. New table `public.ai_credit_entries`, a ledger of AI
+look credits per business (welcome, top_up, look_charge, look_refund; the
+balance is the sum). Owners can read their own rows; only the service role
+writes. Two service-role functions: `grant_ai_welcome_credit` (once per
+business, enforced by a partial unique index) and `charge_ai_credits`
+(locks per business, refuses a charge above the balance). A top-up's
+Stripe Checkout Session id is unique, so the webhook and the billing page
+can both record it safely.
+
+**File:** `supabase/migrations/20261219100000_ai_credits.sql`
+(sha256 `8b9ce86e…794c3374`).
+**Undo:** `supabase/rollbacks/20261219100000_ai_credits.down.sql`.
+`npm run test:db` checks the round trip.
+**Order:** apply before the code that reads it ships; the billing page
+shows the panel only for Hair Studio sites.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | History ended at `booking_whatsapp_payments` | History ended at `booking_whatsapp_payments` |
+| Applied | 19 Dec 2026 ~21:40 UTC, by Claude through the Supabase connection, approved by the owner | 19 Dec 2026 ~21:42 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Table has RLS and one owner-read policy; anon can't read, owners can't insert; owners can't call the credit functions | Same checks pass |
+
+## Staging and production · `20261215100000_booking_whatsapp_payments`
+
+**What:** additive. New nullable column
+`public.booking_settings.whatsapp_payment_number` (digits-only international
+number, checked against `^[1-9][0-9]{7,14}$`). When set, and a deposit is
+due but Stripe can't take it, the booking flow ends with a "Pay on WhatsApp"
+button. Nothing reads it until the app code ships, and the app reads
+booking settings with `select *`, so order doesn't matter.
+
+**File:** `supabase/migrations/20261215100000_booking_whatsapp_payments.sql`
+(sha256 `f30e35c5…e8d2a7df`).
+**Undo:** `supabase/rollbacks/20261215100000_booking_whatsapp_payments.down.sql`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | History ended at `business_status_enum` | History ended at `business_status_enum` |
+| Applied | 15 Dec 2026, by Claude through the Supabase connection | 15 Dec 2026 16:51 UTC, by Claude through the Supabase connection, approved by the owner |
+| Verified | Column present, `text`, nullable | Column present; Q90s Beauty & Spa set to `233542935941` (its only row) |
+
 ## Staging and production · `20261207160000_business_status_enum`
 
 **What:** convenience. `public.businesses.status` changes from `text` plus
@@ -73,7 +211,7 @@ old code's `select("*")` breaks public sites and the dashboard once applied.
 | Applied | 7 Dec 2026 09:32 UTC, history version `20261207093230`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
 | Verified | `anon` and `authenticated` lack SELECT on `preview_token`; `anon` still sees the 1 live business, 25 services and 1 staff; `select preview_token` as `anon` is denied; security advisor unchanged (only the intended no-policy notes and leaked-password warning) | |
 
-## Staging only · `20261207100000_billing_interval_and_cancellation`
+## Applied · `20261207100000_billing_interval_and_cancellation`
 
 **What:** yearly billing and the cancel flow. Adds `billing_interval`
 (default `'month'`), `cancel_at_period_end` (default false) and
@@ -87,9 +225,9 @@ Revert the application code first.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Columns and table absent; 1 `business_billing` row; history ended at `20261201230000_lido_template` | Not applied. Apply after the branch is tested against Stripe test mode on staging and merged |
-| Applied | 7 Dec 2026 08:23 UTC, history version `20261207082301`, by Claude through the Supabase connection, from the repo file as-is | |
-| Verified | 3 new columns present and readable by `authenticated`; `cancellation_feedback` exists; security advisor shows only the intended "RLS on, no policy" note for it, `leads` and `rate_limits` | |
+| Before | Columns and table absent; 1 `business_billing` row; history ended at `20261201230000_lido_template` | Columns and table absent; 0 businesses, 0 `business_billing` rows; history ended at `20261201230000_lido_template` |
+| Applied | 7 Dec 2026 08:23 UTC, history version `20261207082301`, by Claude through the Supabase connection, from the repo file as-is | 7 Dec 2026 08:25 UTC, history version `20261207082539`, same way, at the owner's go-ahead after PR #35 merged (before Stripe testing) |
+| Verified | 3 new columns present and readable by `authenticated`; `cancellation_feedback` exists; security advisor shows only the intended "RLS on, no policy" note for it, `leads` and `rate_limits` | Same checks |
 
 ## Applied · `20261201230000_lido_template`
 

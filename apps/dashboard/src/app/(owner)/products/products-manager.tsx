@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- public storage URLs at unknown sizes */
 import { useState } from "react";
+import { previewSources } from "@/lib/image-sources";
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { Product } from "@glamsite/shared/types";
@@ -16,6 +17,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { centsToInput } from "@/lib/order";
 import { useAction } from "@/lib/use-action";
 import { deleteProduct, moveProduct, saveProduct, type ProductInput } from "./actions";
+import { usesAiCredits } from "@glamsite/shared/credits";
+import type { OpenSpin } from "@glamsite/shared/looks";
+import { CreateLookField } from "./create-look-field";
+import { CreateSpinField } from "./create-spin-field";
 import { SpinVideoInput } from "./spin-video-input";
 
 const MAX_DETAILS = 12;
@@ -40,13 +45,18 @@ export function ProductsManager({
   businessId,
   products,
   currency,
+  templateId,
+  openSpins = {},
 }: {
   businessId: string;
   products: Product[];
   currency: string;
+  templateId: string;
+  openSpins?: Record<string, OpenSpin>;
 }) {
   const { pending, run } = useAction();
   const [draft, setDraft] = useState<ProductInput | null>(null);
+  const looksEnabled = usesAiCredits(templateId);
   const sorted = [...products].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
   const set = <K extends keyof ProductInput>(key: K, value: ProductInput[K]) =>
     setDraft((prev) => (prev ? { ...prev, [key]: value } : prev));
@@ -77,7 +87,7 @@ export function ProductsManager({
             {sorted.map((product, index) => (
               <li key={product.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 {product.thumbnailUrl ? (
-                  <img src={product.thumbnailUrl} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
+                  <img {...previewSources(product.thumbnailUrl, 48)} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
                 ) : null}
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{product.name}</p>
@@ -145,6 +155,18 @@ export function ProductsManager({
                 <Field label="Photo" description="Shown as the product thumbnail. For wigs, a PNG with the background removed looks best on Hair Studio. On iPhone, long-press the subject in Photos to lift it out.">
                   <ImageInput businessId={businessId} value={draft.thumbnailUrl} aspect="square" onChange={(url) => set("thumbnailUrl", url)} />
                 </Field>
+                {looksEnabled && draft.id ? (
+                  <Field
+                    label="Model look"
+                    description="We put the wig on a model and remove the background, ready for your Hair Studio line-up."
+                  >
+                    <CreateLookField
+                      productId={draft.id}
+                      hasSavedPhoto={Boolean(products.find((product) => product.id === draft.id)?.thumbnailUrl)}
+                      onApproved={(url) => set("thumbnailUrl", url)}
+                    />
+                  </Field>
+                ) : null}
                 <Field id="prd-name" label="Name">
                   <Input id="prd-name" required maxLength={120} value={draft.name} placeholder="e.g. Bob wig" onChange={(event) => set("name", event.target.value)} />
                 </Field>
@@ -163,6 +185,21 @@ export function ProductsManager({
                 >
                   <SpinVideoInput businessId={businessId} value={draft.spinFrames} onChange={(frames) => set("spinFrames", frames)} disabled={pending} />
                 </Field>
+                {looksEnabled && draft.id ? (
+                  <Field
+                    label="AI 360° spin"
+                    description="No video? We film a camera circling the model in your look, then cut out 36 frames for a smooth spin."
+                  >
+                    <CreateSpinField
+                      key={draft.id}
+                      businessId={businessId}
+                      productId={draft.id}
+                      hasSavedPhoto={Boolean(products.find((product) => product.id === draft.id)?.thumbnailUrl)}
+                      open={openSpins[draft.id]}
+                      onApproved={(frames) => set("spinFrames", frames)}
+                    />
+                  </Field>
+                ) : null}
                 <Field label="Details" description="Optional specs shown with the product, e.g. Length: 24 inches.">
                   <div className="grid gap-2">
                     {draft.details.map((row, index) => (

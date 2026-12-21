@@ -13,6 +13,8 @@ import { luxeSans, luxeSerif } from "./fonts";
 import { MobileMenu } from "./MobileMenu";
 import { PriceList, type PriceGroup } from "./PriceList";
 import { Rail } from "./Rail";
+import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /**
  * Luxe (template 1, hair), single-page size. Premium and warm: espresso,
@@ -70,7 +72,7 @@ function OutlineButton({ href, children }: { href: string; children: React.React
 
 /** "Luxe Hair Studio" → LUXE over HAIR STUDIO, like the Luxe wordmark. */
 function Wordmark({ name, logo }: { name: string; logo: string }) {
-  if (logo) return <img src={logo} alt={name} className="h-11 w-auto" />;
+  if (logo) return <img {...logoSources(logo, 320)} alt={name} className="h-11 w-auto" />;
   const [first, ...rest] = name.trim().split(/\s+/);
   return (
     <span className="flex flex-col leading-none">
@@ -277,7 +279,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
                     src={aboutImage}
                     alt=""
                     fill
-                    sizes="(min-width: 768px) 50vw, 100vw"
+                    sizes={capPhoneDensity("(min-width: 768px) 50vw, 100vw")}
                     className="object-cover"
                   />
                 </div>
@@ -324,7 +326,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
                             src={person.photoUrl}
                             alt={person.name}
                             fill
-                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 78vw"
+                            sizes={capPhoneDensity("(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 78vw")}
                             className="object-cover"
                           />
                         </div>
@@ -368,7 +370,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
                           src={item.image}
                           alt={item.caption || ""}
                           fill
-                          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 70vw"
+                          sizes={capPhoneDensity("(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 70vw")}
                           className="object-cover"
                         />
                       </div>
@@ -529,7 +531,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
           <section className="relative isolate overflow-hidden bg-[var(--lx-dark)] text-[var(--lx-dark-ink)]">
             {heroImage ? (
               <>
-                <Image src={heroImage} alt="" fill sizes="100vw" className="-z-10 object-cover object-[72%_30%]" />
+                <Image src={heroImage} alt="" fill sizes={capPhoneDensity("100vw")} className="-z-10 object-cover object-[72%_30%]" />
                 <div aria-hidden className="absolute inset-0 -z-10 bg-[rgba(18,12,8,0.78)]" />
               </>
             ) : null}
@@ -546,7 +548,10 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
 
       <footer className="border-t border-white/10 bg-[var(--lx-dark)] text-[var(--lx-dark-ink)]">
         <div className={`${container} grid gap-8 py-12 md:grid-cols-[auto_1fr_auto] md:items-center`}>
-          <Wordmark name={business.name} logo={sectionText(content, "brand", "logo")} />
+          <Wordmark
+            name={business.name}
+            logo={sectionText(content, "brand", "footerLogo") || sectionText(content, "brand", "logo")}
+          />
           {nav.length ? (
             <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-2 text-sm md:justify-center">
               {nav.map((link) => (

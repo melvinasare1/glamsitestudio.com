@@ -1,10 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { demoSiteData, seedableContent } from "@glamsite/shared/demo";
+import { demoSiteData } from "@glamsite/shared/demo";
 import { isSectionKey, parseSectionValues } from "@glamsite/shared/site-content";
-import { isLaunchTemplateId, isTemplateId } from "@glamsite/shared/templates";
+import { canUseTemplate } from "@glamsite/shared/template-purchases";
+import { getTemplate, isDashboardTemplateId, isTemplateId } from "@glamsite/shared/templates";
+import { getDashboardUrl } from "@glamsite/shared/supabase/env";
+import { getStripe } from "@glamsite/shared/stripe";
+import { recordTemplatePurchase } from "@glamsite/shared/template-purchases-sync";
+import { TEMPLATE_CHECKOUT_KIND } from "@glamsite/shared/template-purchases";
 import { dbError, fail, ownerContext, type ActionResult, type ServerClient } from "@/lib/business";
+import { ownedTemplateIds } from "@/lib/template-purchases";
 
 /** Save one section of the site content. Other sections are left exactly as stored. */
 export async function saveSection(sectionKey: string, values: unknown): Promise<ActionResult> {
@@ -37,19 +43,15 @@ async function isUntouched(supabase: ServerClient, businessId: string, content: 
 }
 
 /**
- * Populates a blank site from a template's demo: content copy, example
- * services/categories, staff and opening hours, so picking a template gives
- * an owner a fully-populated starting point to edit instead of a blank one.
+ * Populates a blank site from a template's demo: example services/categories,
+ * staff and opening hours, so picking a template gives an owner a
+ * fully-populated starting point to edit instead of a blank one. Content is
+ * not copied: a site shows its template's demo content until the owner saves
+ * their own (withTemplate), so it keeps matching whichever template is picked.
  * Only ever called once isUntouched() has confirmed there's nothing to lose.
  */
 async function seedFromTemplate(supabase: ServerClient, businessId: string, templateId: string): Promise<void> {
   const demo = demoSiteData(templateId);
-
-  const { error: contentError } = await supabase
-    .from("businesses")
-    .update({ content: seedableContent(templateId) })
-    .eq("id", businessId);
-  if (contentError) console.error("[dashboard] seed content failed", businessId, contentError);
 
   const categoryIdByDemoId = new Map<string, string>();
   for (const category of demo.categories) {
@@ -115,12 +117,27 @@ export async function saveTemplate(templateId: string): Promise<SaveTemplateResu
   if (!isTemplateId(templateId)) return { ok: false, error: "Unknown template." };
   const ctx = await ownerContext();
   if (!ctx.ok) return ctx;
-  // Only the launch templates are on offer; a site already on an older one
-  // keeps it but can't switch to another retired one.
-  if (!isLaunchTemplateId(templateId) && templateId !== ctx.business.templateId) {
+  // Only the dashboard's templates are on offer; a site already on an older
+  // one keeps it but can't switch to another retired one.
+  if (!isDashboardTemplateId(templateId) && templateId !== ctx.business.templateId) {
     return { ok: false, error: "That template isn't available." };
   }
+  const owned = await ownedTemplateIds(ctx.supabase, ctx.business.id);
+  const priceCents = getTemplate(templateId).priceCents;
+  if (!canUseTemplate({ templateId, priceCents, currentTemplateId: ctx.business.templateId, ownedTemplateIds: owned })) {
+    return { ok: false, error: `${getTemplate(templateId).name} is a premium template. Buy it first to use it.` };
+  }
+  return switchTemplate(ctx, templateId);
+}
 
+/**
+ * Puts the site on a template the caller has checked it may use. Not
+ * exported: everything exported from this file is callable from the browser.
+ */
+async function switchTemplate(
+  ctx: { supabase: ServerClient; business: { id: string; content: object } },
+  templateId: string,
+): Promise<SaveTemplateResult> {
   const { error } = await ctx.supabase
     .from("businesses")
     .update({ template_id: templateId })
@@ -135,4 +152,70 @@ export async function saveTemplate(templateId: string): Promise<SaveTemplateResu
 
   revalidatePath("/", "layout");
   return { ok: true, seeded };
+}
+
+export type TemplateCheckoutResult = { ok: true; url: string } | { ok: false; error: string };
+
+/** "Buy template": a one-off Stripe Checkout on our own account for a premium template. */
+export async function startTemplateCheckout(templateId: string): Promise<TemplateCheckoutResult> {
+  if (!isTemplateId(templateId) || !isDashboardTemplateId(templateId)) return { ok: false, error: "Unknown template." };
+  const template = getTemplate(templateId);
+  if (template.priceCents <= 0) return { ok: false, error: "That template is free." };
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  const owned = await ownedTemplateIds(ctx.supabase, ctx.business.id);
+  if (owned.includes(templateId)) return { ok: false, error: "You already own this template." };
+
+  const { data: billingRow } = await ctx.supabase
+    .from("business_billing")
+    .select("stripe_customer_id")
+    .eq("business_id", ctx.business.id)
+    .maybeSingle();
+  const customerId = (billingRow?.stripe_customer_id as string | null) ?? null;
+
+  try {
+    const session = await getStripe().checkout.sessions.create({
+      mode: "payment",
+      ...(customerId ? { customer: customerId } : ctx.business.email ? { customer_email: ctx.business.email } : {}),
+      line_items: [
+        {
+          price_data: {
+            currency: "usd",
+            product_data: { name: `${template.name} template` },
+            unit_amount: template.priceCents,
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: `${getDashboardUrl()}/templates/${templateId}?purchase=done&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${getDashboardUrl()}/templates/${templateId}?purchase=cancelled`,
+      metadata: { kind: TEMPLATE_CHECKOUT_KIND, templateBusinessId: ctx.business.id, templateId },
+    });
+    if (!session.url) return { ok: false, error: "Couldn't start checkout. Try again." };
+    return { ok: true, url: session.url };
+  } catch (error) {
+    console.error("[dashboard] template checkout failed", error);
+    return { ok: false, error: "Couldn't start checkout. Try again." };
+  }
+}
+
+/**
+ * Called by the template page right after a purchase redirect: records the
+ * purchase from Stripe (in case the webhook hasn't run yet) and switches the
+ * site to the template. Idempotent.
+ */
+export async function completeTemplatePurchase(sessionId: string): Promise<SaveTemplateResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+  try {
+    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    if (session.metadata?.templateBusinessId !== ctx.business.id) return { ok: false, error: "That purchase isn't for this site." };
+    const recorded = await recordTemplatePurchase(session);
+    if (!recorded) return { ok: false, error: "We haven't received the payment yet. Refresh in a minute." };
+    if (ctx.business.templateId === recorded.templateId) return { ok: true, seeded: false };
+    return switchTemplate(ctx, recorded.templateId);
+  } catch (error) {
+    console.error("[dashboard] complete template purchase failed", error);
+    return { ok: false, error: "Couldn't confirm the purchase. Refresh in a minute." };
+  }
 }

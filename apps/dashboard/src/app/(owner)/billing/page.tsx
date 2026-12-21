@@ -7,6 +7,7 @@ import {
   hasLegacyBookingAddonCharge,
   intervalSuffix,
 } from "@glamsite/shared/billing";
+import { usesAiCredits } from "@glamsite/shared/credits";
 import { formatMoney } from "@glamsite/shared/format";
 import { PageBody, PageHeader, Panel } from "@/components/page";
 import { getDashboardSession } from "@/lib/business";
@@ -127,6 +128,14 @@ export default async function BillingPage({ searchParams }: Props) {
             </div>
           ) : null}
         </Panel>
+
+        {session?.business && usesAiCredits(session.business.templateId) ? (
+          <Panel title="AI credits" description="For AI looks and 360° spins of your products.">
+            <Link href="/ai-credits" className="text-sm font-medium underline underline-offset-4">
+              See your balance, history and top-ups
+            </Link>
+          </Panel>
+        ) : null}
 
         <Panel title="Online booking" description="Included in every plan. No add-on to buy.">
           <div className="flex flex-wrap items-center justify-between gap-4">

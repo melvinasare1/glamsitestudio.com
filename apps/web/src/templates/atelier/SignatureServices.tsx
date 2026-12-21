@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Photo, container, h2, label } from "./parts";
 import styles from "./atelier.module.css";
+import { capPhoneDensity } from "../media";
 
 export type Signature = {
   id: string;
@@ -101,7 +102,7 @@ export function SignatureServices({ items, heading }: { items: Signature[]; head
                     <Photo
                       src={item.image}
                       alt={active === index ? item.name : ""}
-                      sizes="(min-width: 1360px) 520px, 38vw"
+                      sizes={capPhoneDensity("(min-width: 1360px) 520px, 38vw")}
                     />
                   </div>
                 ))}

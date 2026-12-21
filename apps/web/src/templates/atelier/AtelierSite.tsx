@@ -85,6 +85,8 @@ function shade(bg: string) {
 }
 
 export function AtelierSite({ data, demo = false }: { data: SiteData; demo?: boolean }) {
+  // Labels the demo's invented reviews and facts, in the demo and on sites still showing them.
+  const sample = (key: "reviews" | "about") => demo || Boolean(data.samples?.includes(key));
   const { business, categories, services, staff, hours } = data;
   const content = business.content;
   const shown = new Set(visibleSections(business.templateId, content));
@@ -302,7 +304,7 @@ export function AtelierSite({ data, demo = false }: { data: SiteData; demo?: boo
           />
         ) : null}
 
-        <FactsBand facts={facts} demo={demo} />
+        <FactsBand facts={facts} demo={sample("about")} />
 
         {showSignature ? <SignatureServices items={signature} heading="What we're known for" /> : null}
 
@@ -343,7 +345,7 @@ export function AtelierSite({ data, demo = false }: { data: SiteData; demo?: boo
         ) : null}
 
         {showReviews ? (
-          <Reviews heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={demo} />
+          <Reviews heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={sample("reviews")} />
         ) : null}
 
         {showFaqs ? <Faq heading={text("faqs", "heading", "Good to know")} items={faqs} /> : null}
@@ -391,7 +393,7 @@ export function AtelierSite({ data, demo = false }: { data: SiteData; demo?: boo
 
       <Footer
         name={business.name}
-        logo={text("brand", "logo")}
+        logo={text("brand", "footerLogo") || text("brand", "logo")}
         statement={text("seo", "description") || text("hero", "subheadline")}
         links={nav}
         categories={

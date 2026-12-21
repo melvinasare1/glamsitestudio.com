@@ -114,6 +114,13 @@ export const SITE_SECTIONS: SectionDefinition[] = [
         description: "Shown in the header. Leave empty to show your business name instead.",
       },
       {
+        key: "footerLogo",
+        label: "Footer logo",
+        type: "image",
+        description:
+          "A version of your logo for the footer, such as a white one for a dark footer. Leave empty and the footer keeps its usual look.",
+      },
+      {
         key: "primaryColor",
         label: "Main colour",
         type: "color",

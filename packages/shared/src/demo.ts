@@ -3,7 +3,8 @@
  * that a salon owner can picture their own site, never tied to a database row.
  */
 import { DEMO_SLUG } from "./domain";
-import { parseSiteContent, type SiteContent } from "./site-content";
+import type { SiteContent } from "./site-content";
+import { fillFromTemplate, templateContent } from "./template-images";
 import { getTemplate } from "./templates";
 import type { Business, OpeningHours, Product, ProductDetail, Service, ServiceCategory, SiteData, StaffMember, Weekday } from "./types";
 
@@ -465,16 +466,16 @@ function hairStudioDemo(): SiteData {
     seo: { description: "Wigs to see on before you buy, from Crown & Co, London." },
   };
   // Demo photos: AI-generated pictures of fictional women, cut out of their
-  // background (apps/web/scripts/prepare-look-photos.swift). Each wig has a
+  // background (apps/web/scripts/prepare-look-photos.py). Each wig has a
   // portrait for the ring and 8 turnaround frames for its 360° spin.
   // docs/hair-studio-demo-photos.md has the prompts.
   const dir = "/templates/hair-studio";
-  const spin = (slug: string) => Array.from({ length: 8 }, (_, i) => `${dir}/${slug}/spin-${i}.png`);
+  const spin = (slug: string) => Array.from({ length: 8 }, (_, i) => `${dir}/${slug}/spin-${i}.webp`);
   const specs = (...rows: [string, string][]) => rows.map(([label, value]) => ({ label, value }));
   const wig = (id: string, name: string, priceCents: number, position: number, slug: string, description: string, details: ProductDetail[]) =>
     product(id, name, priceCents, position, {
       category: "Wigs",
-      thumbnailUrl: `${dir}/${slug}/look.png`,
+      thumbnailUrl: `${dir}/${slug}/look.webp`,
       spinFrames: spin(slug),
       description,
       details,
@@ -491,9 +492,9 @@ function hairStudioDemo(): SiteData {
       wig("hs3", "Honey pixie", 9900, 2, "pixie", "Cropped and textured with a side-swept fringe.", specs(["Length", "4 inches"], ["Texture", "Textured pixie"], ["Colour", "Honey blonde"], ["Lace", "Closure 4×4"], ["Cap size", "Medium, adjustable"])),
       wig("hs4", "Kinky afro", 14900, 3, "afro", "Full, rounded volume in natural 4C texture.", specs(["Length", "12 inches"], ["Texture", "4C kinky curly"], ["Lace", "Glueless 5×5"], ["Density", "250%"], ["Cap size", "Medium, adjustable"])),
       wig("hs5", "Knotless braids", 16900, 4, "braids", "Waist-length, lightweight and pre-styled.", specs(["Length", "30 inches"], ["Style", "Knotless box braids"], ["Lace", "Full lace"], ["Weight", "Lightweight"], ["Cap size", "Medium, adjustable"])),
-      product("hs6", "Silk scarf", 2400, 5, { category: "Accessories", thumbnailUrl: `${dir}/scarf.png`, description: "Protects your wig overnight." }),
-      product("hs7", "Wig shampoo", 1600, 6, { category: "Hair care", thumbnailUrl: `${dir}/shampoo.png`, description: "Sulphate-free, gentle on fibres." }),
-      product("hs8", "Lace tint spray", 1200, 7, { category: "Hair care", thumbnailUrl: `${dir}/lace-tint.png`, description: "Blends the lace to your skin." }),
+      product("hs6", "Silk scarf", 2400, 5, { category: "Accessories", thumbnailUrl: `${dir}/scarf.webp`, description: "Protects your wig overnight." }),
+      product("hs7", "Wig shampoo", 1600, 6, { category: "Hair care", thumbnailUrl: `${dir}/shampoo.webp`, description: "Sulphate-free, gentle on fibres." }),
+      product("hs8", "Lace tint spray", 1200, 7, { category: "Hair care", thumbnailUrl: `${dir}/lace-tint.webp`, description: "Blends the lace to your skin." }),
     ],
   };
 }
@@ -503,7 +504,7 @@ function hairStudioDemo(): SiteData {
  * are free-licence Unsplash images (Unsplash License: commercial use, no
  * attribution required; Unsplash+ images excluded) served from Unsplash's
  * CDN. The facts and reviews are invented placeholders: the template labels
- * them as samples in the demo and seedableContent strips them.
+ * them as samples wherever they show.
  */
 function atelierDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -757,7 +758,7 @@ function atelierDemo(): SiteData {
  * Wicker Park, Chicago. Photos are free-licence Unsplash images (Unsplash
  * License; Unsplash+ excluded) served from Unsplash's CDN, none shared with
  * the Atelier demo. Facts and reviews are invented placeholders: the
- * template labels them as samples in the demo and seedableContent strips them.
+ * template labels them as samples wherever they show.
  */
 function exhibitDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -1014,7 +1015,7 @@ function exhibitDemo(): SiteData {
  * Boulevard, Silver Lake, Los Angeles, in an old corner café that kept its yellow tiles.
  * Photos are free-licence Unsplash images (Unsplash License; Unsplash+
  * excluded) served from Unsplash's CDN, none shared with another demo. Facts and reviews are invented placeholders: the template
- * labels them as samples in the demo and seedableContent strips them.
+ * labels them as samples wherever they show.
  */
 function lidoDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -1270,12 +1271,421 @@ function lidoDemo(): SiteData {
   return data;
 }
 
+/**
+ * Curl Assembly demo: "Curl Assembly", a fictional curl, coil and wave
+ * salon on Milwaukee Avenue in Logan Square, Chicago. Its services, prices,
+ * opening hours, team and salon policies are the Atelier demo's, re-keyed,
+ * so the two demos never disagree on what a service costs; only the words,
+ * photos and contact details are its own. Contact details are fictional
+ * (555 number, .example email). Photos are free-licence Unsplash images
+ * (Unsplash License; Unsplash+ excluded) served from Unsplash's CDN, none
+ * shared with another demo. Facts and reviews are invented placeholders:
+ * the template labels them as samples wherever they show.
+ */
+function curlAssemblyDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#f2462e", accentColor: "#9fd6f2", font: "elegant", footerColor: "#141414" },
+    hero: {
+      tagline: "Curl, coil & wave salon · Logan Square, Chicago",
+      headline: "Every curl pattern, cut like it matters.",
+      subheadline:
+        "Waves, curls and coils, from a first big chop to a copper refresh. Every appointment starts with a real conversation about your hair.",
+      image: photo("1780953727560-2db5c5aadd51"),
+      ctaLabel: "Book a chair",
+    },
+    about: {
+      heading: "Made for the hair other salons send away.",
+      body:
+        "Curl Assembly started with a simple idea: nobody should have to explain their own hair to the person cutting it.\n\n" +
+        "We cut curls dry, one at a time, so you can see the shape take form as we go. We talk about how your hair behaves on a humid August afternoon and a dry January morning, how long you really spend on it, and what you'd like it to do next. Then we plan the cut or color around you.\n\n" +
+        "Our chairs are for every texture, from loose waves to tight 4C coils, and for anyone who has ever left a salon with hair that didn't look like theirs. Come as you are. Bring photos, questions and your usual products.",
+      image: photo("1761839256840-7780a45b85dc"),
+      facts: [
+        { value: "Dry cut", label: "every curl cut starts on dry hair" },
+        { value: "2A to 4C", label: "loose waves to tight coils" },
+        { value: "4 chairs", label: "and a lot of conversation" },
+        { value: "Milwaukee Ave", label: "a short walk from the Blue Line" },
+      ],
+    },
+    services: {
+      heading: "Services & prices",
+      intro:
+        "Every appointment includes a consultation and a finish. Very long or dense hair can take a little longer, and we'll always confirm the price before we start.",
+    },
+    team: {
+      heading: "The people with the scissors",
+      intro: "Each of us has a specialty. Book the person you love, or book the service and let us pair you up.",
+    },
+    gallery: {
+      heading: "Curls on Milwaukee Avenue",
+      images: [
+        { image: photo("1544535379-b81233c1a64e"), caption: "Big, loose 3C curls, shaken out" },
+        { image: photo("1641522682419-7e52d83a8ce5"), caption: "Honey tips on tight ringlets" },
+        { image: photo("1676025911719-32ff252572e9"), caption: "Curl cut and define on 3B hair" },
+        { image: photo("1757866332696-ce0edc39b733"), caption: "Knotless braids in progress" },
+        { image: photo("1560264641-1b5191cc63e2"), caption: "Soft 2C waves, no heat" },
+        { image: photo("1588527962980-72746d95973e"), caption: "Coily crown, twisted and set" },
+        { image: photo("1615418098934-5dfdff1318a6"), caption: "Dense curls, cut to fall forward" },
+        { image: photo("1757866332825-42368c1105e8"), caption: "Square parts, neat and even" },
+        { image: photo("1672857994550-154578be9f41"), caption: "Grown-out curls, cleaned up" },
+        { image: photo("1707741902060-f6caee412f26"), caption: "Picked-out afro" },
+        { image: photo("1770576568718-6747e3d85de8"), caption: "Long waves with a soft shape" },
+      ],
+    },
+    reviews: {
+      heading: "Letters from the chair",
+      items: [
+        {
+          quote:
+            "First time anyone has cut my 4C hair dry and actually explained what they were doing. Two months later the shape still holds.",
+          name: "Danielle R.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "I walked in with frizz and a photo from 2016. I walked out with my own curls back.",
+          name: "Marcus T.",
+          source: "Instagram",
+        },
+        {
+          quote: "Ciara talked me out of bleaching it all in one go. Two sessions later, the copper is perfect and my curls still bounce.",
+          name: "Ana P.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "Ruth's knotless braids lasted seven weeks and my edges are fine. That's the review.",
+          name: "Keisha M.",
+          source: "Google",
+          rating: "5",
+        },
+      ],
+    },
+    booking: {
+      heading: "Your chair is waiting.",
+      body: "Pick a service, a stylist and a time in about a minute. Not sure what to book? Start with a consultation and we'll plan it together.",
+      ctaLabel: "Book a chair",
+    },
+    faqs: {
+      heading: "Asked and answered",
+      items: [
+        {
+          question: "How should I come to a curl cut?",
+          answer:
+            "With your hair clean, dry and worn the way you usually wear it: no ponytail, braids or slicked-back styles, so we can see your pattern. Bring the products you use at home.",
+        },
+        {
+          question: "Do I need a consultation first?",
+          answer:
+            "Not for cuts, styling or treatments. For extensions, color correction or a big color change, book a consultation first so we can plan the time and price properly.",
+        },
+        {
+          question: "Do you work with every texture?",
+          answer:
+            "Yes. Our team works with loose waves, curls and tight coils, and with locs and braids. If you're not sure which service fits your hair, send us a message with a photo.",
+        },
+        {
+          question: "Do you take a deposit?",
+          answer: "Only for appointments over two hours, such as color and braids. The deposit comes off your final bill.",
+        },
+        {
+          question: "How do I reschedule?",
+          answer:
+            "Use the link in your confirmation email, or message us on WhatsApp. Changes are free up to 48 hours before your appointment.",
+        },
+        {
+          question: "Where are you?",
+          answer:
+            "On Milwaukee Avenue in Logan Square, a short walk from the Logan Square Blue Line station. There's metered street parking and bike racks outside.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Come find us",
+      directions:
+        "A short walk from the Logan Square Blue Line station. Step-free entrance, and the shampoo bowls are on the ground floor.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Write to us",
+      intro: "Questions about your curls, a quote for braids, or not sure what to book? Send us a note and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+      whatsapp: "+1 773 555 0187",
+    },
+    seo: {
+      description: "Curl Assembly is a curl, coil and wave salon in Logan Square, Chicago, for every curl pattern.",
+    },
+  };
+
+  // Services, prices, hours, team and policies: the Atelier demo's, re-keyed.
+  const base = atelierDemo();
+  const rekey = (id: string) => id.replace(/^at-/, "ca-");
+  const servicePhotos: Record<string, string> = {
+    "at-cut3": photo("1580618672591-eb180b1a973f"),
+    "at-col2": photo("1760044567431-423934a340fa"),
+    "at-bl1": photo("1500917293891-ef795e70e1f6"),
+    "at-cu1": photo("1648600076524-06f310f0e489"),
+    "at-ex3": photo("1527203561188-dae1bc1a417f"),
+  };
+  const staffPhotos: Record<string, string> = {
+    "at-p1": photo("1765607476376-9574ea76b2ee"),
+    "at-p2": photo("1787293420024-ef3d702a834b"),
+    "at-p3": photo("1786077065293-6c3811a8166c"),
+    "at-p4": photo("1774660810725-fb04e002003d"),
+  };
+
+  const data: SiteData = {
+    business: demoBusiness("curl-assembly", "Curl Assembly", content),
+    categories: base.categories.map((item) => ({ ...item, id: rekey(item.id) })),
+    services: base.services.map((item) => ({
+      ...item,
+      id: rekey(item.id),
+      categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
+      imageUrl: servicePhotos[item.id] ?? "",
+    })),
+    staff: base.staff.map((item) => ({
+      ...item,
+      id: rekey(item.id),
+      bio: item.bio.replace(/Carmine/g, "Curl Assembly"),
+      photoUrl: staffPhotos[item.id] ?? "",
+      serviceIds: item.serviceIds.map(rekey),
+    })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@curlassembly.example";
+  data.business.phone = "(773) 555-0187";
+  data.business.address = { line1: "2741 N Milwaukee Ave", line2: "", city: "Chicago, IL", postcode: "60647", country: "US" };
+  data.business.timezone = "America/Chicago";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
+/**
+ * Sundown Club demo: "Sundown Club", a fictional nail studio in Palm Springs,
+ * California. Everything here is sample content: the services and prices are
+ * a plausible nail menu written for the demo (no real studio's price list),
+ * contact details are fictional (555 number, .example email), and the facts
+ * and reviews are invented placeholders that the template labels as samples
+ * wherever they show. The team has no photos on purpose: the template shows
+ * initials, so no stock face stands in for a real nail tech. Photos are
+ * free-licence Unsplash images (Unsplash License; Unsplash+ excluded) served
+ * from Unsplash's CDN, none shared with another demo.
+ */
+function sundownClubDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#2fa9d6", accentColor: "#ffc93c", font: "elegant", footerColor: "#14254a" },
+    hero: {
+      tagline: "Nail studio · Palm Springs, CA",
+      headline: "Nails with a little sunshine.",
+      subheadline:
+        "Classic manicures, poolside pedicures and nail art with a sense of humor. Pull up a chair, pick a color and stay a while.",
+      image: photo("1571290274554-6a2eaa771e5f"),
+      ctaLabel: "Book a chair",
+    },
+    about: {
+      heading: "Welcome to the club.",
+      body:
+        "Sundown Club is a neighborhood nail studio for locals, snowbirds and anyone in town for the weekend. Membership is free: just book a chair.\n\n" +
+        "We do the classics properly, with clean tools, careful cuticle work and polish that lasts past check-out. And when you want something louder, our nail artists will happily paint stripes, sunsets, cherries or a tiny swimming pool on every finger.\n\n" +
+        "Come in with a photo, an idea or no plan at all. We'll pour you something cold and find a shade you'll love.",
+      image: photo("1619607146034-5a05296c8f9a"),
+      facts: [
+        { value: "200+", label: "polish shades on the wall" },
+        { value: "6", label: "manicure chairs" },
+        { value: "3", label: "pedicure loungers" },
+        { value: "7 days", label: "open every day of the week" },
+      ],
+    },
+    services: {
+      heading: "The club menu",
+      intro: "Every service includes shaping, cuticle care and your choice of color. Nail art is priced per set, and we'll always confirm the price before we start.",
+    },
+    team: {
+      heading: "The crew",
+      intro: "Book the nail tech you love, or book the service and we'll pair you with whoever's free.",
+    },
+    gallery: {
+      heading: "Greetings from the club",
+      images: [
+        { image: photo("1754799670312-8e7da8e40ad7"), caption: "Navy, gold and white nail art" },
+        { image: photo("1629711667596-1b5f69bdba7f"), caption: "Candy-colored tips" },
+        { image: photo("1599718822084-2c541d99afc8"), caption: "Sunshine yellow, short and square" },
+        { image: photo("1764069373561-25954ac5a81c"), caption: "Long red almonds" },
+        { image: photo("1777288390469-828f8816231c"), caption: "Leopard and leaf nail art" },
+        { image: photo("1743594789863-dc461a9b283e"), caption: "Soft nudes for two" },
+        { image: photo("1519014816548-bf5fe059798b"), caption: "Red tips with a little message" },
+        { image: photo("1664643411326-6c589531be3c"), caption: "Classic pedicure in hot pink" },
+        { image: photo("1735236007245-9dc6e28bbe56"), caption: "Hand-painted winter trees" },
+        { image: photo("1770210257340-dc2b0f44642a"), caption: "Gold chrome almonds" },
+        { image: photo("1736434518489-0eb84070017f"), caption: "Glossy taupe, almond shape" },
+        { image: photo("1779636198585-658170ee0283"), caption: "Tools out, ready for the next guest" },
+      ],
+    },
+    reviews: {
+      heading: "Postcards from guests",
+      items: [
+        {
+          quote: "Came in for a quick gel manicure, left with tiny lemons on two fingers. Zero regrets. Lasted the whole trip.",
+          name: "Priya S.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "The best pedicure I've had in the desert. They took their time and the chair faces the mountains.",
+          name: "Denise W.",
+          source: "Yelp",
+          rating: "5",
+        },
+        {
+          quote: "I showed them a blurry screenshot and they nailed it. Literally.",
+          name: "Jordan K.",
+          source: "Instagram",
+        },
+      ],
+    },
+    booking: {
+      heading: "Your chair is waiting.",
+      body: "Pick a service, a nail tech and a time in about a minute. Walk-ins are welcome when there's a free chair.",
+      ctaLabel: "Book a chair",
+    },
+    faqs: {
+      heading: "Club rules",
+      items: [
+        {
+          question: "Do you take walk-ins?",
+          answer: "Yes, when a chair is free. Weekends book up fast, so booking online is the surest way to get the time you want.",
+        },
+        {
+          question: "How long does gel last?",
+          answer: "Usually two to three weeks. Book a gel removal with your next set, or come back for a soak-off so we can take it off gently.",
+        },
+        {
+          question: "Can I bring my own design?",
+          answer: "Please do. Bring a photo or a sketch. Simple art is priced per set; for detailed hand-painting, book a nail art consultation first.",
+        },
+        {
+          question: "Do you take a deposit?",
+          answer: "Only for extension sets and group bookings. The deposit comes off your final bill.",
+        },
+        {
+          question: "How do I reschedule?",
+          answer: "Use the link in your confirmation email, or call us. Changes are free up to 24 hours before your appointment.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Find the club",
+      directions: "On Palm Canyon Drive, two blocks south of the fountain. Free parking behind the building, and a step-free entrance from the lot.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Send us a note",
+      intro: "Planning a bachelorette, a group visit or a big nail art idea? Tell us about it and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    seo: {
+      description: "Sundown Club is a cheerful nail studio in Palm Springs, California: manicures, pedicures, gel, extensions and nail art.",
+    },
+  };
+
+  const c = (id: string, name: string, position: number) => category(`sc-${id}`, name, position);
+  const s = (
+    id: string,
+    cat: string,
+    name: string,
+    minutes: number,
+    dollars: number | null,
+    position: number,
+    extra: Partial<Service> = {}
+  ) => service(`sc-${id}`, `sc-${cat}`, name, minutes, dollars == null ? null : dollars * 100, position, extra);
+
+  const data: SiteData = {
+    business: demoBusiness("sundown-club", "Sundown Club", content),
+    categories: [
+      c("mani", "Manicures", 0),
+      c("pedi", "Pedicures", 1),
+      c("gel", "Gel & extensions", 2),
+      c("art", "Nail art", 3),
+      c("extra", "Little extras", 4),
+    ],
+    services: [
+      s("m1", "mani", "Club manicure", 30, 30, 0, {
+        description: "Shape, cuticle care and a classic polish in any shade on the wall.",
+        imageUrl: photo("1637851362556-46d07c374023"),
+      }),
+      s("m2", "mani", "Gel manicure", 45, 45, 1, { description: "Glossy, chip-free color for two to three weeks." }),
+      s("m3", "mani", "French manicure", 45, 40, 2),
+      s("m4", "mani", "Express polish change", 15, 18, 3),
+      s("m5", "mani", "Kids' polish (under 12)", 15, 15, 4),
+      s("p1", "pedi", "Poolside pedicure", 45, 48, 0, {
+        description: "Soak, scrub, shape and polish, with a long foot and calf massage.",
+        imageUrl: photo("1778098221994-015e8abb4336"),
+      }),
+      s("p2", "pedi", "Gel pedicure", 60, 60, 1),
+      s("p3", "pedi", "Deluxe cabana pedicure", 75, 72, 2, { description: "Everything in the poolside, plus a mask, hot towels and paraffin." }),
+      s("p4", "pedi", "Express pedicure", 30, 35, 3),
+      s("g1", "gel", "Gel-X extensions", 90, 75, 0, {
+        priceIsFrom: true,
+        description: "Soft gel tips in any shape and length, finished in your color.",
+        imageUrl: photo("1772322586702-73125782bd99"),
+      }),
+      s("g2", "gel", "Builder gel overlay", 60, 55, 1, { description: "Strength for natural nails, no tips." }),
+      s("g3", "gel", "Extension fill", 60, 50, 2, { priceIsFrom: true }),
+      s("g4", "gel", "Gel or extension removal", 20, 15, 3),
+      s("a1", "art", "Simple art, per set", 20, 12, 0, {
+        description: "Dots, stripes, tips, a little cherry. Add it to any manicure.",
+        imageUrl: photo("1771441580033-3979bc33627b"),
+      }),
+      s("a2", "art", "Statement art, per set", 45, 30, 1, { priceIsFrom: true, description: "Hand-painted designs on every nail." }),
+      s("a3", "art", "Chrome or cat-eye finish", 15, 10, 2),
+      s("a4", "art", "Nail art consultation", 15, 0, 3, { description: "Bring your idea; we'll plan the design, time and price." }),
+      s("x1", "extra", "Paraffin dip", 15, 12, 0),
+      s("x2", "extra", "Nail repair, per nail", 10, 5, 1),
+      s("x3", "extra", "10-minute hand massage", 10, 10, 2),
+    ],
+    staff: [
+      {
+        ...person("sc-p1", "Marisol Vega", "Founder · Nail art", "Started painting cherries on friends' nails in high school and never stopped. Happiest with a tiny brush and a big idea.", 0),
+        serviceIds: ["sc-a2", "sc-g1", "sc-a4"],
+      },
+      {
+        ...person("sc-p2", "Dee Carter", "Pedicures & classics", "Runs the pedicure loungers like a well-kept pool deck. Known for the longest massages in the studio.", 1),
+        serviceIds: ["sc-p1", "sc-p3", "sc-m1"],
+      },
+      {
+        ...person("sc-p3", "Kim Tran", "Gel & extensions", "Builds gel sets that last and shapes them to suit your hands. Ask about soft square.", 2),
+        serviceIds: ["sc-g1", "sc-g2", "sc-m2"],
+      },
+    ],
+    hours: [...weekHours("10:00", "18:00", [0, 1, 2]), ...weekHours("10:00", "19:00", [3, 4]), ...weekHours("09:00", "18:00", [5]), ...weekHours("11:00", "16:00", [6])],
+    products: [],
+  };
+  data.business.email = "hello@sundownclub.example";
+  data.business.phone = "(760) 555-0148";
+  data.business.address = { line1: "1190 S Palm Canyon Dr", line2: "", city: "Palm Springs, CA", postcode: "92264", country: "US" };
+  data.business.timezone = "America/Los_Angeles";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText =
+    "Extension sets and group bookings need a $20 deposit, which comes off your bill. Free changes up to 24 hours before your appointment; later cancellations and no-shows keep the deposit. Please arrive with bare nails, or book a removal with your service.";
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
+  "curl-assembly": curlAssemblyDemo,
   exhibit: exhibitDemo,
   lido: lidoDemo,
   luxe: luxeDemo,
   salon: salonDemo,
+  "sundown-club": sundownClubDemo,
   "hair-studio": hairStudioDemo,
   barber: barberDemo,
   "heavenly-massage": heavenlyMassageDemo,
@@ -1288,27 +1698,19 @@ export function demoSiteData(templateId: string): SiteData {
   return { ...data, business: { ...data.business, templateId: id } };
 }
 
+/** A real business's site as its template's demo shows it, wherever the owner hasn't made it their own (see template-images.ts). */
+export function withTemplate(data: SiteData): SiteData {
+  return fillFromTemplate(data, demoSiteData(data.business.templateId));
+}
+
 /**
- * A template's demo content, safe to seed onto a real business's own site
- * when they pick that template on an otherwise-untouched site (see
- * apps/dashboard/.../website/actions.ts saveTemplate). Strips the demo's
- * fabricated reviews and social links -- real customer testimonials and
- * contact channels, not placeholder copy an owner is expected to replace --
- * so nobody ends up publishing fake ones under their own business's name
- * just because they never got around to editing that section.
+ * What the dashboard editor starts from: the content the site shows (the
+ * owner's, over their template's demo), less the demo's invented reviews and
+ * facts, so saving a section never turns those into the owner's own claims.
  */
-export function seedableContent(templateId: string): SiteContent {
-  const content = parseSiteContent(demoSiteData(templateId).business.content);
-  if (content.reviews) content.reviews = { ...content.reviews, items: [] };
-  // Demo facts (ratings, founding year) are claims only the owner can make.
-  if (content.about) content.about = { ...content.about, facts: [] };
-  if (content.contact) {
-    const contact = { ...content.contact };
-    delete contact.instagram;
-    delete contact.tiktok;
-    delete contact.facebook;
-    delete contact.whatsapp;
-    content.contact = contact;
-  }
+export function contentWithTemplate(business: Business): SiteContent {
+  const content = templateContent(business.content ?? {}, demoSiteData(business.templateId).business.content);
+  if (!business.content?.reviews && content.reviews) content.reviews = { ...content.reviews, items: [] };
+  if (!business.content?.about && content.about) content.about = { ...content.about, facts: [] };
   return content;
 }

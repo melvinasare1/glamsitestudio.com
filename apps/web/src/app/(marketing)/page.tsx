@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ArrowRight, CalendarCheck, Check, Lock, Mail, Repeat2, TicketPercent } from "lucide-react";
 import {
   DONE_FOR_YOU_OFFER_ENDS_LABEL,
@@ -18,11 +18,12 @@ import { Accent, eyebrow, primaryButton, secondaryButton, sectionHeading } from 
 import { BookingShowcase } from "@/components/marketing/BookingShowcase";
 import { BrowserFrame } from "@/components/marketing/DeviceFrames";
 import { LeadForm } from "@/components/marketing/LeadForm";
+import { OwnerReviews } from "@/components/marketing/OwnerReviews";
 import { PlatformMap } from "@/components/marketing/PlatformMap";
 import { Pricing } from "@/components/marketing/Pricing";
 import { SitePreview } from "@/components/marketing/SitePreview";
 import { TemplateGallery } from "@/components/marketing/TemplateGallery";
-import { ownerSignupHref } from "@/components/marketing/nav";
+import { FEATURED_TEMPLATES, ownerSignupHref } from "@/components/marketing/nav";
 
 export const metadata: Metadata = {
   title: "Glam Site Studios: websites and online booking for hair and beauty businesses",
@@ -37,6 +38,9 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const doneForYouNow = `$${doneForYouPriceCents() / 100}`;
 const doneForYouFull = `$${DONE_FOR_YOU_PRICE_CENTS / 100}`;
 const doneForYouOnOffer = doneForYouOfferActive();
+
+/** Shown under every "Get started" button: true of the signup flow (email only; card asked for at launch in Stripe Checkout). */
+const SIGNUP_REASSURANCE = "No card to sign up. Build for free, pay $1 when you launch. Cancel anytime.";
 
 const TRADES = ["Hair salons", "Barbers", "Nails", "Lashes & brows", "Makeup artists", "Wigs & extensions", "Beauty salons"];
 
@@ -104,6 +108,39 @@ const FAQS: { q: string; a: string }[] = [
 
 ];
 
+/** 1x1 transparent GIF: what the hero <img> shows below xl, so phones never download the desk photo. */
+const BLANK_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/**
+ * The full-bleed desk photo behind the hero copy, on xl screens only. A plain
+ * hidden next/image is still downloaded (and preloaded) on phones, so the
+ * photo sits in a <picture> source that only matches wide screens.
+ */
+function WideScreenHero() {
+  const { props } = getImageProps({
+    src: "/marketing/hero-desk.webp",
+    alt: "",
+    width: 2400,
+    height: 1350,
+    sizes: "100vw",
+    priority: true,
+  });
+  return (
+    <picture>
+      <source media="(min-width: 1280px)" srcSet={props.srcSet} sizes="100vw" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={BLANK_PIXEL}
+        alt=""
+        aria-hidden
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 hidden h-full w-full object-cover object-right xl:block"
+      />
+    </picture>
+  );
+}
+
 /**
  * Rebuilt every few hours so the booking walkthrough's dates (showcaseDates:
  * a Saturday at least two days out) never fall in the past.
@@ -120,15 +157,7 @@ export default function HomePage() {
     <main>
       {/* Hero: copy on the left; the Luxe template on a desktop screen, staged on a salon vanity. */}
       <section className="relative overflow-hidden bg-ivory">
-        <Image
-          src="/marketing/hero-desk.webp"
-          alt=""
-          aria-hidden
-          fill
-          priority
-          sizes="100vw"
-          className="hidden object-cover object-right xl:block"
-        />
+        <WideScreenHero />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 hidden w-[58%] bg-gradient-to-r from-ivory via-ivory/90 to-transparent xl:block"
@@ -156,10 +185,13 @@ export default function HomePage() {
               <a href={signup} className={`${primaryButton} w-full px-9 py-4 text-base sm:w-auto`}>
                 Get started for $1
               </a>
-              <a href="#templates" className={`${secondaryButton} w-full px-7 py-4 text-base sm:w-auto`}>
-                Explore templates
+              <a href={`/demo/${FEATURED_TEMPLATES[0].templateId}`} className={`${secondaryButton} w-full px-7 py-4 text-base sm:w-auto`}>
+                See a live salon site
               </a>
             </div>
+            <p className="enter mt-4 text-sm text-espresso/70" style={{ "--enter-delay": "280ms" } as React.CSSProperties}>
+              {SIGNUP_REASSURANCE}
+            </p>
             <ul
               className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-espresso/75"
               style={{ "--enter-delay": "320ms" } as React.CSSProperties}
@@ -226,6 +258,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Real owner reviews; renders nothing until enough are approved. */}
+      <OwnerReviews />
+
       <section id="templates" className="scroll-mt-20 bg-ivory">
         <div className="mx-auto max-w-[82rem] px-5 py-20 md:px-8 lg:py-28">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
@@ -279,9 +314,12 @@ export default function HomePage() {
             <p className="max-w-xl text-sm leading-relaxed text-ivory/65">
               Glam Site booking is included in every plan, with no add-on to buy and nothing extra each month.
             </p>
-            <a href={signup} className={`${primaryButton} shrink-0 px-7 py-3.5 text-[15px]`}>
-              Get started for $1
-            </a>
+            <div className="shrink-0 sm:text-right">
+              <a href={signup} className={`${primaryButton} px-7 py-3.5 text-[15px]`}>
+                Get started for $1
+              </a>
+              <p className="mt-3 text-xs text-ivory/60">{SIGNUP_REASSURANCE}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -368,7 +406,7 @@ export default function HomePage() {
               <StepLabel n="01" title="Choose your plan and design" />
               <div className="mt-6" aria-hidden>
                 <BrowserFrame>
-                  <SitePreview templateId="lido" viewportWidth={1280} viewportHeight={820} />
+                  <SitePreview templateId="lido" viewportWidth={1280} viewportHeight={820} sizes="(min-width: 1312px) 400px, (min-width: 768px) 30vw, 90vw" />
                 </BrowserFrame>
               </div>
             </li>
@@ -550,6 +588,7 @@ export default function HomePage() {
             >
               Get started for $1 <ArrowRight className="size-4" aria-hidden />
             </a>
+            <p className="mt-4 max-w-sm text-sm text-ivory/70">{SIGNUP_REASSURANCE}</p>
           </div>
         </div>
       </section>

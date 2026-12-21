@@ -262,6 +262,51 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   the map panel shows blank (headless Chrome and cross-site iframes); check
   the map in a viewport shot or a real browser.
 
+## Deferred after the Curl Assembly template
+
+- **Curl Assembly is applied in staging and production (20 Dec 2026) but
+  not offered to owners.** It is not in `LAUNCH_TEMPLATE_IDS` or
+  `DASHBOARD_TEMPLATE_IDS`, so it shows only at `/demo/curl-assembly`.
+  Trigger: the owner decides whether it joins the launch or dashboard lists.
+- **Curl Assembly isn't on the marketing home page.** It needs a
+  `curl-assembly-desktop.webp` preview and a decision on which featured
+  template it replaces. Trigger: same as Lido's.
+- **Curl Assembly demo photos are hot-linked from Unsplash's CDN** (free
+  licence, none shared with another demo). Same trigger as Atelier's.
+- **The demo's services, prices, hours, team and policies are the Atelier
+  demo's, re-keyed**, so both demos quote the same prices and stylist names.
+  Trigger: a real curl salon's price list replaces them.
+- **Department names ("Editor's letter", "The field guide", "Letters"…) are
+  fixed template copy**, like Exhibit's "What we do". Trigger: an owner asks
+  to rename one; then it needs a shared schema field, not a template one.
+
+## Deferred after the Sundown Club template
+
+- **Sundown Club's catalogue row isn't in staging or production yet.**
+  `20261220200000_sundown_club_template` adds it (position 9). Until it is
+  applied, the template is reachable only at `/demo/sundown-club`; it is not
+  in `LAUNCH_TEMPLATE_IDS` or `DASHBOARD_TEMPLATE_IDS`, so no business can be
+  switched to it (the foreign key would refuse it). Trigger: the owner
+  approves applying the migration (staging first) and decides whether it
+  joins the launch or dashboard lists.
+- **Sundown Club isn't on the marketing home page.** It needs a
+  `sundown-club-desktop.webp` preview and a decision on which featured
+  template it replaces. Trigger: same as Lido's.
+- **Sundown Club demo photos are hot-linked from Unsplash's CDN** (free
+  licence, Unsplash+ excluded, none shared with another demo). Same trigger
+  as Atelier's.
+- **The demo's nail menu, prices, team and hours are written for the demo.**
+  There was no nail studio demo to borrow from, so they are plausible sample
+  values in USD, not a real studio's price list. Trigger: a real nail studio's
+  price list replaces them.
+- **The demo team has no photos on purpose**: the template shows initials on
+  a coloured disc, so no stock face stands in for a nail tech. Trigger: a real
+  studio supplies team photos.
+- **Section kickers ("About the club", "Guest reviews", "Questions"…) and the
+  hero's "This way to…" are fixed template copy**, like Exhibit's "What we
+  do". Trigger: an owner asks to rename one; then it needs a shared schema
+  field, not a template one.
+
 ## Booking included in every plan (December 2026)
 
 Glam Site booking (online booking, service and staff selection,
@@ -335,3 +380,56 @@ See `docs/booking-reliability-audit.md`.
   `checkout.session.async_payment_succeeded`/`_failed` aren't handled; card
   payments are the only method salons take today. Trigger: turning on a bank
   debit or other delayed method on salon checkouts.
+
+## Deferred from WhatsApp deposits (15 Dec 2026)
+
+- **No dashboard field for the WhatsApp payment number.** It's set directly
+  in `booking_settings.whatsapp_payment_number` (Q90s Beauty & Spa only).
+  Trigger: a second salon needs manual deposits, or an owner wants to change it.
+- **Stripe wins over WhatsApp, but the booking form doesn't know.** If a salon
+  has both a WhatsApp number and a Stripe account that can take charges, the
+  form says "pay on WhatsApp" and the API then sends the client to Stripe
+  Checkout. Trigger: a salon with a WhatsApp number connects Stripe.
+- **Unpaid WhatsApp bookings are never released.** They stay pending until the
+  owner confirms or cancels them. Trigger: an owner reports unpaid holds.
+
+## Deferred from the footer logo (15 Dec 2026)
+
+- **Hair Studio, Exhibit and Starter ignore the footer logo.** Their footers
+  don't show the business name or logo today, so there was nothing to swap.
+  Trigger: an owner on one of those templates sets a footer logo and asks why
+  it doesn't show.
+
+
+## Deferred after AI look credits
+
+- **No credit history list.** The billing page shows the balance only, not
+  each top-up and look. Trigger: first owner asks where credits went.
+- **No refunds of unused credits.** Credits don't expire and aren't
+  refundable through the dashboard. Trigger: first refund request.
+
+## Deferred after "Create look"
+
+- **Spins assume the video is exactly one turn.** Frames are spread evenly
+  over the whole clip; if a model turns more or less than 360° the spin
+  jumps where it loops. The owner previews before approving. Trigger:
+  owners discard spins for this; then find the loop point by comparing
+  frames with frame 0.
+- **A spin left mid-cut stays open.** If the owner closes the page while
+  frames are uploading, the job resumes on the next visit; if they never
+  come back, it stays `working` with its credit spent. Trigger: such jobs
+  show up; then refund `working` spins older than a day on a schedule.
+- **The demo's spins are still 8 angles.** Regenerate them as 36-frame
+  orbit videos once the first real spin looks right.
+- **Looks run inside the request** (up to 120 s). Trigger: timeouts in the
+  logs; then move the job to a queue and poll its row.
+- **Raw pictures stay in storage** next to the cut-outs. Trigger: storage
+  cost matters; delete `*-raw.*` after a job finishes.
+
+## Deferred after premium Hair Studio
+
+- **The marketing site doesn't sell Hair Studio yet.** It's bought from the
+  dashboard's Templates page; the home page gallery keeps its own list of
+  launch templates. Trigger: Hair Studio demo is ready to show off.
+- **No refunds of template purchases from the dashboard.** Refund in Stripe
+  and delete the `template_purchases` row by hand. Trigger: first refund.

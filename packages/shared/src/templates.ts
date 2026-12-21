@@ -6,9 +6,9 @@ import { SECTION_KEYS, isSectionEnabled, type SectionKey, type SiteContent } fro
  * they look.
  *
  * The `id` must match a row in the `templates` table (businesses.template has
- * a foreign key to it). Prices live in that table and in Stripe, not here.
- * `tier`/`priceCents` below are just gallery/filter metadata until pricing is
- * actually wired up; every template is free today.
+ * a foreign key to it). `priceCents` is the one-off price of a premium
+ * template, charged with Stripe Checkout and recorded in
+ * public.template_purchases; 0 means free. See ./template-purchases.ts.
  */
 export type TemplateTier = "single-page" | "multipage" | "premium";
 
@@ -35,7 +35,7 @@ export type TemplateDefinition = {
   /** Business types this template is built for, for the gallery filter. */
   businessTypes: TemplateBusinessType[];
   tier: TemplateTier;
-  /** 0 for every free template today; set when paid templates ship. */
+  /** One-off price in USD cents for a premium template; 0 for a free one. */
   priceCents: number;
 };
 
@@ -115,6 +115,40 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "curl-assembly",
+    name: "Curl Assembly",
+    tagline: "A curl and textured-hair salon, laid out like a city culture magazine.",
+    description:
+      "A one-page site for independent curl, coil and wave specialists. The page reads like an issue of a neighborhood magazine: your name set as the nameplate on the cover, your story as the editor's letter, your work in photo spreads, and your prices as a clear field guide that's easy to scan on a phone. Booking is in the header the whole way down.",
+    features: [
+      "Magazine cover with your name as the nameplate and an 'in this issue' contents",
+      "Your work in magazine photo spreads with varied crops",
+      "Services and prices as a field guide, every category on one scroll",
+      "Team, client letters, Q&A, listings with hours and map, and booking one tap away",
+    ],
+    sections: ["hero", "about", "gallery", "services", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
+    id: "sundown-club",
+    name: "Sundown Club",
+    tagline: "A sunny nail studio site with the charm of a 1960s swim club.",
+    description:
+      "A cheerful one-page site for independent nail salons and nail art studios. It opens like a desert resort: your headline on a big sun-yellow sign under a striped cabana awning, with a directory that points clients to the menu, the crew and today's hours. Services read as a playful club menu with clear prices, your work hangs as a rack of postcards, and booking is one tap away the whole way down.",
+    features: [
+      "Resort-sign opening with a directory to your menu, team and today's hours",
+      "Services and prices as a clear club menu, one board per category",
+      "Your nail work as a rack of postcards, swipeable on phones",
+      "Team, guest reviews, club rules (FAQs), a map and booking one tap away",
+    ],
+    sections: ["hero", "services", "about", "gallery", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",
@@ -157,16 +191,17 @@ export const TEMPLATES: TemplateDefinition[] = [
       "For salons that sell wigs. The whole page is the shop: your wigs stand on a turning ring, each worn by a real person in its product photo. Clients turn through them, add care products to complete the look and check out. Wigs with a 3D model can also be viewed in 3D. Booking and contact stay one click away.",
     features: [
       "Your wigs on a turning ring, worn by real people",
+      "AI turns your wig photos into models wearing them, with a 360° spin",
+      "$5 of AI credit included to create your first looks",
       "Complete-the-look panel with your other products",
       "Basket and secure checkout to your own Stripe account",
-      "Optional 3D view for wigs with a 3D model",
     ],
     // The page is the shop. Hero supplies the heading and intro over the
     // try-on stage; booking and contact are header links, not scrolled sections.
     sections: ["hero", "shop", "booking", "contact"],
     businessTypes: ["salon", "lash-brow"],
-    tier: "single-page",
-    priceCents: 0,
+    tier: "premium",
+    priceCents: 6000,
   },
   {
     id: "barber",
@@ -199,6 +234,17 @@ export function isLaunchTemplateId(value: unknown): value is string {
   return typeof value === "string" && (LAUNCH_TEMPLATE_IDS as readonly string[]).includes(value);
 }
 
+/**
+ * Templates owners can pick in the dashboard: the launch templates plus
+ * extras not shown on the home page (apps/web's marketing pages keep their
+ * own list). New sites still start on a launch template.
+ */
+export const DASHBOARD_TEMPLATE_IDS = [...LAUNCH_TEMPLATE_IDS, "heavenly-massage", "hair-studio"] as const;
+
+export function isDashboardTemplateId(value: unknown): value is string {
+  return typeof value === "string" && (DASHBOARD_TEMPLATE_IDS as readonly string[]).includes(value);
+}
+
 /** A launch template at random, for a brand-new site. */
 export function randomLaunchTemplateId(): string {
   return LAUNCH_TEMPLATE_IDS[Math.floor(Math.random() * LAUNCH_TEMPLATE_IDS.length)];
@@ -206,6 +252,11 @@ export function randomLaunchTemplateId(): string {
 
 export function getTemplate(id: string | null | undefined): TemplateDefinition {
   return TEMPLATES.find((template) => template.id === id) ?? TEMPLATES[0];
+}
+
+/** True for a premium template that has to be bought before a site can use it. */
+export function isPaidTemplate(id: string): boolean {
+  return getTemplate(id).id === id && getTemplate(id).priceCents > 0;
 }
 
 export function isTemplateId(value: unknown): value is string {

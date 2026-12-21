@@ -10,7 +10,7 @@ export default async function PoliciesPage() {
     <>
       <PageHeader
         title="Policies and terms"
-        description="Not shown on your site yet — this just saves your own copy for now."
+        description="Shown on your website under Salon policies in the footer."
       />
       <PageBody>
         <PoliciesForm business={business} />

@@ -1,4 +1,4 @@
-/** Device frames drawn in CSS. Whatever is inside them is a real, live component. */
+/** Device frames drawn in CSS. Whatever is inside them is a live component or a template screenshot. */
 
 export function LaptopFrame({ children }: { children: React.ReactNode }) {
   return (

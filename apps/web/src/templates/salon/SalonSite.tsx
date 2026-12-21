@@ -16,6 +16,8 @@ import { PriceList, type PriceGroup } from "./PriceList";
 import { Rail } from "./Rail";
 import { ShopSection } from "./ShopSection";
 import { SmoothScroll } from "./SmoothScroll";
+import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /**
  * Salon (template 2, hair/nails/lash-brow/makeup), multipage size. Modern,
@@ -116,7 +118,7 @@ function OutlineButton({ href, children }: { href: string; children: React.React
 }
 
 function Wordmark({ name, logo }: { name: string; logo: string }) {
-  if (logo) return <img src={logo} alt={name} className="h-9 w-auto" />;
+  if (logo) return <img {...logoSources(logo, 320)} alt={name} className="h-9 w-auto" />;
   return <span className="font-[family-name:var(--sl-heading)] text-xl font-bold tracking-[-0.01em]">{name}</span>;
 }
 
@@ -373,7 +375,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
                       src={aboutImage}
                       alt=""
                       fill
-                      sizes="(min-width: 768px) 45vw, 100vw"
+                      sizes={capPhoneDensity("(min-width: 768px) 45vw, 100vw")}
                       className="object-cover transition duration-500 hover:scale-[1.03]"
                     />
                   </div>
@@ -431,7 +433,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
                             src={person.photoUrl}
                             alt={person.name}
                             fill
-                            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                            sizes={capPhoneDensity("(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw")}
                             className="object-cover transition duration-500 hover:scale-[1.03]"
                           />
                           <div
@@ -492,7 +494,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
                         src={item.image}
                         alt={item.caption || ""}
                         fill
-                        sizes="(min-width: 768px) 25vw, 50vw"
+                        sizes={capPhoneDensity("(min-width: 768px) 25vw, 50vw")}
                         className="object-cover transition duration-500 group-hover:scale-[1.03]"
                       />
                     </div>
@@ -667,7 +669,10 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
 
       <footer className="border-t border-[var(--sl-line)] bg-[var(--sl-cream)]">
         <div className={`${container} grid gap-8 py-12 md:grid-cols-[auto_1fr_auto] md:items-center`}>
-          <Wordmark name={business.name} logo={sectionText(content, "brand", "logo")} />
+          <Wordmark
+            name={business.name}
+            logo={sectionText(content, "brand", "footerLogo") || sectionText(content, "brand", "logo")}
+          />
           {nav.length ? (
             <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-2 text-sm md:justify-center">
               {nav.map((link) => (

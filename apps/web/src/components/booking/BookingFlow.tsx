@@ -32,10 +32,12 @@ import {
   type DateLocale,
   type PaymentPolicy,
   type StaffSchedule,
+  whatsappLink,
 } from "@glamsite/shared/booking";
 import { formatDuration, formatMoney, formatServicePrice, formatTime, groupServices } from "@glamsite/shared/format";
 import type { Service, ServiceCategory } from "@glamsite/shared/types";
 import { track } from "@/lib/track";
+import { PLATFORM_DOMAIN } from "@glamsite/shared/domain";
 
 type Person = {
   id: string;
@@ -60,6 +62,11 @@ type Props = {
   autoConfirm: boolean;
   paymentPolicy: PaymentPolicy;
   depositFixedCents: number | null;
+  /**
+   * Digits-only number the salon collects deposits on by hand. Used only when
+   * a deposit is due and the booking API didn't send the client to Stripe.
+   */
+  whatsappPaymentNumber?: string | null;
   homeHref: string;
   /** Path the manage token is appended to, e.g. "/appointment/". */
   manageBase: string;
@@ -180,12 +187,15 @@ export function BookingFlow(props: Props) {
   const chosenPerson = staff.find((person) => person.id === effectiveStaff) ?? null;
 
   const depositCents = service ? depositAmountCents(props.paymentPolicy, service.priceCents, props.depositFixedCents) : null;
+  // Manual deposits on WhatsApp. Not in demos, which always show the Stripe-style step.
+  const payOnWhatsApp = Boolean(!props.demo && props.whatsappPaymentNumber && depositCents && depositCents > 0);
   const paymentNotice =
     depositCents == null
       ? null
-      : props.paymentPolicy === "full"
-        ? `Full payment of ${formatMoney(depositCents, currency)} is required to secure your booking.`
-        : `A ${formatMoney(depositCents, currency)} deposit is required to secure your booking.`;
+      : (props.paymentPolicy === "full"
+          ? `Full payment of ${formatMoney(depositCents, currency)} is required to secure your booking.`
+          : `A ${formatMoney(depositCents, currency)} deposit is required to secure your booking.`) +
+        (payOnWhatsApp ? " You'll pay it on WhatsApp after you book." : "");
 
   // Before a service is chosen we don't yet know whether it needs a staff step, so the
   // tracker assumes one (the common case) until the real answer narrows it.
@@ -411,6 +421,19 @@ export function BookingFlow(props: Props) {
     const bookedService = services.find((item) => item.id === done.serviceId)!;
     const manageHref = `${props.manageBase}${done.token}`;
     const manageUrl = typeof window === "undefined" ? manageHref : new URL(manageHref, window.location.origin).toString();
+    const amountDue = depositCents ? formatMoney(depositCents, currency) : "";
+    const whatsappHref =
+      payOnWhatsApp && props.whatsappPaymentNumber
+        ? whatsappLink(
+            props.whatsappPaymentNumber,
+            [
+              `Hi ${props.businessName}, I've just booked ${bookedService.name} on ${formatDayLong(done.slot.date, dateLocale)} at ${formatTime(done.slot.time)}${done.staffName ? ` with ${done.staffName}` : ""}.`,
+              `I'd like to pay my ${amountDue} ${props.paymentPolicy === "full" ? "payment" : "deposit"}.`,
+              `Name: ${details.name}`,
+              `Booking: ${manageUrl}`,
+            ].join("\n")
+          )
+        : null;
     return (
       <section className="mx-auto max-w-xl rounded-2xl border bg-white p-8 sm:p-10" style={{ borderColor: BORDER }} aria-live="polite">
         <div className="text-center">
@@ -418,12 +441,18 @@ export function BookingFlow(props: Props) {
             <Check className="size-8" strokeWidth={2} />
           </span>
           <h1 className="mt-5 font-[family-name:var(--font-heading)] text-3xl leading-tight">
-            {done.status === "confirmed" ? "You're booked in!" : "Request sent!"}
+            {whatsappHref
+              ? `One last step: pay your ${props.paymentPolicy === "full" ? "booking" : "deposit"}`
+              : done.status === "confirmed"
+                ? "You're booked in!"
+                : "Request sent!"}
           </h1>
           <p className="mt-2 text-sm" style={{ color: SECONDARY }}>
-            {done.status === "confirmed"
-              ? `We've sent a confirmation to ${details.email}.`
-              : `${props.businessName} will confirm your appointment shortly. We'll email ${details.email} when they do.`}
+            {whatsappHref
+              ? `Your appointment is held for you. Send ${props.businessName} the ${amountDue} on WhatsApp by card or Mobile Money to secure it.`
+              : done.status === "confirmed"
+                ? `We've sent a confirmation to ${details.email}.`
+                : `${props.businessName} will confirm your appointment shortly. We'll email ${details.email} when they do.`}
           </p>
         </div>
 
@@ -437,11 +466,24 @@ export function BookingFlow(props: Props) {
           {done.staffName ? <SummaryRow icon={User}>With {done.staffName}</SummaryRow> : null}
           <SummaryRow icon={Tag}>
             {formatServicePrice(bookedService, currency)}
-            {paymentNotice ? ` (${formatMoney(depositCents ?? 0, currency)} ${props.paymentPolicy === "full" ? "paid" : "deposit paid"})` : null}
+            {/* Anyone who reaches this screen didn't pay through Stripe, so it's still due. */}
+            {paymentNotice ? ` (${formatMoney(depositCents ?? 0, currency)} ${props.paymentPolicy === "full" ? "due" : "deposit due"})` : null}
           </SummaryRow>
         </dl>
 
         <div className="mt-6 flex flex-col gap-2.5">
+          {whatsappHref ? (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => track("whatsapp_payment_opened", { slug: props.slug, serviceId: bookedService.id })}
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 text-sm font-semibold text-[#0b2e17] hover:opacity-90"
+            >
+              Pay {amountDue} on WhatsApp
+              <ArrowUpRight className="size-4" aria-hidden />
+            </a>
+          ) : null}
           <a
             href={icsHref(
               `${bookedService.name} at ${props.businessName}`,
@@ -839,7 +881,8 @@ export function BookingFlow(props: Props) {
                   </div>
                 ) : null}
 
-                {paymentNotice ? (
+                {/* Codes are only applied to Stripe payments, so hide the field for manual WhatsApp ones. */}
+                {paymentNotice && !payOnWhatsApp ? (
                   <label className="grid gap-1.5 text-sm">
                     <span className="font-medium">
                       Discount code <span className="font-normal" style={{ color: MUTED }}>(optional)</span>
@@ -879,6 +922,17 @@ export function BookingFlow(props: Props) {
                     : "You can cancel online any time before your appointment."}
                   {props.autoConfirm ? "" : ` ${props.businessName} confirms each booking by email.`}
                 </p>
+                <p className="text-xs leading-relaxed" style={{ color: MUTED }}>
+                  Your details go to {props.businessName} to manage your appointment.{" "}
+                  <a
+                    href={`https://${PLATFORM_DOMAIN}/privacy#clients`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    How your data is handled
+                  </a>
+                </p>
 
                 {formError ? (
                   <p className="flex items-center gap-2 rounded-lg bg-[#FBF3F1] px-4 py-3 text-sm text-[#9b1c1c]" role="alert">
@@ -899,7 +953,7 @@ export function BookingFlow(props: Props) {
                     </>
                   ) : (
                     <>
-                      {props.autoConfirm ? "Book appointment" : "Request appointment"}
+                      {payOnWhatsApp ? "Book and pay on WhatsApp" : props.autoConfirm ? "Book appointment" : "Request appointment"}
                       <ArrowRight className="size-4" aria-hidden />
                     </>
                   )}

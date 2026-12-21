@@ -34,7 +34,7 @@ export function Reviews({ ground, heading, reviews, demo }: { ground: Ground; he
           <h2 id="hm-reviews-title" className={h2}>
             {heading}
           </h2>
-          <SampleNote demo={demo}>Sample reviews for the demo. Owners add their own.</SampleNote>
+          <SampleNote demo={demo}>Sample reviews, shown until real ones are added.</SampleNote>
         </div>
 
         {first ? (

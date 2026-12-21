@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { Loader2Icon, RotateCwIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { createClient } from "@glamsite/shared/supabase/client";
 import { Button } from "@/components/ui/button";
-import { uploadSiteImage } from "@/lib/media";
+import { encodeCanvas, uploadSiteImage } from "@/lib/media";
+import { previewSources } from "@/lib/image-sources";
 
 /** Frames taken from the video: 10° apart over one full turn. */
 const FRAME_COUNT = 36;
@@ -41,21 +42,8 @@ export function SpinVideoInput({
     try {
       setStatus("Reading video…");
       const frames = await extractFrames(file, (done) => setStatus(`Taking frames ${done}/${FRAME_COUNT}…`));
-      const supabase = createClient();
-      const urls: string[] = new Array(frames.length);
-      let uploaded = 0;
       setStatus(`Uploading 0/${frames.length}…`);
-      for (let start = 0; start < frames.length; start += UPLOAD_CONCURRENCY) {
-        await Promise.all(
-          frames.slice(start, start + UPLOAD_CONCURRENCY).map(async (blob, offset) => {
-            const index = start + offset;
-            const image = new File([blob], `spin-${String(index).padStart(2, "0")}.webp`, { type: blob.type });
-            urls[index] = await uploadSiteImage(supabase, businessId, image, () => {});
-            uploaded += 1;
-            setStatus(`Uploading ${uploaded}/${frames.length}…`);
-          }),
-        );
-      }
+      const urls = await uploadFrames(businessId, frames, (uploaded) => setStatus(`Uploading ${uploaded}/${frames.length}…`));
       setFrame(0);
       onChange(urls);
     } catch (err) {
@@ -74,7 +62,7 @@ export function SpinVideoInput({
       {shown ? (
         <div className="grid gap-2">
           <div className="relative aspect-[3/4] w-40 overflow-hidden rounded-xl border border-black/10 bg-mist">
-            <img src={shown} alt="" className="h-full w-full object-contain" />
+            <img {...previewSources(shown, 160)} alt="" className="h-full w-full object-contain" />
             <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium">360°</span>
           </div>
           <input
@@ -112,10 +100,16 @@ export function SpinVideoInput({
   );
 }
 
-/** Sample `FRAME_COUNT` evenly spaced frames from a video file, as WebP blobs. */
-async function extractFrames(file: File, onProgress: (done: number) => void): Promise<Blob[]> {
-  const url = URL.createObjectURL(file);
+/**
+ * Sample `FRAME_COUNT` evenly spaced frames from a video, as WebP blobs. Takes
+ * an uploaded file or the public URL of a video in site media (which allows
+ * cross-origin reads, so the canvas stays exportable).
+ */
+export async function extractFrames(source: File | string, onProgress: (done: number) => void): Promise<Blob[]> {
+  const isFile = typeof source !== "string";
+  const url = isFile ? URL.createObjectURL(source) : source;
   const video = document.createElement("video");
+  if (!isFile) video.crossOrigin = "anonymous";
   video.muted = true;
   video.playsInline = true;
   video.preload = "auto";
@@ -141,15 +135,35 @@ async function extractFrames(file: File, onProgress: (done: number) => void): Pr
       // One full turn across the clip: frame i sits i/N of the way through.
       await seek(video, Math.max(0.01, (duration * index) / FRAME_COUNT));
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+      const blob = await encodeCanvas(canvas);
       if (!blob) throw new Error("Couldn't save a frame.");
       frames.push(blob);
       onProgress(index + 1);
     }
     return frames;
   } finally {
-    URL.revokeObjectURL(url);
+    if (isFile) URL.revokeObjectURL(url);
   }
+}
+
+/** Uploads frames to the business's media folder, in order; returns their public URLs. */
+export async function uploadFrames(businessId: string, frames: Blob[], onProgress: (uploaded: number) => void): Promise<string[]> {
+  const supabase = createClient();
+  const urls: string[] = new Array(frames.length);
+  let uploaded = 0;
+  for (let start = 0; start < frames.length; start += UPLOAD_CONCURRENCY) {
+    await Promise.all(
+      frames.slice(start, start + UPLOAD_CONCURRENCY).map(async (blob, offset) => {
+        const index = start + offset;
+        const extension = blob.type === "image/webp" ? "webp" : "jpg";
+        const image = new File([blob], `spin-${String(index).padStart(2, "0")}.${extension}`, { type: blob.type });
+        urls[index] = await uploadSiteImage(supabase, businessId, image, () => {});
+        uploaded += 1;
+        onProgress(uploaded);
+      }),
+    );
+  }
+  return urls;
 }
 
 function seek(video: HTMLVideoElement, time: number): Promise<void> {

@@ -29,6 +29,8 @@ import styles from "./hm.module.css";
  * candle, the page's one saturated colour.
  */
 export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; demo?: boolean }) {
+  // Labels the demo's invented reviews and facts, in the demo and on sites still showing them.
+  const sample = (key: "reviews" | "about") => demo || Boolean(data.samples?.includes(key));
   const { business, categories, services, hours } = data;
   const content = business.content;
   const shown = new Set(visibleSections(business.templateId, content));
@@ -255,10 +257,11 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
             body={aboutBody}
             image={text("about", "image")}
             facts={facts}
+            sample={sample("about")}
           />
         ) : null}
 
-        {showReviews ? <Reviews ground={ground("reviews")} heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={demo} /> : null}
+        {showReviews ? <Reviews ground={ground("reviews")} heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={sample("reviews")} /> : null}
 
         {showFaqs ? (
           <Faq ground={ground("faqs")} heading={text("faqs", "heading", "Good to know")} items={faqs} askHref={showContact ? "#contact" : null} />
@@ -310,6 +313,7 @@ export function HeavenlyMassageSite({ data, demo = false }: { data: SiteData; de
 
       <Footer
         name={business.name}
+        logo={text("brand", "footerLogo")}
         tagline={text("hero", "tagline")}
         statement={text("seo", "description") || text("hero", "subheadline")}
         links={nav}

@@ -1,4 +1,4 @@
-import type { SiteContent } from "./site-content";
+import type { SectionKey, SiteContent } from "./site-content";
 
 export type BusinessStatus = "draft" | "live" | "paused";
 export type BookingMode = "none" | "link" | "glamsite";
@@ -276,6 +276,11 @@ export type SiteData = {
   staff: StaffMember[];
   hours: OpeningHours[];
   products: Product[];
+  /**
+   * Sections showing the template demo's invented reviews or facts because
+   * the owner hasn't written their own; templates label them as samples.
+   */
+  samples?: SectionKey[];
 };
 
 export type AppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no_show" | "late";
@@ -422,4 +427,20 @@ export type OrderItem = {
   priceCentsSnapshot: number;
   quantity: number;
   createdAt: string;
+};
+
+export type PlatformReviewStatus = "pending" | "approved" | "hidden";
+
+/** A salon owner's review of Glam Site Studios, shown on our home page once approved (see `reviews.ts`). */
+export type PlatformReview = {
+  businessId: string;
+  rating: number;
+  quote: string;
+  reviewerName: string;
+  reviewerRole: string;
+  /** The owner agreed we can show the review, their name and their salon on our website. */
+  sharePublicly: boolean;
+  status: PlatformReviewStatus;
+  createdAt: string;
+  updatedAt: string;
 };

@@ -24,7 +24,7 @@ export function FactsBand({ facts, demo }: { facts: { value: string; label: stri
             </li>
           ))}
         </ul>
-        <SampleNote demo={demo}>Sample facts for the demo. Owners add their own.</SampleNote>
+        <SampleNote demo={demo}>Sample facts, shown until real ones are added.</SampleNote>
       </div>
     </section>
   );

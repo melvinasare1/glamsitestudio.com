@@ -1,0 +1,543 @@
+/*
+ * Curl Assembly: a neighbourhood curl studio presented like a lively city
+ * culture magazine.
+ *
+ * Newsprint paper and black ink carry the page. The owner's main colour
+ * (a warm spot red by default) is the second ink: rules, numbers, the
+ * Book button and the back page. The accent (Chicago-flag sky blue by
+ * default) is a tint plate, used for the Q&A spread and small highlights.
+ * Headlines are Big Shoulders Display; reading copy is Newsreader.
+ */
+
+.root {
+  --header: 3.5rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Fine print-dot texture on the paper. Decorative and very quiet. */
+  --dots: radial-gradient(color-mix(in srgb, var(--ca-ink) 7%, transparent) 0.6px, transparent 0.9px);
+  font-family: var(--ca-copy);
+  color: var(--ca-ink);
+  background-color: var(--ca-paper);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+  font-optical-sizing: auto;
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --header: 4rem;
+  }
+}
+
+.root ::selection {
+  background: var(--ca-spot);
+  color: var(--ca-on-spot);
+}
+
+.root :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.root section[id] {
+  scroll-margin-top: var(--header);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Type ---------- */
+
+/* Headline ink: tall, condensed, a little loud. */
+.display {
+  font-family: var(--ca-display);
+  font-weight: var(--ca-display-weight);
+  letter-spacing: var(--ca-display-tracking);
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.upper {
+  text-transform: uppercase;
+}
+
+/* Reading copy and decks. */
+.text {
+  font-family: var(--ca-copy);
+}
+
+/* Department kickers and small labels: display face, caps, tracked. */
+.kicker {
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.h2 {
+  font-size: clamp(2.75rem, 1.6rem + 4.4vw, 6rem);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.dots {
+  background-image: var(--dots);
+  background-size: 5px 5px;
+}
+
+/* A newspaper double rule: heavy over hairline. */
+.doubleRule {
+  height: 7px;
+  border-top: 4px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+
+.rule {
+  border-color: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+/* ---------- Nameplate ---------- */
+
+/*
+ * The business name set as the magazine nameplate, sized from its length so
+ * it fills the measure on any screen. --chars is set inline.
+ */
+.nameplate {
+  font-family: var(--ca-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.8;
+  font-size: max(3rem, min(calc((min(100vw, 1440px) - 2 * var(--pad)) / (var(--chars) * 0.445)), 16rem));
+  overflow-wrap: break-word;
+}
+
+.cover {
+  --pad: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .cover {
+    --pad: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cover {
+    --pad: 3rem;
+  }
+}
+
+/* The cover photo sits on an offset spot-colour plate, like a second ink pass. */
+.plate {
+  position: relative;
+  isolation: isolate;
+}
+
+.plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate(10px, 10px);
+  background: var(--ca-spot);
+  z-index: -1;
+}
+
+@media (min-width: 1024px) {
+  .plate::before {
+    transform: translate(16px, 16px);
+  }
+}
+
+/* Contents: number, department, title. */
+.contentsItem {
+  transition: background-color 160ms var(--ease);
+}
+
+.contentsNumber {
+  color: var(--ca-spot-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contentsItem:hover .contentsTitle {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  transition: box-shadow 200ms var(--ease);
+}
+
+.header[data-scrolled="true"] {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ca-ink) 100%, transparent);
+}
+
+/* The running head: the department you are reading, like a magazine page header. */
+.running {
+  transition: opacity 200ms var(--ease);
+}
+
+.running[data-show="false"] {
+  opacity: 0;
+}
+
+.navLink {
+  position: relative;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.9rem;
+  height: 3px;
+  background: var(--ca-spot);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms var(--ease);
+}
+
+.navLink[aria-current="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navLink:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Phone contents sheet. */
+.sheet {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 200ms var(--ease),
+    transform 220ms var(--ease),
+    visibility 0s linear 220ms;
+}
+
+.sheet[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease),
+    transform 220ms var(--ease);
+}
+
+/* ---------- Buttons and links ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0 1.4rem;
+  border-radius: 0;
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: 1.1875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: 4px 4px 0 var(--btn-shadow);
+  transition:
+    transform 140ms var(--ease),
+    box-shadow 140ms var(--ease);
+  touch-action: manipulation;
+}
+
+.btn[data-tone="spot"] {
+  --btn-bg: var(--ca-spot);
+  --btn-fg: var(--ca-on-spot);
+  --btn-shadow: var(--ca-ink);
+}
+
+.btn[data-tone="ink"] {
+  --btn-bg: var(--ca-ink);
+  --btn-fg: var(--ca-paper);
+  --btn-shadow: transparent;
+}
+
+.btn[data-tone="paper"] {
+  --btn-bg: var(--ca-paper);
+  --btn-fg: var(--ca-ink);
+  --btn-shadow: var(--ca-ink);
+}
+
+.btn[data-flat="true"] {
+  box-shadow: none;
+}
+
+.btn svg {
+  transition: transform 200ms var(--ease);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--btn-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--btn-shadow);
+  }
+
+  .btn:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ca-spot-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* ---------- Editor's letter ---------- */
+
+.dropcap::first-letter {
+  float: left;
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-weight: 900;
+  font-size: 5.2em;
+  line-height: 0.78;
+  padding: 0.06em 0.1em 0 0;
+  color: var(--ca-spot-text);
+}
+
+.columns {
+  column-gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .columns {
+    column-count: 2;
+  }
+}
+
+.columns p {
+  break-inside: avoid-column;
+}
+
+.pull {
+  font-family: var(--ca-font-text), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.pullMark {
+  color: var(--ca-spot-text);
+}
+
+/* ---------- Photo spreads ---------- */
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ca-ink) 10%, var(--ca-paper));
+}
+
+.frame img {
+  transition: transform 600ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .frame:hover img {
+    transform: scale(1.025);
+  }
+}
+
+.captionNumber {
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  color: var(--ca-spot-text);
+}
+
+/* ---------- Field guide ---------- */
+
+.indexLink {
+  position: relative;
+  transition: color 160ms var(--ease);
+}
+
+.indexLink[aria-current="true"] {
+  color: var(--ca-ink);
+}
+
+.indexLink[aria-current="true"] .indexBar {
+  transform: scaleX(1);
+}
+
+.indexBar {
+  display: block;
+  width: 1.25rem;
+  height: 4px;
+  background: var(--ca-spot);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms var(--ease);
+}
+
+/* Phone index: a strip that scrolls sideways under the header. */
+.strip {
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  scroll-snap-align: start;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+
+.chip[aria-current="true"] {
+  background: var(--ca-ink);
+  color: var(--ca-paper);
+}
+
+.leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted color-mix(in srgb, var(--ca-ink) 35%, transparent);
+  transform: translateY(-0.35em);
+}
+
+.categoryNumber {
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-weight: 900;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ca-spot-text);
+  line-height: 0.8;
+}
+
+/* ---------- Q&A ---------- */
+
+.qa {
+  background: var(--ca-sky);
+  color: var(--ca-on-sky);
+}
+
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqMark {
+  transition: transform 220ms var(--ease);
+}
+
+.faq[open] .faqMark {
+  transform: rotate(45deg);
+}
+
+.q {
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-weight: 900;
+}
+
+/* ---------- Listings ---------- */
+
+.map iframe {
+  filter: grayscale(1) contrast(1.05);
+}
+
+.form input,
+.form textarea {
+  border-radius: 0;
+  border: 1.5px solid var(--ca-ink);
+  background: #ffffff;
+  color: #141414;
+  font-family: var(--ca-font-text), Georgia, serif;
+  font-size: 1.0625rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.form input:focus,
+.form textarea:focus {
+  border-color: var(--ca-ink);
+  box-shadow: 3px 3px 0 var(--ca-spot);
+}
+
+.form label {
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.form button[type="submit"] {
+  min-height: 3.25rem;
+  padding-inline: 1.5rem;
+  border-radius: 0;
+  background: var(--ca-ink);
+  color: var(--ca-paper);
+  font-family: var(--ca-font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: 1.1875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.today {
+  background: var(--ca-spot);
+}
+
+/* ---------- Back page ---------- */
+
+.back {
+  background: var(--ca-spot);
+  color: var(--ca-on-spot);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { Photo, TextLink, container, h2, label } from "./parts";
 import styles from "./atelier.module.css";
+import { capPhoneDensity } from "../media";
 
 export type Stylist = {
   id: string;
@@ -54,7 +55,7 @@ export function Team({
                     <Photo
                       src={person.photo}
                       alt={`${person.name}, ${person.role}`}
-                      sizes="(min-width: 1024px) 25vw, (min-width: 768px) 45vw, 78vw"
+                      sizes={capPhoneDensity("(min-width: 1024px) 25vw, (min-width: 768px) 45vw, 78vw")}
                       position="50% 25%"
                     />
                   ) : (

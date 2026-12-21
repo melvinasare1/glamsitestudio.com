@@ -122,15 +122,15 @@ export function signInCodeEmail(code: string): Rendered {
  */
 export function passwordResetEmail(href: string): Rendered {
   return {
-    subject: "Reset your Glam Site Studios password",
+    subject: "Set your Glam Site Studios password",
     html: layout(
-      "Reset your password",
-      "Use the button below to choose a new password. The link works once and expires soon.",
+      "Set your password",
+      "Use the button below to choose a password for logging in. The link works once and expires soon.",
       "",
-      { label: "Choose a new password", href },
-      "If you didn't request this, you can ignore this email — your password won't change."
+      { label: "Choose a password", href },
+      "If you didn't request this, you can ignore this email — nothing will change."
     ),
-    text: `Reset your Glam Site Studios password\n\n${href}\n\nIf you didn't request this, you can ignore this email.`,
+    text: `Set your Glam Site Studios password\n\n${href}\n\nIf you didn't request this, you can ignore this email.`,
   };
 }
 
@@ -328,6 +328,39 @@ export function platformReferralStaffNotifyEmail(d: PlatformReferralDetails): Re
       table.html
     ),
     text: `New Earn referral\n\n${table.text}`,
+  };
+}
+
+/** To our support inbox when an owner leaves a review, so staff can approve or hide it. */
+export function platformReviewStaffNotifyEmail(d: {
+  businessName: string;
+  rating: number;
+  quote: string;
+  reviewerName: string;
+  reviewerRole: string;
+  sharePublicly: boolean;
+}): Rendered {
+  const table = rows([
+    ["Business", d.businessName],
+    ["From", d.reviewerRole ? `${d.reviewerName}, ${d.reviewerRole}` : d.reviewerName],
+    ["Rating", `${d.rating} of 5`],
+    ["Review", d.quote],
+    ["Share on website", d.sharePublicly ? "Yes" : "No, keep it private"],
+  ]);
+  return {
+    subject: `New ${d.rating}-star review from ${d.businessName}`,
+    html: layout("New owner review", "Approve or hide it in the admin, under Reviews.", table.html),
+    text: `New owner review\n\n${table.text}\n\nApprove or hide it in the admin, under Reviews.`,
+  };
+}
+
+/** To a salon owner, once, after their site has been live for 14 days (see reviews.ts). */
+export function ownerReviewRequestEmail(d: { businessName: string; reviewUrl: string }): Rendered {
+  const intro = `Your ${escapeHtml(d.businessName)} website has been live for two weeks. How is it going? A star rating and a line or two about Glam Site Studios helps other salon owners decide, and tells us what to improve. It takes a minute.`;
+  return {
+    subject: "How is your new website going?",
+    html: layout("How are we doing?", intro, "", { label: "Leave a review", href: d.reviewUrl }, "You'll only get this email once. You can also leave a review any time from your dashboard."),
+    text: `How are we doing?\n\nYour ${d.businessName} website has been live for two weeks. How is it going? A star rating and a line or two about Glam Site Studios helps other salon owners decide, and tells us what to improve.\n\nLeave a review: ${d.reviewUrl}\n\nYou'll only get this email once.`,
   };
 }
 

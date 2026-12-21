@@ -2,7 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@glamsite/shared/supabase/env";
 
 export const SITE_MEDIA_BUCKET = "site-media";
+/** Largest file we store, after compression (the bucket's own limit). */
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/** Largest photo an owner can pick; it is shrunk well under MAX_IMAGE_BYTES before upload. */
+export const MAX_PICKED_BYTES = 40 * 1024 * 1024;
 
 export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
 
@@ -34,15 +37,35 @@ const CACHE_CONTROL = "31536000";
 const MAX_DIMENSION = 2000;
 const COMPRESSED_QUALITY = 0.82;
 
+function canvasBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
+/**
+ * The canvas as the smallest file this browser can write: WebP, or where it
+ * can't (Safari hands back a PNG when asked for WebP, which is often bigger
+ * than the camera's JPEG), a JPEG. `keepAlpha` falls back to PNG instead,
+ * so a transparent logo doesn't get a black background.
+ */
+export async function encodeCanvas(
+  canvas: HTMLCanvasElement,
+  { quality = COMPRESSED_QUALITY, keepAlpha = false }: { quality?: number; keepAlpha?: boolean } = {}
+): Promise<Blob | null> {
+  const webp = await canvasBlob(canvas, "image/webp", quality);
+  if (webp?.type === "image/webp") return webp;
+  return keepAlpha ? canvasBlob(canvas, "image/png") : canvasBlob(canvas, "image/jpeg", quality);
+}
+
 /**
  * Re-encodes an image client-side before it ever reaches Storage: downscales
- * anything larger than MAX_DIMENSION and re-encodes as WebP, which is
- * consistently smaller than camera-straight-out-of-phone JPEGs/PNGs. Bandwidth
- * and storage cost scale with how many bytes we keep per photo, multiplied
- * across every business and every visitor who loads it, so shrinking at
- * upload time (once) is far cheaper than shrinking at serve time (every
- * request). Falls back to the original file on any failure, since an owner
- * being able to upload at all matters more than this optimisation.
+ * anything larger than MAX_DIMENSION and re-encodes as WebP (JPEG where the
+ * browser can't write WebP), which is consistently smaller than
+ * camera-straight-out-of-phone JPEGs/PNGs. Bandwidth and storage cost scale
+ * with how many bytes we keep per photo, multiplied across every business and
+ * every visitor who loads it, so shrinking at upload time (once) is far
+ * cheaper than shrinking at serve time (every request). Falls back to the
+ * original file on any failure, since an owner being able to upload at all
+ * matters more than this optimisation.
  */
 async function compressImage(file: File): Promise<File> {
   try {
@@ -59,11 +82,16 @@ async function compressImage(file: File): Promise<File> {
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close?.();
 
-    const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", COMPRESSED_QUALITY));
-    if (!blob || blob.size >= file.size) return file; // keep the original if we didn't actually shrink it
+    // JPEGs have no transparency to lose; anything else might be a logo.
+    const blob = await encodeCanvas(canvas, { keepAlpha: file.type !== "image/jpeg" });
+    if (!blob) return file;
+    // At full size, keep the original if re-encoding didn't make it smaller.
+    // A downscaled copy always wins: phones and laptops never need more.
+    if (scale === 1 && blob.size >= file.size) return file;
 
     const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
-    return new File([blob], `${baseName}.webp`, { type: "image/webp" });
+    const extension = EXTENSION_BY_MIME[blob.type] ?? "webp";
+    return new File([blob], `${baseName}.${extension}`, { type: blob.type });
   } catch {
     return file;
   }
@@ -73,8 +101,8 @@ export function validateImage(file: File): string | null {
   if (!IMAGE_MIME_TYPES.has(file.type)) {
     return "Use a JPEG, PNG, WebP or AVIF image.";
   }
-  if (file.size > MAX_IMAGE_BYTES) {
-    return "Images must be 10 MB or smaller.";
+  if (file.size > MAX_PICKED_BYTES) {
+    return "Images must be 40 MB or smaller.";
   }
   return null;
 }
@@ -133,6 +161,9 @@ export async function uploadSiteImage(
   if (validationError) throw new Error(validationError);
 
   const uploadFile = await compressImage(file);
+  if (uploadFile.size > MAX_IMAGE_BYTES) {
+    throw new Error("That image is too large to upload. Try a smaller photo (under 10 MB).");
+  }
   const objectPath = `${businessId}/${crypto.randomUUID()}.${extensionFor(uploadFile)}`;
 
   const {

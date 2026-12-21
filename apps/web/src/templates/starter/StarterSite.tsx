@@ -14,6 +14,8 @@ import type { SiteData } from "@glamsite/shared/types";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { ContactForm } from "../ContactForm";
 import { bookingHref, brandStyle, mapEmbedUrl, opensInNewTab } from "../shared";
+import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /**
  * Plain layout that renders every section from the shared content schema.
@@ -78,7 +80,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
           </div>
           {image ? (
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl">
-              <Image src={image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              <Image src={image} alt="" fill sizes={capPhoneDensity("(min-width: 768px) 50vw, 100vw")} className="object-cover" />
             </div>
           ) : null}
         </section>
@@ -138,7 +140,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
                       src={person.photoUrl}
                       alt={person.name}
                       fill
-                      sizes="(min-width: 768px) 33vw, 50vw"
+                      sizes={capPhoneDensity("(min-width: 768px) 33vw, 50vw")}
                       className="object-cover"
                     />
                   </div>
@@ -173,7 +175,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
                     src={item.image}
                     alt={item.caption || ""}
                     fill
-                    sizes="(min-width: 768px) 33vw, 50vw"
+                    sizes={capPhoneDensity("(min-width: 768px) 33vw, 50vw")}
                     className="object-cover"
                   />
                 </div>
@@ -336,7 +338,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
       <header className="sticky top-0 z-40 border-b border-black/5 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
           <a href="#" className="font-[family-name:var(--font-heading)] text-xl">
-            {logo ? <img src={logo} alt={business.name} className="h-10 w-auto" /> : business.name}
+            {logo ? <img {...logoSources(logo, 320)} alt={business.name} className="h-10 w-auto" /> : business.name}
           </a>
           <a
             href={book}

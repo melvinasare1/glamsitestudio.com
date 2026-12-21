@@ -362,5 +362,186 @@ check("an unknown business status is rejected", Boolean(badStatus));
   check("the business status migration reapplies after its rollback", !upFailed, upFailed ?? "");
 }
 
+// ---------------------------------------------------------------------------
+// Owner reviews of the platform (20261217120000_platform_reviews.sql)
+// ---------------------------------------------------------------------------
+{
+  const SALON_A = "10000000-0000-0000-0000-00000000000a";
+  const SALON_B = "10000000-0000-0000-0000-00000000000b";
+  await as("anon", null, async () => {
+    check("anon cannot read owner reviews", Boolean(await rejects(() => db.query("select * from public.platform_reviews"))));
+  });
+  await as("authenticated", A, async () => {
+    const insertOwn = await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name, share_publicly) values ('${SALON_A}', 5, 'Love it', 'Ama', true)`));
+    check("an owner can review their own business", !insertOwn, insertOwn ?? "");
+    check("an owner cannot review another business", Boolean(await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name) values ('${SALON_B}', 5, 'Fake', 'X')`))));
+    const own = await db.query("select status from public.platform_reviews");
+    check("an owner sees only their own review, as pending", own.rows.length === 1 && own.rows[0].status === "pending");
+    check("an owner cannot approve their own review", Boolean(await rejects(() => db.query(
+      "update public.platform_reviews set status = 'approved'"))));
+    check("an owner cannot read review requests", Boolean(await rejects(() => db.query("select * from public.platform_review_requests"))));
+  });
+  await as("authenticated", B, async () => {
+    check("an owner cannot submit an approved review", Boolean(await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name, status) values ('${SALON_B}', 5, 'Hi', 'B', 'approved')`))));
+    check("a rating above 5 is rejected", Boolean(await rejects(() => db.query(
+      `insert into public.platform_reviews (business_id, rating, quote, reviewer_name) values ('${SALON_B}', 6, 'Hi', 'B')`))));
+    const others = await db.query("select * from public.platform_reviews");
+    check("another owner cannot read salon A's review", others.rows.length === 0);
+  });
+
+  const file = "20261217120000_platform_reviews";
+  const down = readFileSync(new URL(`../rollbacks/${file}.down.sql`, import.meta.url), "utf8");
+  const up = readFileSync(new URL(`${file}.sql`, migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the platform reviews rollback runs", !downFailed, downFailed ?? "");
+  check("the platform reviews migration reapplies after its rollback", !upFailed, upFailed ?? "");
+}
+
+{
+  // AI look credits: a ledger only the server writes, never below zero.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const bizB = "10000000-0000-0000-0000-00000000000b";
+  const job = "50000000-0000-0000-0000-00000000000a";
+  const welcome = async (biz) => (await db.query(`select public.grant_ai_welcome_credit('${biz}', 500) as ok`)).rows[0].ok;
+  const charge = async (biz, cents) => (await db.query(`select public.charge_ai_credits('${biz}', ${cents}, '${job}') as ok`)).rows[0].ok;
+  const balance = async (biz) =>
+    Number((await db.query(`select coalesce(sum(amount_cents), 0) as b from public.ai_credit_entries where business_id = '${biz}'`)).rows[0].b);
+
+  check("the welcome credit is granted once", (await welcome(bizA)) === true && (await welcome(bizA)) === false && (await balance(bizA)) === 500);
+  check("a charge within the balance goes through", (await charge(bizA, 450)) === true && (await balance(bizA)) === 50);
+  check("a charge over the balance is refused and writes nothing", (await charge(bizA, 100)) === false && (await balance(bizA)) === 50);
+  const topUpWithoutSession = await rejects(() =>
+    db.query(`insert into public.ai_credit_entries (business_id, kind, amount_cents) values ('${bizA}', 'top_up', 500)`));
+  check("a top-up needs its Stripe Checkout Session", Boolean(topUpWithoutSession));
+  await db.query(
+    `insert into public.ai_credit_entries (business_id, kind, amount_cents, stripe_checkout_session_id) values ('${bizA}', 'top_up', 500, 'cs_test_1')`);
+  const sameSessionTwice = await rejects(() =>
+    db.query(`insert into public.ai_credit_entries (business_id, kind, amount_cents, stripe_checkout_session_id) values ('${bizA}', 'top_up', 500, 'cs_test_1')`));
+  check("a Stripe top-up can't be counted twice", Boolean(sameSessionTwice) && (await balance(bizA)) === 550);
+  await welcome(bizB);
+
+  await as("authenticated", A, async () => {
+    const rows = await db.query("select business_id from public.ai_credit_entries");
+    check("owner A reads only own credit entries", rows.rows.length > 0 && rows.rows.every((r) => r.business_id === bizA));
+    check("owner A cannot add credit", Boolean(await rejects(() =>
+      db.query(`insert into public.ai_credit_entries (business_id, kind, amount_cents) values ('${bizA}', 'welcome', 9999)`))));
+    check("owner A cannot change credit entries", Boolean(await rejects(() => db.query("update public.ai_credit_entries set amount_cents = 9999"))));
+    check("owner A cannot call the credit functions", Boolean(await rejects(() => db.query(`select public.grant_ai_welcome_credit('${bizA}', 500)`))));
+  });
+  await as("anon", null, async () => {
+    check("anon cannot read credit entries", Boolean(await rejects(() => db.query("select * from public.ai_credit_entries"))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261219100000_ai_credits.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261219100000_ai_credits.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the AI credits rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
+{
+  // Look jobs: owners read their own; only the server writes; one charge and one refund per job.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const bizB = "10000000-0000-0000-0000-00000000000b";
+  await db.query(`insert into public.products (id, business_id, name, price_cents, currency) values
+    ('60000000-0000-0000-0000-00000000000a', '${bizA}', 'Bob wig', 4999, 'USD'),
+    ('60000000-0000-0000-0000-00000000000b', '${bizB}', 'Long wave', 5999, 'USD')`);
+  const jobA = (await db.query(`insert into public.look_jobs (business_id, product_id, source_url, model)
+    values ('${bizA}', '60000000-0000-0000-0000-00000000000a', 'https://x.test/a.webp', 'test') returning id`)).rows[0].id;
+  await db.query(`insert into public.look_jobs (business_id, product_id, source_url, model)
+    values ('${bizB}', '60000000-0000-0000-0000-00000000000b', 'https://x.test/b.webp', 'test')`);
+  check("a ready look needs its picture", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready' where id = '${jobA}'`))));
+  const charged = (await db.query(`select public.charge_ai_credits('${bizA}', 50, '${jobA}') as ok`)).rows[0].ok;
+  const chargedTwice = await rejects(() => db.query(`select public.charge_ai_credits('${bizA}', 50, '${jobA}')`));
+  check("a look job is charged once", charged === true && Boolean(chargedTwice));
+  const refund = `insert into public.ai_credit_entries (business_id, kind, amount_cents, look_job_id) values ('${bizA}', 'look_refund', 50, '${jobA}')`;
+  await db.query(refund);
+  check("a look job is refunded at most once", Boolean(await rejects(() => db.query(refund))));
+
+  await as("authenticated", A, async () => {
+    const rows = await db.query("select business_id from public.look_jobs");
+    check("owner A reads only own look jobs", rows.rows.length === 1 && rows.rows[0].business_id === bizA);
+    check("owner A cannot create look jobs", Boolean(await rejects(() => db.query(`insert into public.look_jobs (business_id, product_id, source_url, model)
+      values ('${bizA}', '60000000-0000-0000-0000-00000000000a', 'https://x.test/c.webp', 'test')`))));
+    check("owner A cannot change look jobs", Boolean(await rejects(() => db.query("update public.look_jobs set status = 'failed'"))));
+  });
+  await as("anon", null, async () => {
+    check("anon cannot read look jobs", Boolean(await rejects(() => db.query("select * from public.look_jobs"))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261219120000_look_jobs.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261219120000_look_jobs.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the look jobs rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
+{
+  // Spin jobs: a ready spin needs frames; the rollback undoes it cleanly.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const spin = (await db.query(`insert into public.look_jobs (business_id, product_id, source_url, model, kind)
+    values ('${bizA}', '60000000-0000-0000-0000-00000000000a', 'https://x.test/a.webp', 'test', 'spin') returning id`)).rows[0].id;
+  check("a ready spin needs its frames", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready' where id = '${spin}'`))));
+  check("a ready spin with frames is accepted", !(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready', frames = array['https://x.test/0.webp'] where id = '${spin}'`))));
+  check("a ready look still needs its picture", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set status = 'ready', frames = array['https://x.test/0.webp'] where kind = 'look'`))));
+  check("an unknown job kind is refused", Boolean(await rejects(() =>
+    db.query(`update public.look_jobs set kind = 'model' where id = '${spin}'`))));
+  await as("authenticated", A, async () => {
+    check("owner A cannot change spin jobs", Boolean(await rejects(() => db.query(`update public.look_jobs set frames = '{}' where id = '${spin}'`))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261219140000_spin_jobs.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261219140000_spin_jobs.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the spin jobs rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
+{
+  // Template purchases: owners read their own; only the server writes; one per template and per session.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const bizB = "10000000-0000-0000-0000-00000000000b";
+  await db.query(`insert into public.templates (id, name, position) values ('hair-studio', 'Hair Studio', 4) on conflict (id) do nothing`);
+  const buy = (biz, session) => `insert into public.template_purchases (business_id, template_id, amount_cents, currency, stripe_checkout_session_id)
+    values ('${biz}', 'hair-studio', 6000, 'usd', '${session}')`;
+  await db.query(buy(bizA, "cs_test_a"));
+  await db.query(buy(bizB, "cs_test_b"));
+  check("a template is bought once per business", Boolean(await rejects(() => db.query(buy(bizA, "cs_test_a2")))));
+  check("a checkout session records one purchase", Boolean(await rejects(() => db.query(buy(bizB, "cs_test_a")))));
+  await as("authenticated", A, async () => {
+    const rows = await db.query("select business_id from public.template_purchases");
+    check("owner A reads only own template purchases", rows.rows.length === 1 && rows.rows[0].business_id === bizA);
+    check("owner A cannot record a purchase", Boolean(await rejects(() => db.query(buy(bizA, "cs_test_free")))));
+    check("owner A cannot change a purchase", Boolean(await rejects(() => db.query("update public.template_purchases set amount_cents = 0"))));
+  });
+  await as("anon", null, async () => {
+    check("anon cannot read template purchases", Boolean(await rejects(() => db.query("select * from public.template_purchases"))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261220100000_template_purchases.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261220100000_template_purchases.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the template purchases rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

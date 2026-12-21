@@ -15,6 +15,8 @@ export const atelierSerif = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["Didot", "Georgia", "serif"],
 });
 
@@ -25,5 +27,7 @@ export const atelierSans = localFont({
   style: "normal",
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   display: "swap",
+  // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
+  preload: false,
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });

@@ -51,5 +51,11 @@ copy is being reshaped for salons in stages; see `docs/build-plan.md`.
   `docs/database-changes.md`.
 - Which times can be booked is decided only in `packages/shared/src/booking.ts`.
   The booking API and the dashboard both use it; don't re-implement it in SQL.
+- Media is always served at the size it is shown. On sites, every photo goes
+  through next/image or a helper in `apps/web/src/templates/media.ts`
+  (`imageSources`, `capPhoneDensity`, `resizedUrl`), so phones never download
+  desktop files; in the dashboard, previews use `previewSources`. Uploads are
+  shrunk in the browser before they reach Storage (`apps/dashboard/src/lib/media.ts`).
+  `packages/shared/test/media-rules.test.ts` fails on any `<img>` that skips this.
 - Checks before a pull request: `npm run test:unit`, `npm run test:db`, and
   type-check both apps.

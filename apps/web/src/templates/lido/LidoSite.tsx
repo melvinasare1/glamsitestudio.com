@@ -60,6 +60,8 @@ function textOn(ground: string) {
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export function LidoSite({ data, demo = false }: { data: SiteData; demo?: boolean }) {
+  // Labels the demo's invented reviews and facts, in the demo and on sites still showing them.
+  const sample = (key: "reviews" | "about") => demo || Boolean(data.samples?.includes(key));
   const { business, categories, services, staff, hours } = data;
   const content = business.content;
   const shown = new Set(visibleSections(business.templateId, content));
@@ -290,7 +292,7 @@ export function LidoSite({ data, demo = false }: { data: SiteData; demo?: boolea
             image={text("about", "image")}
             name={business.name}
             facts={facts}
-            demo={demo}
+            demo={sample("about")}
           />
         ) : null}
 
@@ -311,7 +313,7 @@ export function LidoSite({ data, demo = false }: { data: SiteData; demo?: boolea
 
         {showTeam ? <Team heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} bookHref={book} /> : null}
 
-        {showReviews ? <Words heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={demo} /> : null}
+        {showReviews ? <Words heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={sample("reviews")} /> : null}
 
         {showFaqs ? <Faq heading={text("faqs", "heading", "Good to know")} items={faqs} askHref={askHref} /> : null}
 
@@ -354,6 +356,7 @@ export function LidoSite({ data, demo = false }: { data: SiteData; demo?: boolea
 
       <Footer
         name={business.name}
+        logo={text("brand", "footerLogo")}
         statement={text("seo", "description") || text("hero", "subheadline")}
         links={nav}
         categories={showMenu ? boards.map((board) => ({ href: `#menu-${board.id}`, label: board.name })) : []}
