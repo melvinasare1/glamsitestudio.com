@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2Icon, CircleIcon, MailIcon } from "lucide-react";
 import { CURRENCIES } from "@glamsite/shared/format";
+import { readyToAskForReview } from "@glamsite/shared/reviews";
 import { sectionText } from "@glamsite/shared/site-content";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { PageBody, PageHeader, Panel } from "@/components/page";
@@ -9,6 +10,7 @@ import { AccountManagerPanel } from "./account-manager-panel";
 import { confirmLaunchIfNeeded } from "./billing/actions";
 import { currencyLooksUnset } from "./details/options";
 import { PublishPanel } from "./publish-panel";
+import { ReviewPanel } from "./review-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +35,8 @@ export default async function OverviewPage({ searchParams }: Props) {
   const supabase = await createClient();
   const count = async (table: "services" | "staff" | "opening_hours") =>
     (await supabase.from(table).select("id", { count: "exact", head: true }).eq("business_id", business.id)).count ?? 0;
-  const [services, staff, hours, unread] = await Promise.all([
+  const askForReview = business.status === "live" && readyToAskForReview(business.publishedAt);
+  const [services, staff, hours, unread, hasReview] = await Promise.all([
     count("services"),
     count("staff"),
     count("opening_hours"),
@@ -43,6 +46,14 @@ export default async function OverviewPage({ searchParams }: Props) {
       .eq("business_id", business.id)
       .eq("is_read", false)
       .then((result) => result.count ?? 0),
+    askForReview
+      ? supabase
+          .from("platform_reviews")
+          .select("business_id", { count: "exact", head: true })
+          .eq("business_id", business.id)
+          // On a read error, assume a review exists rather than show the form to someone who already wrote one.
+          .then((result) => (result.error ? true : (result.count ?? 0) > 0))
+      : Promise.resolve(true),
   ]);
 
   const steps: Step[] = [
@@ -126,6 +137,17 @@ export default async function OverviewPage({ searchParams }: Props) {
             ))}
           </ul>
         </Panel>
+
+        {askForReview && !hasReview ? (
+          <div id="review" className="scroll-mt-6">
+            <Panel
+              title="How are we doing?"
+              description="Your site has been live for two weeks. A rating and a line or two helps other salon owners decide, and tells us what to improve."
+            >
+              <ReviewPanel />
+            </Panel>
+          </div>
+        ) : null}
 
         <Panel title="Your account manager">
           <AccountManagerPanel />
