@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { SampleNote, Section, container, h2, sectionPad, type Ground } from "./parts";
 import styles from "./hm.module.css";
+import { capPhoneDensity } from "../media";
 
 /** The studio's own words beside a photo of the room, with any facts set as figures. */
 export function Story({
@@ -25,7 +26,7 @@ export function Story({
         <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-x-12">
           {image ? (
             <div className="relative aspect-[4/5] overflow-hidden bg-[var(--hm-oak)] sm:aspect-[5/4] lg:col-span-6 lg:aspect-[4/5]">
-              <Image src={image} alt="" fill sizes="(min-width: 1024px) 46vw, 100vw" className="object-cover" />
+              <Image src={image} alt="" fill sizes={capPhoneDensity("(min-width: 1024px) 46vw, 100vw")} className="object-cover" />
             </div>
           ) : null}
           <div className={image ? "lg:col-span-5 lg:col-start-8 lg:pb-4" : "lg:col-span-8"}>

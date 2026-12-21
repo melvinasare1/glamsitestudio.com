@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { useCart } from "@/lib/cart";
+import { imageSources } from "../media";
 
 export function CartDrawer({
   open,
@@ -65,7 +66,7 @@ export function CartDrawer({
             {cart.items.map((item) => (
               <li key={item.productId} className="flex items-center gap-3">
                 <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-[var(--sl-accent-soft)]">
-                  {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" className="h-full w-full object-cover" /> : null}
+                  {item.thumbnailUrl ? <img {...imageSources(item.thumbnailUrl, 56)} alt="" decoding="async" className="h-full w-full object-cover" /> : null}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-[var(--sl-ink)]">{item.name}</p>

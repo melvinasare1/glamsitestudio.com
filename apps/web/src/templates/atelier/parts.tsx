@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { opensInNewTab } from "../shared";
 import styles from "./atelier.module.css";
 import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /** Small building blocks every Atelier section shares. */
 
@@ -96,7 +97,8 @@ const WIDTHS = [160, 320, 480, 768, 1080, 1440, 1920, 2560];
  * (fast, and it never sends the full original); everything else, such as
  * owner uploads, goes through next/image's optimiser.
  */
-export function photoSources(src: string, sizes: string, priority = false) {
+export function photoSources(src: string, wanted: string, priority = false) {
+  const sizes = capPhoneDensity(wanted);
   if (UNSPLASH.test(src)) {
     const url = new URL(src);
     const at = (width: number) => {

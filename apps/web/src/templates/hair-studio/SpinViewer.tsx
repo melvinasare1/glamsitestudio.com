@@ -1,7 +1,8 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- storage URLs at unknown sizes */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { imageSources, resizedUrl } from "../media";
 
 /** Pixels of horizontal drag per full turn, as a share of the viewer's width. */
 const DRAG_PER_TURN = 1.6;
@@ -16,8 +17,8 @@ const CROSSFADE_MAX_FRAMES = 12;
  * arrow keys when focused. It turns once on its own when it opens so
  * visitors see it can.
  */
-export function SpinViewer({ frames, alt }: { frames: string[]; alt: string }) {
-  const count = frames.length;
+export function SpinViewer({ frames: originals, alt }: { frames: string[]; alt: string }) {
+  const count = originals.length;
   const [loaded, setLoaded] = useState(0);
   // Continuous position in frames; the shown frame is its value mod count.
   const [turn, setTurn] = useState(0);
@@ -25,9 +26,23 @@ export function SpinViewer({ frames, alt }: { frames: string[]; alt: string }) {
   const drag = useRef<{ x: number; start: number } | null>(null);
   const intro = useRef<number | null>(null);
 
+  // Frames are fetched at the size this screen shows them, not the stored
+  // size: a phone turns 36 small files, not 36 desktop ones. The width is
+  // measured once on mount, so the preload and the <img>s ask for one file.
+  const [pixels, setPixels] = useState(0);
+  useEffect(() => {
+    const width = box.current?.clientWidth ?? 0;
+    setPixels(Math.ceil(Math.max(width, 160) * Math.min(window.devicePixelRatio || 1, 2)));
+  }, []);
+  const frames = useMemo(
+    () => (pixels ? originals.map((src) => resizedUrl(src, pixels)) : []),
+    [originals, pixels],
+  );
+
   // Preload every frame before showing the spin, so dragging never flickers.
   useEffect(() => {
     setLoaded(0);
+    if (!frames.length) return;
     let alive = true;
     for (const src of frames) {
       const image = new Image();
@@ -44,7 +59,7 @@ export function SpinViewer({ frames, alt }: { frames: string[]; alt: string }) {
     };
   }, [frames]);
 
-  const ready = loaded >= count;
+  const ready = frames.length > 0 && loaded >= count;
 
   // One slow turn once everything has loaded, unless the visitor prefers less motion.
   useEffect(() => {
@@ -134,7 +149,7 @@ export function SpinViewer({ frames, alt }: { frames: string[]; alt: string }) {
         })
       ) : (
         <>
-          <img src={frames[0]} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain object-bottom opacity-60" />
+          <img {...imageSources(originals[0], 540)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain object-bottom opacity-60" />
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hs-ground)]/90 px-3 py-1 text-xs text-[var(--hs-muted)]">
             Loading 360° {Math.round((loaded / count) * 100)}%
           </span>

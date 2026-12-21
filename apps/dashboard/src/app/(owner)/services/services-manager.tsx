@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- public storage URLs at unknown sizes */
 import { useState } from "react";
+import { previewSources } from "@/lib/image-sources";
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { currencySymbol, formatDuration, formatServicePrice, groupServices } from "@glamsite/shared/format";
 import type { Service, ServiceCategory, StaffMember } from "@glamsite/shared/types";
@@ -130,7 +131,7 @@ export function ServicesManager({
                   {group.services.map((service, index) => (
                     <li key={service.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                       {service.imageUrl ? (
-                        <img src={service.imageUrl} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
+                        <img {...previewSources(service.imageUrl, 48)} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
                       ) : null}
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{service.name}</p>

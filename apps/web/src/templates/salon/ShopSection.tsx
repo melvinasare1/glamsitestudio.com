@@ -7,6 +7,7 @@ import { ShoppingBagIcon } from "lucide-react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { Product } from "@glamsite/shared/types";
 import { useCart } from "@/lib/cart";
+import { imageSources } from "../media";
 import { CartDrawer } from "./CartDrawer";
 
 // Three.js needs a browser, so keep it out of the server bundle entirely.
@@ -69,7 +70,13 @@ export function ShopSection({
             <li key={product.id} className="rounded-2xl border border-[var(--sl-line)] bg-[var(--sl-card)] p-5">
               <div className="aspect-square w-full overflow-hidden rounded-xl bg-[var(--sl-accent-soft)]">
                 {product.thumbnailUrl ? (
-                  <img src={product.thumbnailUrl} alt="" className="h-full w-full object-cover" />
+                  <img
+                    {...imageSources(product.thumbnailUrl, 400, "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw")}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
                 ) : null}
               </div>
               <h3 className="mt-4 font-[family-name:var(--sl-heading)] text-lg font-semibold">{product.name}</h3>

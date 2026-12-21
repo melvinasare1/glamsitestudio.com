@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Photo, TextLink, container, h2, mono } from "./parts";
 import styles from "./exhibit.module.css";
+import { capPhoneDensity } from "../media";
 
 export type Artist = {
   id: string;
@@ -52,7 +53,7 @@ export function Artists({
                     key={person.id}
                     src={person.photo}
                     alt=""
-                    sizes="40vw"
+                    sizes={capPhoneDensity("40vw")}
                     className={`${styles.portrait} ${index === active ? "opacity-100" : "opacity-0"}`}
                   />
                 ) : null,
