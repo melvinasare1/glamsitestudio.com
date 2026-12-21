@@ -7,12 +7,15 @@ import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
 import { createDraftBusiness } from "@/lib/create-business";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Supabase sets the code length per project (this one sends 8 digits).
 const CODE_RE = /^\d{6,10}$/;
 
 export type SignInCodeResult = { ok: true } | { ok: false; error: string };
+/** passwordSaved is false only when a password was asked for and couldn't be saved. */
+export type VerifySignInCodeResult = { ok: true; passwordSaved: boolean } | { ok: false; error: string };
 
 /**
  * Emails a one-time numeric code that signs this email in, used by both
@@ -64,11 +67,22 @@ export async function sendSignInCode(rawEmail: string): Promise<SignInCodeResult
  * Checks the code from sendSignInCode and signs this browser in. An owner
  * without a site yet (a new account, or one whose first sign-up failed
  * halfway) gets their draft site now.
+ *
+ * A password chosen on the sign-up page is saved only here, after the code
+ * proves the inbox is theirs, so a password can never be put on someone
+ * else's email.
  */
-export async function verifySignInCode(rawEmail: string, rawCode: string): Promise<SignInCodeResult> {
+export async function verifySignInCode(
+  rawEmail: string,
+  rawCode: string,
+  password?: string
+): Promise<VerifySignInCodeResult> {
   const email = rawEmail.trim().toLowerCase();
   const code = rawCode.trim();
   if (!CODE_RE.test(code)) return { ok: false, error: "Enter the code from your email." };
+  if (password && password.length < MIN_PASSWORD_LENGTH) {
+    return { ok: false, error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` };
+  }
 
   // At least a million possible codes: without a cap they could be guessed. Our
   // server makes every verify call, so Supabase's own per-IP limit would
@@ -92,5 +106,12 @@ export async function verifySignInCode(rawEmail: string, rawCode: string): Promi
   if (user && !isAdminEmail(user.email) && !(await createDraftBusiness(user.id, user.email ?? email))) {
     return { ok: false, error: "Something went wrong setting up your site. Try again." };
   }
-  return { ok: true };
+
+  if (!password) return { ok: true, passwordSaved: true };
+  // They're signed in by now, so a refused password (e.g. a stricter rule
+  // set in Supabase) shouldn't block them: the form sends them to choose
+  // another on the set-password page instead.
+  const { error: passwordError } = await supabase.auth.updateUser({ password });
+  if (passwordError) console.error("[sign-in] saving sign-up password failed", passwordError);
+  return { ok: true, passwordSaved: !passwordError };
 }
