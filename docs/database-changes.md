@@ -33,6 +33,8 @@ Revert the application code first.
 | Applied | 20 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 20 Dec 2026 21:56 UTC, history version `20261220215633`, same way, after staging verified |
 | Verified | `curl-assembly` present at position 8, `is_active` true, 9 templates | Same checks |
 
+Note: on 21 Dec ~04:01 UTC the same insert was run again on both projects (a no-op thanks to `on conflict do nothing`), so each history has a second entry named `curl_assembly_template`.
+
 ## Staging and production · `20261220100000_template_purchases`
 
 **What:** additive. New table `public.template_purchases` (one row per
@@ -136,7 +138,7 @@ booking settings with `select *`, so order doesn't matter.
 | Applied | 15 Dec 2026, by Claude through the Supabase connection | 15 Dec 2026 16:51 UTC, by Claude through the Supabase connection, approved by the owner |
 | Verified | Column present, `text`, nullable | Column present; Q90s Beauty & Spa set to `233542935941` (its only row) |
 
-## Staging only · `20261207160000_business_status_enum`
+## Staging and production · `20261207160000_business_status_enum`
 
 **What:** convenience. `public.businesses.status` changes from `text` plus
 `businesses_status_check` to a new enum, `public.business_status`
@@ -160,9 +162,9 @@ seven policies exist (`products_read` comes from `retail_products`).
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Text with `businesses_status_check`; 1 business (`live`); history ended at `appointment_buffers_in_constraint`; no other session had applied it | Not applied. 2 businesses, both `draft` (7 Dec 23:14 UTC) |
+| Before | Text with `businesses_status_check`; 1 business (`live`); history ended at `appointment_buffers_in_constraint`; no other session had applied it | Pre-check passed: text with `businesses_status_check`; 2 businesses, both `draft`; all 7 policies present, fingerprint `4b67d8f7…` identical to staging's (casts aside); no `business_status` type |
 | Applied | 7 Dec 2026 23:18 UTC, history version `20261207231844`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
-| Verified | Column is `business_status`, default `'draft'::business_status`; old check gone; all 7 policies present; `anon` still sees 1 business, 25 services and 1 staff (same as before); setting `archived` is rejected; `anon` keeps its column grant on `status`; security advisor unchanged | |
+| Verified | Column is `business_status`, default `'draft'::business_status`; old check gone; all 7 policies present; `anon` still sees 1 business, 25 services and 1 staff (same as before); setting `archived` is rejected; `anon` keeps its column grant on `status`; security advisor unchanged | 7 Dec 2026 23:21 UTC, history version `20261207232127`, by Claude through the Supabase connection at the owner's request, after PR #45 merged (`9b8e767`), from the repo file as-is. Verified: column is `business_status`, default `'draft'::business_status`; old check gone; both rows still `draft`; policy fingerprint unchanged; `anon` sees 0 businesses (both draft) and keeps its column grant on `status`; setting `archived` is rejected; security advisor unchanged |
 
 ## Staging only · `20261207140000_appointment_buffers_in_constraint`
 
@@ -211,7 +213,7 @@ old code's `select("*")` breaks public sites and the dashboard once applied.
 | Applied | 7 Dec 2026 09:32 UTC, history version `20261207093230`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
 | Verified | `anon` and `authenticated` lack SELECT on `preview_token`; `anon` still sees the 1 live business, 25 services and 1 staff; `select preview_token` as `anon` is denied; security advisor unchanged (only the intended no-policy notes and leaked-password warning) | |
 
-## Staging only · `20261207100000_billing_interval_and_cancellation`
+## Applied · `20261207100000_billing_interval_and_cancellation`
 
 **What:** yearly billing and the cancel flow. Adds `billing_interval`
 (default `'month'`), `cancel_at_period_end` (default false) and
@@ -225,9 +227,9 @@ Revert the application code first.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Columns and table absent; 1 `business_billing` row; history ended at `20261201230000_lido_template` | Not applied. Apply after the branch is tested against Stripe test mode on staging and merged |
-| Applied | 7 Dec 2026 08:23 UTC, history version `20261207082301`, by Claude through the Supabase connection, from the repo file as-is | |
-| Verified | 3 new columns present and readable by `authenticated`; `cancellation_feedback` exists; security advisor shows only the intended "RLS on, no policy" note for it, `leads` and `rate_limits` | |
+| Before | Columns and table absent; 1 `business_billing` row; history ended at `20261201230000_lido_template` | Columns and table absent; 0 businesses, 0 `business_billing` rows; history ended at `20261201230000_lido_template` |
+| Applied | 7 Dec 2026 08:23 UTC, history version `20261207082301`, by Claude through the Supabase connection, from the repo file as-is | 7 Dec 2026 08:25 UTC, history version `20261207082539`, same way, at the owner's go-ahead after PR #35 merged (before Stripe testing) |
+| Verified | 3 new columns present and readable by `authenticated`; `cancellation_feedback` exists; security advisor shows only the intended "RLS on, no policy" note for it, `leads` and `rate_limits` | Same checks |
 
 ## Applied · `20261201230000_lido_template`
 

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { platformReviewStaffNotifyEmail, sendEmail } from "@glamsite/shared/email";
+import { REVIEW_QUOTE_MAX } from "@glamsite/shared/reviews";
 import { dbError, fail, ownerContext, type ActionResult } from "@/lib/business";
 
 /**
@@ -37,5 +39,58 @@ export async function setPublished(live: boolean): Promise<ActionResult> {
   if (error) return dbError("set published", error);
 
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * The owner's review of Glam Site Studios (see @glamsite/shared/reviews).
+ * Saved as pending; staff approve it in /admin/reviews before it can appear
+ * on our home page, and only if the owner ticked "share publicly".
+ */
+export async function submitPlatformReview(input: {
+  rating: number;
+  quote: string;
+  reviewerName: string;
+  reviewerRole: string;
+  sharePublicly: boolean;
+}): Promise<ActionResult> {
+  const ctx = await ownerContext();
+  if (!ctx.ok) return ctx;
+
+  const rating = Math.round(Number(input.rating));
+  const quote = input.quote.trim();
+  const reviewerName = input.reviewerName.trim();
+  const reviewerRole = input.reviewerRole.trim();
+  if (!(rating >= 1 && rating <= 5)) return fail("Choose a star rating.");
+  if (!quote) return fail("Write a line or two about your experience.");
+  if (quote.length > REVIEW_QUOTE_MAX) return fail(`Keep your review under ${REVIEW_QUOTE_MAX} characters.`);
+  if (!reviewerName) return fail("Add your name.");
+  if (reviewerName.length > 80 || reviewerRole.length > 80) return fail("Keep your name and role short.");
+
+  const { error } = await ctx.supabase.from("platform_reviews").insert({
+    business_id: ctx.business.id,
+    rating,
+    quote,
+    reviewer_name: reviewerName,
+    reviewer_role: reviewerRole,
+    share_publicly: input.sharePublicly,
+  });
+  if (error?.code === "23505") return fail("You've already left a review. Thank you!");
+  if (error) return dbError("submit platform review", error);
+
+  const inboxEmail = process.env.SUPPORT_INBOX_EMAIL;
+  if (inboxEmail) {
+    const rendered = platformReviewStaffNotifyEmail({
+      businessName: ctx.business.name || ctx.business.slug,
+      rating,
+      quote,
+      reviewerName,
+      reviewerRole,
+      sharePublicly: input.sharePublicly,
+    });
+    await sendEmail({ to: inboxEmail, ...rendered });
+  }
+
+  revalidatePath("/");
   return { ok: true };
 }

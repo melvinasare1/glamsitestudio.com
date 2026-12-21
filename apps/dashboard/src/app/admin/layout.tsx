@@ -25,6 +25,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin/earn" className="text-foreground/80 hover:text-foreground">
               Earn referrals
             </Link>
+            <Link href="/admin/reviews" className="text-foreground/80 hover:text-foreground">
+              Reviews
+            </Link>
           </nav>
         </div>
         <AdminSignOutButton />

@@ -10,6 +10,8 @@ import type {
   Business,
   BillingInterval,
   BusinessBilling,
+  PlatformReview,
+  PlatformReviewStatus,
   BookingMode,
   BusinessStatus,
   Client,
@@ -469,5 +471,19 @@ export function timeOffFromRow(row: Row): TimeOff {
     startsAt: str(row.starts_at),
     endsAt: str(row.ends_at),
     reason: str(row.reason),
+  };
+}
+
+export function platformReviewFromRow(row: Row): PlatformReview {
+  return {
+    businessId: str(row.business_id),
+    rating: Math.min(5, Math.max(1, Number(row.rating) || 1)),
+    quote: str(row.quote),
+    reviewerName: str(row.reviewer_name),
+    reviewerRole: str(row.reviewer_role),
+    sharePublicly: bool(row.share_publicly),
+    status: oneOf<PlatformReviewStatus>(row.status, ["pending", "approved", "hidden"], "pending"),
+    createdAt: str(row.created_at),
+    updatedAt: str(row.updated_at),
   };
 }
