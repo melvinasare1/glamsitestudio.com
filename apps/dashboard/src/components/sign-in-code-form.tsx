@@ -9,9 +9,18 @@ import { verifySignInCode } from "@/lib/sign-in-code";
 /**
  * The "enter the code we emailed you" step, shared by sign-up and log-in.
  * The code was sent by sendSignInCode; this checks it and opens the
- * dashboard.
+ * dashboard. A password chosen on the sign-up page rides along and is saved
+ * once the code is accepted.
  */
-export function SignInCodeForm({ email, onBack }: { email: string; onBack: () => void }) {
+export function SignInCodeForm({
+  email,
+  password,
+  onBack,
+}: {
+  email: string;
+  password?: string;
+  onBack: () => void;
+}) {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,12 +30,13 @@ export function SignInCodeForm({ email, onBack }: { email: string; onBack: () =>
     event.preventDefault();
     setError(null);
     startTransition(async () => {
-      const result = await verifySignInCode(email, code);
+      const result = await verifySignInCode(email, code, password || undefined);
       if (!result.ok) {
         setError(result.error);
         return;
       }
-      router.replace("/");
+      // Signed in, but the password was refused: let them pick another.
+      router.replace(result.passwordSaved ? "/" : "/auth/reset-password");
       router.refresh();
     });
   }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthFrame } from "@/components/auth-frame";
 import { PasswordInput } from "@/components/password-input";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 import { createClient } from "@glamsite/shared/supabase/client";
 
 const EXPIRED_LINK =
@@ -91,8 +92,8 @@ export default function ResetPasswordPage() {
     const password = String(new FormData(form).get("password") ?? "");
     const confirm = String(new FormData(form).get("confirm") ?? "");
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       setLoading(false);
       return;
     }
@@ -150,11 +151,11 @@ export default function ResetPasswordPage() {
       >
         <label className="block">
           <span className="text-sm font-medium">New password</span>
-          <PasswordInput name="password" required minLength={6} autoComplete="new-password" />
+          <PasswordInput name="password" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" />
         </label>
         <label className="block">
           <span className="text-sm font-medium">Confirm password</span>
-          <PasswordInput name="confirm" required minLength={6} autoComplete="new-password" />
+          <PasswordInput name="confirm" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" />
         </label>
 
         {error ? <p className="text-sm text-delta-down">{error}</p> : null}

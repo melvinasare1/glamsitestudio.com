@@ -11,9 +11,9 @@ import { createClient } from "@glamsite/shared/supabase/client";
 import { requestPasswordReset } from "./actions";
 
 /**
- * Two ways in: a code emailed to the owner (the default, since
- * sign-up never asks for a password), or a password they've set with
- * "Set or reset password".
+ * Two ways in: a code emailed to the owner (the default, since a
+ * password is optional at sign-up), or a password they chose on sign-up
+ * or later with "Set or reset password".
  */
 
 export default function LoginPage() {
@@ -63,7 +63,7 @@ export default function LoginPage() {
       if (signInError) {
         setError(
           signInError.message === "Invalid login credentials"
-            ? "No account found for that email and password."
+            ? "Wrong email or password. If you've never set a password, email yourself a code instead."
             : signInError.message
         );
         return;
