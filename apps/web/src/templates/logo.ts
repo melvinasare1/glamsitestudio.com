@@ -1,7 +1,4 @@
-import { getImageProps } from "next/image";
-
-/** Hosts next.config.js lets the image optimizer fetch from. */
-const OPTIMIZABLE = /^(\/(?!\/)|https:\/\/([a-z0-9-]+\.)*supabase\.co\/|https:\/\/images\.unsplash\.com\/)/;
+import { imageSources } from "./media";
 
 /**
  * src/srcSet for an owner's logo, resized for the width it is shown at.
@@ -11,7 +8,6 @@ const OPTIMIZABLE = /^(\/(?!\/)|https:\/\/([a-z0-9-]+\.)*supabase\.co\/|https:\/
  * only the file is swapped for a resized one (1x and 2x).
  */
 export function logoSources(src: string, maxWidth: number): { src: string; srcSet?: string } {
-  if (!OPTIMIZABLE.test(src)) return { src };
-  const { props } = getImageProps({ src, alt: "", width: maxWidth, height: maxWidth });
-  return { src: props.src, srcSet: props.srcSet };
+  const { src: resized, srcSet } = imageSources(src, maxWidth);
+  return srcSet ? { src: resized, srcSet } : { src: resized };
 }

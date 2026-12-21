@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { Loader2Icon, RotateCwIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { createClient } from "@glamsite/shared/supabase/client";
 import { Button } from "@/components/ui/button";
-import { uploadSiteImage } from "@/lib/media";
+import { encodeCanvas, uploadSiteImage } from "@/lib/media";
+import { previewSources } from "@/lib/image-sources";
 
 /** Frames taken from the video: 10° apart over one full turn. */
 const FRAME_COUNT = 36;
@@ -61,7 +62,7 @@ export function SpinVideoInput({
       {shown ? (
         <div className="grid gap-2">
           <div className="relative aspect-[3/4] w-40 overflow-hidden rounded-xl border border-black/10 bg-mist">
-            <img src={shown} alt="" className="h-full w-full object-contain" />
+            <img {...previewSources(shown, 160)} alt="" className="h-full w-full object-contain" />
             <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium">360°</span>
           </div>
           <input
@@ -134,7 +135,7 @@ export async function extractFrames(source: File | string, onProgress: (done: nu
       // One full turn across the clip: frame i sits i/N of the way through.
       await seek(video, Math.max(0.01, (duration * index) / FRAME_COUNT));
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+      const blob = await encodeCanvas(canvas);
       if (!blob) throw new Error("Couldn't save a frame.");
       frames.push(blob);
       onProgress(index + 1);
@@ -154,7 +155,8 @@ export async function uploadFrames(businessId: string, frames: Blob[], onProgres
     await Promise.all(
       frames.slice(start, start + UPLOAD_CONCURRENCY).map(async (blob, offset) => {
         const index = start + offset;
-        const image = new File([blob], `spin-${String(index).padStart(2, "0")}.webp`, { type: blob.type });
+        const extension = blob.type === "image/webp" ? "webp" : "jpg";
+        const image = new File([blob], `spin-${String(index).padStart(2, "0")}.${extension}`, { type: blob.type });
         urls[index] = await uploadSiteImage(supabase, businessId, image, () => {});
         uploaded += 1;
         onProgress(uploaded);

@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- public storage URLs of fresh cut-outs */
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { previewSources } from "@/lib/image-sources";
 import { useRouter } from "next/navigation";
 import { Loader2Icon, RotateCwIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -164,7 +165,7 @@ export function CreateSpinField({
     return (
       <div className="grid gap-3">
         <div className="relative aspect-[3/4] w-48 overflow-hidden rounded-lg bg-muted">
-          <img src={shown} alt="360° spin preview" className="h-full w-full object-contain object-bottom" />
+          <img {...previewSources(shown, 192)} alt="360° spin preview" className="h-full w-full object-contain object-bottom" />
           <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium">360°</span>
         </div>
         <input

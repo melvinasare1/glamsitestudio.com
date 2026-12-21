@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- public storage URLs */
 import { useState } from "react";
+import { previewSources } from "@/lib/image-sources";
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import type { Service, StaffMember } from "@glamsite/shared/types";
 import { ImageInput } from "@/components/editor/image-input";
@@ -71,7 +72,7 @@ export function TeamManager({
             {staff.map((person, index) => (
               <li key={person.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 {person.photoUrl ? (
-                  <img src={person.photoUrl} alt="" className="size-11 rounded-full object-cover" />
+                  <img {...previewSources(person.photoUrl, 44)} alt="" className="size-11 rounded-full object-cover" />
                 ) : (
                   <span className="flex size-11 items-center justify-center rounded-full bg-mist font-semibold">
                     {person.name.charAt(0)}

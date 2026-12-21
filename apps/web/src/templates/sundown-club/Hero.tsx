@@ -1,6 +1,7 @@
 import { ArrowDown } from "lucide-react";
 import { Awning, Button, Kicker, Photo, container } from "./parts";
 import styles from "./sundown.module.css";
+import { capPhoneDensity } from "../media";
 
 export type DirectoryItem = { href: string; label: string; detail: React.ReactNode };
 
@@ -69,7 +70,7 @@ export function Hero({
                   <Photo
                     src={image}
                     alt={`Nails by ${name}`}
-                    sizes="(min-width: 1320px) 520px, (min-width: 1024px) 40vw, (min-width: 640px) 26rem, 90vw"
+                    sizes={capPhoneDensity("(min-width: 1320px) 520px, (min-width: 1024px) 40vw, (min-width: 640px) 26rem, 90vw")}
                     priority
                     className={mobileImage ? "hidden md:block" : ""}
                   />

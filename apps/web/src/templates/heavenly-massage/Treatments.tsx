@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Section, container, h2, sectionPad, type Ground } from "./parts";
 import styles from "./hm.module.css";
+import { capPhoneDensity } from "../media";
 
 export type Highlight = { id: string; name: string; image: string; note: string; href: string };
 
@@ -34,7 +35,7 @@ export function Treatments({ ground, heading, items }: { ground: Ground; heading
                   src={item.image}
                   alt=""
                   fill
-                  sizes="(min-width: 1320px) 520px, 40vw"
+                  sizes={capPhoneDensity("(min-width: 1320px) 520px, 40vw")}
                   className={`${styles.photo} object-cover ${index === shown ? "scale-100 opacity-100" : "scale-[1.03] opacity-0"}`}
                 />
               ))}

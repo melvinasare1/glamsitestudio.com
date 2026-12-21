@@ -15,6 +15,7 @@ import { telHref, whatsappHref } from "@/lib/contact";
 import { ContactForm } from "../ContactForm";
 import { bookingHref, brandStyle, mapEmbedUrl, opensInNewTab } from "../shared";
 import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /**
  * Plain layout that renders every section from the shared content schema.
@@ -79,7 +80,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
           </div>
           {image ? (
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl">
-              <Image src={image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              <Image src={image} alt="" fill sizes={capPhoneDensity("(min-width: 768px) 50vw, 100vw")} className="object-cover" />
             </div>
           ) : null}
         </section>
@@ -139,7 +140,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
                       src={person.photoUrl}
                       alt={person.name}
                       fill
-                      sizes="(min-width: 768px) 33vw, 50vw"
+                      sizes={capPhoneDensity("(min-width: 768px) 33vw, 50vw")}
                       className="object-cover"
                     />
                   </div>
@@ -174,7 +175,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
                     src={item.image}
                     alt={item.caption || ""}
                     fill
-                    sizes="(min-width: 768px) 33vw, 50vw"
+                    sizes={capPhoneDensity("(min-width: 768px) 33vw, 50vw")}
                     className="object-cover"
                   />
                 </div>

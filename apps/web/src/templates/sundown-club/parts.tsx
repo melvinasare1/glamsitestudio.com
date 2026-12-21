@@ -3,6 +3,7 @@ import { getImageProps } from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { opensInNewTab } from "../shared";
 import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 import styles from "./sundown.module.css";
 
 /** Small building blocks every Sundown Club section shares. */
@@ -81,7 +82,8 @@ const WIDTHS = [160, 320, 480, 768, 1080, 1440, 1920];
  * src/srcSet for a photo. Unsplash photos are resized by Unsplash's own CDN;
  * everything else, such as owner uploads, goes through next/image.
  */
-export function photoSources(src: string, sizes: string, priority = false) {
+export function photoSources(src: string, wanted: string, priority = false) {
+  const sizes = capPhoneDensity(wanted);
   if (UNSPLASH.test(src)) {
     const url = new URL(src);
     const at = (width: number) => {

@@ -14,6 +14,7 @@ import { MobileMenu } from "./MobileMenu";
 import { PriceList, type PriceGroup } from "./PriceList";
 import { Rail } from "./Rail";
 import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /**
  * Luxe (template 1, hair), single-page size. Premium and warm: espresso,
@@ -278,7 +279,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
                     src={aboutImage}
                     alt=""
                     fill
-                    sizes="(min-width: 768px) 50vw, 100vw"
+                    sizes={capPhoneDensity("(min-width: 768px) 50vw, 100vw")}
                     className="object-cover"
                   />
                 </div>
@@ -325,7 +326,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
                             src={person.photoUrl}
                             alt={person.name}
                             fill
-                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 78vw"
+                            sizes={capPhoneDensity("(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 78vw")}
                             className="object-cover"
                           />
                         </div>
@@ -369,7 +370,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
                           src={item.image}
                           alt={item.caption || ""}
                           fill
-                          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 70vw"
+                          sizes={capPhoneDensity("(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 70vw")}
                           className="object-cover"
                         />
                       </div>
@@ -530,7 +531,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
           <section className="relative isolate overflow-hidden bg-[var(--lx-dark)] text-[var(--lx-dark-ink)]">
             {heroImage ? (
               <>
-                <Image src={heroImage} alt="" fill sizes="100vw" className="-z-10 object-cover object-[72%_30%]" />
+                <Image src={heroImage} alt="" fill sizes={capPhoneDensity("100vw")} className="-z-10 object-cover object-[72%_30%]" />
                 <div aria-hidden className="absolute inset-0 -z-10 bg-[rgba(18,12,8,0.78)]" />
               </>
             ) : null}

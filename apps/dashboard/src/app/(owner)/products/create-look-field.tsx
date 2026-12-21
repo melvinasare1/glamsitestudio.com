@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- public storage URL of a fresh cut-out */
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { previewSources } from "@/lib/image-sources";
 import { useRouter } from "next/navigation";
 import { SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -67,7 +68,7 @@ export function CreateLookField({
   if (look) {
     return (
       <div className="grid gap-3">
-        <img src={look.lookUrl} alt="AI look of a model wearing this wig" className="max-h-80 w-auto justify-self-start rounded-lg bg-muted" />
+        <img {...previewSources(look.lookUrl, 320)} alt="AI look of a model wearing this wig" className="max-h-80 w-auto justify-self-start rounded-lg bg-muted" />
         <p className="text-sm text-muted-foreground">Happy with it? It replaces the product photo on your site.</p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" onClick={approve} loading={pending}>

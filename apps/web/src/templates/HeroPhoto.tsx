@@ -1,4 +1,5 @@
 import Image, { getImageProps } from "next/image";
+import { capPhoneDensity } from "./media";
 
 /**
  * Full-bleed hero photo. When a phone photo is set, small screens use that
@@ -22,6 +23,7 @@ export function HeroPhoto({
   /** Widest screen, in CSS pixels, that gets the phone photo. */
   mobileMaxWidth?: number;
 }) {
+  sizes = capPhoneDensity(sizes);
   const desktop = image || mobileImage;
   const phone = mobileImage || image;
   if (!desktop) return null;
@@ -35,7 +37,7 @@ export function HeroPhoto({
     src: phone,
     width: 1080,
     height: 1440,
-    sizes: "100vw",
+    sizes: capPhoneDensity("100vw"),
   });
   const { props: desktopProps } = getImageProps({
     alt: "",
@@ -48,7 +50,7 @@ export function HeroPhoto({
 
   return (
     <picture>
-      <source media={`(max-width: ${mobileMaxWidth}px)`} srcSet={mobileSrcSet} sizes="100vw" />
+      <source media={`(max-width: ${mobileMaxWidth}px)`} srcSet={mobileSrcSet} sizes={capPhoneDensity("100vw")} />
       {/* picture picks one source; next/image cannot switch files by breakpoint. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img {...desktopProps} alt="" className={`absolute inset-0 h-full w-full ${className}`} />
