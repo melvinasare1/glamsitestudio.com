@@ -83,6 +83,29 @@ export const BILLING_INTERVALS: readonly BillingInterval[] = ["month", "year"];
 /** Yearly billing charges this many months: two months free. */
 export const MONTHS_CHARGED_PER_YEAR = 10;
 
+/**
+ * Every new site launches on the same offer, whichever plan and billing
+ * interval the owner picked: $1 today for the first month, then the plan's
+ * normal price (monthly or yearly) from a month later. There is no way to
+ * skip it and start the full subscription straight away.
+ */
+export const FIRST_MONTH_PRICE_CENTS = 100;
+
+/**
+ * When the $1 first month ends and the plan's own billing starts: the same
+ * day next month (clamped to the month's last day, so Jan 31 gives Feb 28),
+ * as a Unix timestamp for Stripe's trial_end.
+ */
+export function firstMonthEndsAt(now: Date = new Date()): number {
+  const end = new Date(now.getTime());
+  const day = end.getUTCDate();
+  end.setUTCDate(1);
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  const lastDay = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 0)).getUTCDate();
+  end.setUTCDate(Math.min(day, lastDay));
+  return Math.floor(end.getTime() / 1000);
+}
+
 /** Hosting price for one billing period of the given interval, in cents. */
 export function hostingPriceCents(tier: HostingTier, interval: BillingInterval): number {
   const monthly = HOSTING_TIER_PRICE_CENTS[tier];

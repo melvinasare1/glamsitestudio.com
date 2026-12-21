@@ -64,10 +64,9 @@ export function Pricing() {
 
       <div className="mt-6 grid gap-2 text-sm leading-relaxed text-smoke">
         <p>
-          Prices in US dollars. Building your site is free. On monthly billing you pay $1 when you launch, which covers
-          your first month of hosting, then your plan renews at its monthly price. Yearly billing is charged up front at
-          10 months&apos; price for 12 and doesn&apos;t include the $1 month. Change plans or cancel any time from your
-          dashboard.
+          Prices in US dollars. Building your site is free. You pay $1 when you launch, which covers your first month
+          of hosting. From the second month your plan renews at its monthly price, or at its yearly price (10
+          months&apos; price for 12) if you chose yearly. Change plans or cancel any time from your dashboard.
         </p>
         <p>
           Online payments are processed through your own connected Stripe account. A 1% Glam Site platform fee applies

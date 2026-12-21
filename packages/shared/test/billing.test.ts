@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 import { afterEach, test } from "node:test";
 import {
   bookingAddonPriceCents,
+  firstMonthEndsAt,
   hostingPriceCents,
   isCancelReason,
   platformFeeCents,
@@ -65,4 +66,13 @@ test("the retention offer is monthly-only and once", () => {
   assert.equal(retentionOfferAvailable({ ...billing, retentionOfferUsedAt: "2026-12-07T00:00:00Z" }), false);
   assert.equal(isCancelReason("too_expensive"), true);
   assert.equal(isCancelReason("bored"), false);
+});
+
+test("firstMonthEndsAt is the same day next month, clamped to the month's end", () => {
+  const at = (iso: string) => firstMonthEndsAt(new Date(iso));
+  const ts = (iso: string) => Date.parse(iso) / 1000;
+  assert.equal(at("2026-12-21T09:55:00Z"), ts("2027-01-21T09:55:00Z"));
+  assert.equal(at("2027-01-31T12:00:00Z"), ts("2027-02-28T12:00:00Z"));
+  assert.equal(at("2028-01-31T12:00:00Z"), ts("2028-02-29T12:00:00Z"));
+  assert.equal(at("2027-03-31T00:00:00Z"), ts("2027-04-30T00:00:00Z"));
 });

@@ -6,6 +6,8 @@ import {
   bookingAddonPriceCents,
   CANCEL_REASONS,
   canCustomizeEmailToggles,
+  FIRST_MONTH_PRICE_CENTS,
+  firstMonthEndsAt,
   hasLegacyBookingAddonCharge,
   HOSTING_TIER_LABEL,
   HOSTING_TIERS,
@@ -31,7 +33,6 @@ import { createAdminClient } from "@glamsite/shared/supabase/admin";
 import { getDashboardUrl } from "@glamsite/shared/supabase/env";
 import {
   getOrCreateBookingAddonProduct,
-  getOrCreateFirstMonthCoupon,
   getOrCreateHostingProduct,
   getOrCreateRetentionCoupon,
   getStripe,
@@ -79,10 +80,13 @@ export type PortalResult = { ok: true; url: string } | { ok: false; error: strin
 
 /**
  * The only thing gated on payment: launching the site (making it public).
- * Everything else in the dashboard is open from sign-up. Monthly plans get
- * $1 for the first month; yearly plans are already two months free, so no
- * $1 offer. An owner who has paid before (relaunching after cancelling)
- * doesn't get the $1 month again.
+ * Everything else in the dashboard is open from sign-up. Every first launch
+ * is $1 for the first month, whatever plan and interval the owner picked:
+ * Checkout charges a one-off $1 today and starts the subscription with its
+ * first real bill (monthly or yearly price) a month later. There is no
+ * option to skip the $1 month and pay the full price up front. An owner who
+ * has paid before (relaunching after cancelling) doesn't get the $1 month
+ * again and is billed the plan price straight away.
  */
 export async function startLaunchCheckout(): Promise<PortalResult> {
   const ctx = await ownerContext();
@@ -107,8 +111,7 @@ export async function startLaunchCheckout(): Promise<PortalResult> {
 
   try {
     const stripe = getStripe();
-    const firstMonthOffer = interval === "month" && !previousCustomerId;
-    const coupon = firstMonthOffer ? await getOrCreateFirstMonthCoupon(stripe, priceCents) : null;
+    const firstMonthOffer = !previousCustomerId;
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       ...(previousCustomerId ? { customer: previousCustomerId } : { customer_email: ctx.business.email }),
@@ -124,8 +127,21 @@ export async function startLaunchCheckout(): Promise<PortalResult> {
           },
           quantity: 1,
         },
+        // The $1 first month: a one-off charge on the first invoice, while
+        // the plan itself waits a month (trial_end below) before its first bill.
+        ...(firstMonthOffer
+          ? [
+              {
+                price_data: {
+                  currency: "usd",
+                  product_data: { name: "First month of hosting" },
+                  unit_amount: FIRST_MONTH_PRICE_CENTS,
+                },
+                quantity: 1,
+              },
+            ]
+          : []),
       ],
-      ...(coupon ? { discounts: [{ coupon: coupon.id }] } : {}),
       // session_id lets the Overview page confirm the subscription itself
       // on first load (confirmLaunchIfNeeded below) instead of only
       // trusting the webhook's timing — confirmLaunchFromSession is
@@ -133,7 +149,10 @@ export async function startLaunchCheckout(): Promise<PortalResult> {
       success_url: `${getDashboardUrl()}/?launched=1&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${getDashboardUrl()}/billing?checkout=cancelled`,
       metadata: { businessId: ctx.business.id },
-      subscription_data: { metadata: { businessId: ctx.business.id } },
+      subscription_data: {
+        metadata: { businessId: ctx.business.id },
+        ...(firstMonthOffer ? { trial_end: firstMonthEndsAt() } : {}),
+      },
     });
     if (!session.url) return { ok: false, error: "Couldn't start checkout. Try again." };
     return { ok: true, url: session.url };
