@@ -28,6 +28,10 @@ import { NavMain, type NavSection } from "@/components/nav-main";
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
 import { usesAiCredits } from "@glamsite/shared/credits";
 import { useBusiness } from "@/lib/business-context";
+import { STORE_ENABLED } from "@/lib/store";
+
+// Hidden while the store is unfinished; see lib/store.ts.
+const STORE_URLS = new Set(["/products", "/orders"]);
 
 const SECTIONS: NavSection[] = [
   { items: [{ title: "Overview", url: "/", icon: LayoutDashboardIcon }] },
@@ -75,6 +79,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const sections = SECTIONS.map((section) => ({
     ...section,
     items: section.items.flatMap((item) => {
+      if (!STORE_ENABLED && STORE_URLS.has(item.url)) return [];
       if (item.url === "/appointments") return [{ ...item, badge: pendingCount }];
       if (item.url === "/products" && aiCredits) return [item, { title: "AI credits", url: "/ai-credits", icon: SparklesIcon }];
       return [item];

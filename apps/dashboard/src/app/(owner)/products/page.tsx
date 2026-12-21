@@ -2,6 +2,8 @@ import { productFromRow } from "@glamsite/shared/mappers";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { PageBody, PageHeader } from "@/components/page";
 import { requireBusiness } from "@/lib/business";
+import { STORE_ENABLED } from "@/lib/store";
+import { notFound } from "next/navigation";
 import { openSpins } from "@/lib/spins";
 import { usesAiCredits } from "@glamsite/shared/credits";
 import { ProductsManager } from "./products-manager";
@@ -12,6 +14,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 export default async function ProductsPage() {
+  if (!STORE_ENABLED) notFound();
   const { business } = await requireBusiness();
   const supabase = await createClient();
   const { data } = await supabase.from("products").select("*").eq("business_id", business.id).order("position");

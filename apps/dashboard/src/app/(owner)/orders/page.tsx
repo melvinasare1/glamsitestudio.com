@@ -2,11 +2,14 @@ import { orderFromRow, orderItemFromRow } from "@glamsite/shared/mappers";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { PageBody, PageHeader } from "@/components/page";
 import { requireBusiness } from "@/lib/business";
+import { STORE_ENABLED } from "@/lib/store";
+import { notFound } from "next/navigation";
 import { OrdersManager } from "./orders-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrdersPage() {
+  if (!STORE_ENABLED) notFound();
   const { business } = await requireBusiness();
   const supabase = await createClient();
   const [orders, items] = await Promise.all([
