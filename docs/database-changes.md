@@ -16,6 +16,23 @@ Revert the application code first.
 | Applied | 20 Dec 2026 21:56 UTC, history version `20261220215628` (`sundown_club_template`), by Claude through the Supabase connection at the owner's request, from the repo file as-is | 21 Dec 2026 04:01 UTC, history version `20261221040124` (`sundown_club_template`), same way, after staging verified. A second attempt in the same second failed on the history key and changed nothing |
 | Verified | `sundown-club` present at position 9, `is_active` true, 10 templates | Same checks |
 
+## Staging and production · `20261220190000_curl_assembly_template`
+
+**What:** adds the `curl-assembly` row to `public.templates` (position 8),
+allowing businesses to select the Curl Assembly (magazine-style one-page curl
+salon) template. Additive; no existing rows or business content are changed.
+
+**File:** `supabase/migrations/20261220190000_curl_assembly_template.sql`
+(sha256 `4b502bfd…7b05da5`, as merged in #67).
+**Undo:** `supabase/rollbacks/20261220190000_curl_assembly_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; 8 templates (luxe … lido, positions 0–7); history ended at `template_purchases` | Same eight templates; same history end |
+| Applied | 20 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 20 Dec 2026 21:56 UTC, history version `20261220215633`, same way, after staging verified |
+| Verified | `curl-assembly` present at position 8, `is_active` true, 9 templates | Same checks |
+
 ## Staging and production · `20261220100000_template_purchases`
 
 **What:** additive. New table `public.template_purchases` (one row per

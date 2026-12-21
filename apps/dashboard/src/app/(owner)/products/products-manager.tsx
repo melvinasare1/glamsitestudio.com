@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- public storage URLs at unknown sizes */
 import { useState } from "react";
+import { previewSources } from "@/lib/image-sources";
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { Product } from "@glamsite/shared/types";
@@ -86,7 +87,7 @@ export function ProductsManager({
             {sorted.map((product, index) => (
               <li key={product.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 {product.thumbnailUrl ? (
-                  <img src={product.thumbnailUrl} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
+                  <img {...previewSources(product.thumbnailUrl, 48)} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
                 ) : null}
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{product.name}</p>

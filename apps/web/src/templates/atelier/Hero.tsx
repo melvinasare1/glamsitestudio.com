@@ -1,5 +1,6 @@
 import { Button, Photo, TextLink, container, label, photoSources } from "./parts";
 import styles from "./atelier.module.css";
+import { capPhoneDensity } from "../media";
 
 /**
  * Opening spread: the brand colour as a full-height field with the owner's
@@ -46,14 +47,14 @@ export function Hero({
             {mobileImage && image && mobileImage !== image ? (
               // The phone photo below the wide layout; the browser downloads only one.
               <picture>
-                <source media="(max-width: 1023px)" sizes="100vw" srcSet={photoSources(mobileImage, "100vw", true).srcSet} />
+                <source media="(max-width: 1023px)" sizes={capPhoneDensity("100vw")} srcSet={photoSources(mobileImage, "100vw", true).srcSet} />
                 <Photo src={image} alt="" sizes="56vw" priority position="50% 22%" />
               </picture>
             ) : (
               <Photo
                 src={image || mobileImage}
                 alt=""
-                sizes="(min-width: 1024px) 56vw, 100vw"
+                sizes={capPhoneDensity("(min-width: 1024px) 56vw, 100vw")}
                 priority
                 position="50% 22%"
               />

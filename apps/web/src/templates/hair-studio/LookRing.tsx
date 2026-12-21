@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- storage URLs at unknown sizes */
 import { useEffect, useRef, useState } from "react";
+import { imageSources } from "../media";
 
 export type RingLook = { id: string; name: string; photoUrl: string; hasSpin: boolean };
 
@@ -94,7 +95,7 @@ export function LookRing({
                 style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--hs-ink) 22%, transparent), transparent)" }}
               />
               <img
-                src={look.photoUrl}
+                {...imageSources(look.photoUrl, 540)}
                 alt={isFront ? look.name : ""}
                 draggable={false}
                 loading={distance <= 1 ? "eager" : "lazy"}

@@ -17,6 +17,7 @@ import { Rail } from "./Rail";
 import { ShopSection } from "./ShopSection";
 import { SmoothScroll } from "./SmoothScroll";
 import { logoSources } from "../logo";
+import { capPhoneDensity } from "../media";
 
 /**
  * Salon (template 2, hair/nails/lash-brow/makeup), multipage size. Modern,
@@ -374,7 +375,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
                       src={aboutImage}
                       alt=""
                       fill
-                      sizes="(min-width: 768px) 45vw, 100vw"
+                      sizes={capPhoneDensity("(min-width: 768px) 45vw, 100vw")}
                       className="object-cover transition duration-500 hover:scale-[1.03]"
                     />
                   </div>
@@ -432,7 +433,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
                             src={person.photoUrl}
                             alt={person.name}
                             fill
-                            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                            sizes={capPhoneDensity("(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw")}
                             className="object-cover transition duration-500 hover:scale-[1.03]"
                           />
                           <div
@@ -493,7 +494,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
                         src={item.image}
                         alt={item.caption || ""}
                         fill
-                        sizes="(min-width: 768px) 25vw, 50vw"
+                        sizes={capPhoneDensity("(min-width: 768px) 25vw, 50vw")}
                         className="object-cover transition duration-500 group-hover:scale-[1.03]"
                       />
                     </div>

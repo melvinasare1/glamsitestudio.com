@@ -1,5 +1,6 @@
-import { Block, Photo, TextLink, container, mono, quiet } from "./parts";
+import { Block, Photo, TextLink, container, mono, photoSources, quiet } from "./parts";
 import styles from "./exhibit.module.css";
+import { capPhoneDensity } from "../media";
 
 /**
  * The opening wall. The headline is set as wall vinyl in ink; one portrait
@@ -67,11 +68,11 @@ export function Hero({
           <figure className="relative order-3 ml-auto mt-6 w-[86%] sm:w-[70%] lg:order-none lg:col-span-5 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:ml-0 lg:mt-[clamp(2rem,4vw,4rem)] lg:w-auto">
             <div className={`${styles.hang} relative aspect-[4/5] overflow-hidden bg-[var(--ex-floor)]`}>
               <picture>
-                {mobileImage && image ? <source media="(max-width: 767px)" srcSet={mobileImage} /> : null}
+                {mobileImage && image ? <source media="(max-width: 767px)" sizes={capPhoneDensity("100vw")} srcSet={photoSources(mobileImage, "100vw", true).srcSet} /> : null}
                 <Photo
                   src={image || mobileImage}
                   alt={`Hair by ${name}`}
-                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  sizes={capPhoneDensity("(min-width: 1024px) 40vw, 100vw")}
                   priority
                   className={styles.hangImg}
                 />

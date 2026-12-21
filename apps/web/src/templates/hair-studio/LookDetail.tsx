@@ -4,6 +4,7 @@
 import { ArrowLeftIcon } from "lucide-react";
 import { lookImage } from "@glamsite/shared/shop";
 import type { Product } from "@glamsite/shared/types";
+import { imageSources } from "../media";
 import { SpinViewer } from "./SpinViewer";
 
 /**
@@ -28,7 +29,7 @@ export function LookDetail({ look, onClose }: { look: Product; onClose: () => vo
         {hasSpin ? (
           <SpinViewer key={look.id} frames={look.spinFrames} alt={look.name} />
         ) : (
-          <img src={lookImage(look)} alt={look.name} className="relative h-full w-full object-contain object-bottom" />
+          <img {...imageSources(lookImage(look), 540)} alt={look.name} className="relative h-full w-full object-contain object-bottom" />
         )}
       </div>
       <button
