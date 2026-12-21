@@ -1,3 +1,19 @@
+## Staging and production · `20261220200000_sundown_club_template`
+
+**What:** additive. Adds the Sundown Club template to `public.templates`
+(`sundown-club`, position 9) so owners can pick it. Existing template rows and
+business content are unchanged.
+
+**File:** `supabase/migrations/20261220200000_sundown_club_template.sql` (sha256 `e6c0edf6…29dcb54f`).
+**Undo:** `supabase/rollbacks/20261220200000_sundown_club_template.down.sql`.
+**Order:** after `20261220190000_curl_assembly_template`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | No `sundown-club` row | No `sundown-club` row |
+| Applied | 20–21 Dec 2026, by Claude through the Supabase connection, asked for by the owner | 21 Dec 2026 ~04:05 UTC, by Claude through the Supabase connection, asked for by the owner |
+| Verified | `sundown-club` row present at position 9 | Same check passes |
+
 ## Staging and production · `20261220190000_curl_assembly_template`
 
 **What:** adds the `curl-assembly` row to `public.templates` (position 8),
@@ -14,6 +30,8 @@ Revert the application code first.
 | Before | Row absent; 8 templates (luxe … lido, positions 0–7); history ended at `template_purchases` | Same eight templates; same history end |
 | Applied | 20 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 20 Dec 2026 21:56 UTC, history version `20261220215633`, same way, after staging verified |
 | Verified | `curl-assembly` present at position 8, `is_active` true, 9 templates | Same checks |
+
+Note: on 21 Dec ~04:01 UTC the same insert was run again on both projects (a no-op thanks to `on conflict do nothing`), so each history has a second entry named `curl_assembly_template`.
 
 ## Staging and production · `20261220100000_template_purchases`
 
