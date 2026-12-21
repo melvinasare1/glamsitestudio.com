@@ -1,3 +1,35 @@
+## Staging and production · `20261220200000_sundown_club_template`
+
+**What:** additive. Adds the Sundown Club template to `public.templates`
+(`sundown-club`, position 9) so owners can pick it. Existing template rows and
+business content are unchanged.
+
+**File:** `supabase/migrations/20261220200000_sundown_club_template.sql` (sha256 `e6c0edf6…29dcb54f`).
+**Undo:** `supabase/rollbacks/20261220200000_sundown_club_template.down.sql`.
+**Order:** after `20261220190000_curl_assembly_template`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | No `sundown-club` row | No `sundown-club` row |
+| Applied | 20–21 Dec 2026, by Claude through the Supabase connection, asked for by the owner | 21 Dec 2026 ~04:05 UTC, by Claude through the Supabase connection, asked for by the owner |
+| Verified | `sundown-club` row present at position 9 | Same check passes |
+
+## Staging and production · `20261220190000_curl_assembly_template`
+
+**What:** additive. Adds the Curl Assembly template to `public.templates`
+(`curl-assembly`, position 8) so owners can pick it. Existing template rows and
+business content are unchanged.
+
+**File:** `supabase/migrations/20261220190000_curl_assembly_template.sql` (sha256 `4b502bfd…b7b05da5`).
+**Undo:** `supabase/rollbacks/20261220190000_curl_assembly_template.down.sql`.
+**Order:** after `20261220100000_template_purchases`.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | No `curl-assembly` row | No `curl-assembly` row |
+| Applied | 20–21 Dec 2026, by Claude through the Supabase connection, asked for by the owner | 21 Dec 2026 ~04:05 UTC, by Claude through the Supabase connection, asked for by the owner |
+| Verified | `curl-assembly` row present at position 8 | Same check passes |
+
 ## Staging and production · `20261220100000_template_purchases`
 
 **What:** additive. New table `public.template_purchases` (one row per
