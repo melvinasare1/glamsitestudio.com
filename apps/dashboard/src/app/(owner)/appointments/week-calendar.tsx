@@ -11,6 +11,8 @@ const HOUR_PX = 56;
 /** The grid always shows at least these hours, so a quiet week still looks like a working day. */
 const DEFAULT_FIRST_HOUR = 8;
 const DEFAULT_LAST_HOUR = 20;
+/** Shortest block drawn, in minutes, so a short appointment stays readable. Lanes use it too, so blocks never cover each other. */
+const MIN_BLOCK_MINUTES = Math.ceil((22 / HOUR_PX) * 60);
 
 type Placed = {
   item: Appointment;
@@ -79,7 +81,10 @@ export function WeekCalendar({
       const endParts = zonedParts(new Date(item.endsAt), timeZone);
       const start = startParts.minutes;
       // An appointment that runs past midnight is drawn to the end of its first day.
-      const end = endParts.ymd === startParts.ymd ? Math.max(endParts.minutes, start + 15) : 24 * 60;
+      const end = Math.min(
+        24 * 60,
+        Math.max(endParts.ymd === startParts.ymd ? endParts.minutes : 24 * 60, start + MIN_BLOCK_MINUTES)
+      );
       map.set(startParts.ymd, [...(map.get(startParts.ymd) ?? []), { item, start, end }]);
       first = Math.min(first, start);
       last = Math.max(last, end);
@@ -133,7 +138,7 @@ export function WeekCalendar({
                 <div key={hour} className="absolute inset-x-0 border-t border-black/5" style={{ top: top(hour * 60) }} />
               ))}
               {(byDay.get(day) ?? []).map(({ item, start, end, lane, lanes }) => {
-                const height = Math.max(top(end) - top(start), 22);
+                const height = top(end) - top(start);
                 return (
                   <button
                     key={item.id}
