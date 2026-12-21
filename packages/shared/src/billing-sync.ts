@@ -8,18 +8,19 @@
  */
 import type Stripe from "stripe";
 import { createAdminClient } from "./supabase/admin";
-import { stripeObjectId } from "./stripe";
+import { getStripe, stripeObjectId } from "./stripe";
 
 export async function confirmLaunchFromSession(session: Stripe.Checkout.Session): Promise<void> {
   const businessId = session.metadata?.businessId;
   if (!businessId) return;
 
   const admin = createAdminClient();
+  const subscriptionStatus = await launchedSubscriptionStatus(session);
 
   const { error: billingError } = await admin
     .from("business_billing")
     .update({
-      subscription_status: "active",
+      subscription_status: subscriptionStatus,
       stripe_customer_id: stripeObjectId(session.customer),
       stripe_subscription_id: stripeObjectId(session.subscription),
     })
@@ -40,4 +41,23 @@ export async function confirmLaunchFromSession(session: Stripe.Checkout.Session)
     .update({ status: "live", published_at: business.published_at ?? new Date().toISOString() })
     .eq("id", businessId);
   if (statusError) console.error("[billing] launch publish failed", businessId, statusError);
+}
+
+/**
+ * "trialing" during the $1 first month (the plan's first bill waits a
+ * month), "active" for a relaunch billed straight away. Read from the
+ * subscription itself; falls back to "active" if Stripe can't be reached,
+ * and the next customer.subscription.updated webhook corrects it.
+ */
+async function launchedSubscriptionStatus(session: Stripe.Checkout.Session): Promise<"active" | "trialing"> {
+  try {
+    const subscription =
+      typeof session.subscription === "string"
+        ? await getStripe().subscriptions.retrieve(session.subscription)
+        : session.subscription;
+    return subscription?.status === "trialing" ? "trialing" : "active";
+  } catch (error) {
+    console.error("[billing] launch: couldn't read subscription status", error);
+    return "active";
+  }
 }
