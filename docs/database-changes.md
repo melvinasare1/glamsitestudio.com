@@ -31,6 +31,8 @@ Revert the application code first.
 | Applied | 20 Dec 2026, by Claude through the Supabase connection at the owner's request, from the repo file as-is | 20 Dec 2026 21:56 UTC, history version `20261220215633`, same way, after staging verified |
 | Verified | `curl-assembly` present at position 8, `is_active` true, 9 templates | Same checks |
 
+Note: on 21 Dec ~04:01 UTC the same insert was run again on both projects (a no-op thanks to `on conflict do nothing`), so each history has a second entry named `curl_assembly_template`.
+
 ## Staging and production · `20261220100000_template_purchases`
 
 **What:** additive. New table `public.template_purchases` (one row per
