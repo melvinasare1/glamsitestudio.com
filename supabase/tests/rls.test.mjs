@@ -401,6 +401,24 @@ check("an unknown business status is rejected", Boolean(badStatus));
   await db.exec("rollback");
   check("the platform reviews rollback runs", !downFailed, downFailed ?? "");
   check("the platform reviews migration reapplies after its rollback", !upFailed, upFailed ?? "");
+
+  // 20261221090000_platform_reviews_grants: no grants beyond what the app needs.
+  const grants = await db.query(`select grantee, table_name, privilege_type from information_schema.role_table_grants
+    where table_name in ('platform_reviews', 'platform_review_requests') and grantee in ('anon', 'authenticated')
+    order by 1, 2, 3`);
+  check("only owners' select and insert on reviews are granted",
+    grants.rows.map((row) => `${row.grantee}:${row.table_name}:${row.privilege_type}`).join(",")
+      === "authenticated:platform_reviews:INSERT,authenticated:platform_reviews:SELECT",
+    JSON.stringify(grants.rows));
+  const grantsFile = "20261221090000_platform_reviews_grants";
+  const grantsDown = readFileSync(new URL(`../rollbacks/${grantsFile}.down.sql`, import.meta.url), "utf8");
+  const grantsUp = readFileSync(new URL(`${grantsFile}.sql`, migrationsDir), "utf8");
+  await db.exec("begin");
+  const grantsDownFailed = await rejects(() => db.exec(grantsDown));
+  const grantsUpFailed = await rejects(() => db.exec(grantsUp));
+  await db.exec("rollback");
+  check("the review grants rollback runs and the migration reapplies after it", !grantsDownFailed && !grantsUpFailed,
+    grantsDownFailed ?? grantsUpFailed ?? "");
 }
 
 {

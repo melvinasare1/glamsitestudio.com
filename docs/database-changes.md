@@ -1,3 +1,32 @@
+## Staging and production · `20261217120000_platform_reviews` and `20261221090000_platform_reviews_grants`
+
+**What:** additive. Owner reviews of Glam Site Studios (#56). Adds
+`public.platform_reviews` (one review per business; owners can read and
+submit their own as `pending`, staff approve with the service role) and
+`public.platform_review_requests` (when each owner was emailed). Both have
+RLS on; the requests table has no policies on purpose (service role only).
+The second file revokes the full table grants that Supabase's default
+privileges gave `anon` and `authenticated` on the new tables, leaving
+`authenticated` with select and insert on `platform_reviews` only, the same
+pattern as `template_purchases`. RLS already guarded the rows; this makes the
+grants match.
+
+**Files:** `supabase/migrations/20261217120000_platform_reviews.sql`
+(sha256 `0938f71f…df1c11bd5`) and
+`supabase/migrations/20261221090000_platform_reviews_grants.sql`.
+**Undo:** `supabase/rollbacks/20261221090000_platform_reviews_grants.down.sql`,
+then `supabase/rollbacks/20261217120000_platform_reviews.down.sql` (loses
+every review; revert the review code from #56 first). `npm run test:db`
+checks both round trips and the grants.
+**Order:** the code from #56 was already on `main` and deployed; it hides the
+home page section and fails quietly until the tables exist.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Tables absent; `set_updated_at` present; 1 business; history ended at `sundown_club_template` | Tables absent; `set_updated_at` present; 3 businesses; history ended at `sundown_club_template` |
+| Applied | 21 Dec 2026 09:16 UTC, history versions `20261221091623` (`platform_reviews`) and `20261221091701` (`platform_reviews_grants`), by Claude through the Supabase connection at the owner's request, from the repo files as-is | 21 Dec 2026 09:17 UTC, history versions `20261221091725` and `20261221091727`, same way, after staging verified |
+| Verified | Both tables present, 0 rows; 2 policies and the `updated_at` trigger present; `anon` has no grants; `authenticated` has only SELECT and INSERT on `platform_reviews`; security advisor shows only the intended no-policy note for `platform_review_requests` (alongside `cancellation_feedback`, `leads`, `rate_limits`) and the leaked-password warning | Same checks |
+
 ## Staging and production · `20261220200000_sundown_club_template`
 
 **What:** adds the `sundown-club` row to `public.templates` (position 9),
@@ -166,7 +195,7 @@ seven policies exist (`products_read` comes from `retail_products`).
 | Applied | 7 Dec 2026 23:18 UTC, history version `20261207231844`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
 | Verified | Column is `business_status`, default `'draft'::business_status`; old check gone; all 7 policies present; `anon` still sees 1 business, 25 services and 1 staff (same as before); setting `archived` is rejected; `anon` keeps its column grant on `status`; security advisor unchanged | 7 Dec 2026 23:21 UTC, history version `20261207232127`, by Claude through the Supabase connection at the owner's request, after PR #45 merged (`9b8e767`), from the repo file as-is. Verified: column is `business_status`, default `'draft'::business_status`; old check gone; both rows still `draft`; policy fingerprint unchanged; `anon` sees 0 businesses (both draft) and keeps its column grant on `status`; setting `archived` is rejected; security advisor unchanged |
 
-## Staging only · `20261207140000_appointment_buffers_in_constraint`
+## Staging and production · `20261207140000_appointment_buffers_in_constraint`
 
 **What:** booking reliability. Adds `buffer_minutes` and `blocked_until` to
 `public.appointments`, and a trigger that fills the buffer from the service
@@ -188,11 +217,11 @@ migration.
 
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
-| Before | Old rule; columns absent; 5 appointments (2 live); pre-check returned 0 rows; history ended at `hide_private_business_columns` | Not applied. Run the pre-check, then apply before merging the PR |
-| Applied | 7 Dec 2026 11:50 UTC, history version `20261207115030`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
+| Before | Old rule; columns absent; 5 appointments (2 live); pre-check returned 0 rows; history ended at `hide_private_business_columns` | Not logged at the time |
+| Applied | 7 Dec 2026 11:50 UTC, history version `20261207115030`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | Applied 7 Dec 2026 12:08 UTC, history version `20261207120823`. Found in the production history on 21 Dec 2026; who applied it and the checks run weren't logged |
 | Verified | New rule present; both columns NOT NULL; trigger present (not security definer); all 5 rows backfilled with `blocked_until` correct. Real concurrency, from parallel REST requests on separate connections: 20 simultaneous bookings for one person and time gave 1 success and 19 `23P01`; 10 simultaneous buffer-clash pairs had exactly 1 winner each (5 early, 5 late, within 0.32 s). Rolled-back SQL checks: pending and late hold the slot; cancelled releases it; reinstating over a newer booking is refused; a booking inside a buffer is refused; moving into a buffer is refused; `blocked_until` can't be forged. All test rows (14 appointments, 1 hidden service, dated 2099) were deleted; 5 appointments remain. Security advisor unchanged | |
 
-## Staging only · `20261207120000_hide_private_business_columns`
+## Staging and production · `20261207120000_hide_private_business_columns`
 
 **What:** security fix. `anon` and `authenticated` could select every column
 of a live business, including `preview_token` (opens the owner's unpublished
@@ -210,7 +239,7 @@ old code's `select("*")` breaks public sites and the dashboard once applied.
 | | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
 | --- | --- | --- |
 | Before | Table-level SELECT for anon and authenticated; columns match the repo; 1 business | Same grants and columns; 0 businesses. Apply after the code is merged and deployed |
-| Applied | 7 Dec 2026 09:32 UTC, history version `20261207093230`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | |
+| Applied | 7 Dec 2026 09:32 UTC, history version `20261207093230`, by Claude through the Supabase connection at the owner's request, from the repo file as-is | Applied 7 Dec 2026 09:38 UTC, history version `20261207093842`. Found in the production history on 21 Dec 2026; who applied it and the checks run weren't logged |
 | Verified | `anon` and `authenticated` lack SELECT on `preview_token`; `anon` still sees the 1 live business, 25 services and 1 staff; `select preview_token` as `anon` is denied; security advisor unchanged (only the intended no-policy notes and leaked-password warning) | |
 
 ## Applied · `20261207100000_billing_interval_and_cancellation`
