@@ -1,3 +1,21 @@
+## Staging and production · `20261220200000_sundown_club_template`
+
+**What:** adds the `sundown-club` row to `public.templates` (position 9),
+allowing businesses to select the Sundown Club (1960s Palm Springs swim-club
+one-page nail studio) template. Additive; no existing rows or business
+content are changed.
+
+**File:** `supabase/migrations/20261220200000_sundown_club_template.sql`
+(sha256 `e6c0edf6…129dcb54f`, as merged in #68).
+**Undo:** `supabase/rollbacks/20261220200000_sundown_club_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; history ended at `curl_assembly_template` | Row absent; 9 templates (luxe … curl-assembly, positions 0–8) |
+| Applied | 20 Dec 2026 21:56 UTC, history version `20261220215628` (`sundown_club_template`), by Claude through the Supabase connection at the owner's request, from the repo file as-is | 21 Dec 2026 04:01 UTC, history version `20261221040124` (`sundown_club_template`), same way, after staging verified. A second attempt in the same second failed on the history key and changed nothing |
+| Verified | `sundown-club` present at position 9, `is_active` true, 10 templates | Same checks |
+
 ## Staging and production · `20261220100000_template_purchases`
 
 **What:** additive. New table `public.template_purchases` (one row per

@@ -285,13 +285,10 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 
 ## Deferred after the Sundown Club template
 
-- **Sundown Club's catalogue row isn't in staging or production yet.**
-  `20261220200000_sundown_club_template` adds it (position 9). Until it is
-  applied, the template is reachable only at `/demo/sundown-club`; it is not
-  in `LAUNCH_TEMPLATE_IDS` or `DASHBOARD_TEMPLATE_IDS`, so no business can be
-  switched to it (the foreign key would refuse it). Trigger: the owner
-  approves applying the migration (staging first) and decides whether it
-  joins the launch or dashboard lists.
+- **Sundown Club is applied in staging and production (21 Dec 2026) but
+  not offered to owners.** It is not in `LAUNCH_TEMPLATE_IDS` or
+  `DASHBOARD_TEMPLATE_IDS`, so it shows only at `/demo/sundown-club`.
+  Trigger: the owner decides whether it joins the launch or dashboard lists.
 - **Sundown Club isn't on the marketing home page.** It needs a
   `sundown-club-desktop.webp` preview and a decision on which featured
   template it replaces. Trigger: same as Lido's.
