@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBusiness } from "@/lib/business-context";
 import { SUPPORT_SUBJECTS, type SupportSubject } from "@/lib/support";
 
@@ -17,6 +17,13 @@ export default function SupportPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+
+  // "Send a request" on Business details links here with ?topic=domain.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("topic") !== "domain") return;
+    setSubject("support");
+    setMessage("I'd like to connect my own domain to my site. The domain is: ");
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
