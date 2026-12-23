@@ -38,6 +38,8 @@ the weight range in the file name.
 | `hanken-grotesk-latin-300-800` | Hanken Grotesk v12 | Side B, Take One |
 | `anybody-latin-300-800` | Anybody (width axis 50–150%) | Take One |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
+| `londrina-solid-latin-900` | Londrina Solid v19 | Petal Press |
+| `schibsted-grotesk-latin-400-800` | Schibsted Grotesk v7 | Petal Press |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 
 To add a font, download the Latin `woff2` from the Google Fonts CSS

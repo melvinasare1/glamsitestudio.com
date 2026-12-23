@@ -200,6 +200,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "petal-press",
+    name: "Petal Press",
+    tagline: "A nail art studio site printed like a botanical linocut.",
+    description:
+      "A bright one-page site for independent nail studios that love detailed, floral and hand-painted work. It looks like a printmaker's workshop: bold block-cut flowers in your two brand colors, hand-cut lettering and warm paper. Your nail photos sit in an offset repeat between printed blocks, and every service category is a seed packet with its prices and times on the back. Booking stays in the header the whole way down.",
+    features: [
+      "Opening headline printed over one giant flower in your brand color",
+      "Your nail work laid out like a block-printed pattern",
+      "Services as seed packets, with every price and time on the page",
+      "Team, client words, FAQs, hours, a map and booking one tap away",
+    ],
+    sections: ["hero", "gallery", "about", "services", "team", "reviews", "faqs", "booking", "visit", "contact"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",

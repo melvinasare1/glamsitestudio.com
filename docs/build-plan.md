@@ -84,6 +84,12 @@ Next in stage 2:
       `/demo/take-one`. A cinematic design (widescreen title card, contact
       sheet, opening credits), distinct from the rest; no schema additions.
       Catalogue row not yet applied
+- [x] Template "Petal Press" (nails), single-page:
+      `apps/web/src/templates/petal-press`, demo nail studio "Petal Press Nail
+      Studio" (Philadelphia) at `/demo/petal-press`. A botanical printmaking
+      workshop: linocut flowers, a half-drop gallery and services as seed
+      packets, distinct from Sundown Club and the rest; no schema additions.
+      Catalogue row not yet applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

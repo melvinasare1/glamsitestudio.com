@@ -488,3 +488,19 @@ See `docs/booking-reliability-audit.md`.
   Atelier's.
 - **Take One's sluglines ("Int. The salon — Day") are fixed template copy.**
   Trigger: an owner asks to change one; then it needs a shared schema field.
+
+## Deferred after the Petal Press template
+
+- **Petal Press isn't selectable in the dashboard yet.** Its catalogue row
+  (`20261223230000_petal_press_template.sql`) hasn't been applied, and picking
+  a template without a row fails. Trigger: the owner approves it; apply the
+  migration to staging then production, then add `petal-press` to
+  `DASHBOARD_TEMPLATE_IDS`.
+- **Petal Press isn't on the marketing home page.** Trigger: same as Lido's.
+- **Petal Press demo photos are hot-linked from Unsplash's CDN** (free
+  licence). Same trigger as Atelier's.
+- **Sundown Club's sign lettering doesn't load in production builds.** Its
+  `fonts.ts` lists `"Arial Black"` as a fallback, and the CSS minifier rewrites
+  it to `Arial #000`, which makes the whole font list invalid (Color Study and
+  Petal Press avoid the name for this reason). Trigger: next change to Sundown
+  Club; remove `"Arial Black"` from the list.
