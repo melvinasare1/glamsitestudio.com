@@ -36,7 +36,7 @@ export default async function OverviewPage({ searchParams }: Props) {
   const count = async (table: "services" | "staff" | "opening_hours") =>
     (await supabase.from(table).select("id", { count: "exact", head: true }).eq("business_id", business.id)).count ?? 0;
   const askForReview = business.status === "live" && readyToAskForReview(business.publishedAt);
-  const [services, staff, hours, unread, hasReview] = await Promise.all([
+  const [services, staff, hours, unread, hasReview, currencyConfirmed, bookingRulesSaved] = await Promise.all([
     count("services"),
     count("staff"),
     count("opening_hours"),
@@ -54,6 +54,23 @@ export default async function OverviewPage({ searchParams }: Props) {
           // On a read error, assume a review exists rather than show the form to someone who already wrote one.
           .then((result) => (result.error ? true : (result.count ?? 0) > 0))
       : Promise.resolve(true),
+    // Done only once the owner has saved Business details, not just because
+    // the default currency happens to match the country. A read error (the
+    // column not there yet) counts as not done.
+    supabase
+      .from("businesses")
+      .select("currency_confirmed_at")
+      .eq("id", business.id)
+      .maybeSingle()
+      .then((result) => Boolean(!result.error && result.data?.currency_confirmed_at)),
+    // Glam Site booking is on from sign-up, so "booking" counts as set up
+    // once the owner has saved their rules, not before.
+    supabase
+      .from("booking_settings")
+      .select("created_at, updated_at")
+      .eq("business_id", business.id)
+      .maybeSingle()
+      .then((result) => Boolean(result.data && result.data.updated_at > result.data.created_at)),
   ]);
 
   const steps: Step[] = [
@@ -72,9 +89,9 @@ export default async function OverviewPage({ searchParams }: Props) {
       essential: true,
     },
     {
-      done: !currencyLooksUnset(business.address.country, business.currency),
+      done: currencyConfirmed && !currencyLooksUnset(business.address.country, business.currency),
       title: "Check your currency",
-      body: `Prices currently show in ${CURRENCIES.find((item) => item.code === business.currency)?.label ?? business.currency}.`,
+      body: `Prices currently show in ${CURRENCIES.find((item) => item.code === business.currency)?.label ?? business.currency}. Choose the right one in Business details and save.`,
       href: "/details",
       essential: true,
     },
@@ -100,9 +117,9 @@ export default async function OverviewPage({ searchParams }: Props) {
       essential: false,
     },
     {
-      done: business.bookingMode !== "none",
-      title: "Set up booking",
-      body: "Optional. Take bookings on your site, or send Book buttons to Fresha, Booksy or similar.",
+      done: business.bookingMode === "link" || (business.bookingMode === "glamsite" && bookingRulesSaved),
+      title: "Set your booking rules",
+      body: "Optional. Notice, deposits, working hours and time off. Glam Site booking is on unless you switch it off.",
       href: "/booking",
       essential: false,
     },

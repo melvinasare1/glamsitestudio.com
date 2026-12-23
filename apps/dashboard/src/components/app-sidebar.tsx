@@ -40,7 +40,7 @@ const SECTIONS: NavSection[] = [
     items: [
       { title: "Appointments", url: "/appointments", icon: CalendarDaysIcon },
       { title: "Customers", url: "/customers", icon: ContactIcon },
-      { title: "Booking", url: "/booking", icon: CalendarClockIcon },
+      { title: "Rules", url: "/booking", icon: CalendarClockIcon },
       { title: "Discounts", url: "/discounts", icon: TagIcon },
       { title: "Referrals", url: "/referrals", icon: GiftIcon },
     ],

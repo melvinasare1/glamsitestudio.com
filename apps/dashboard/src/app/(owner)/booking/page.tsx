@@ -24,7 +24,7 @@ export default async function BookingPage() {
   if (!online) {
     return (
       <>
-        <PageHeader title="Booking" />
+        <PageHeader title="Rules" description="Choose where clients book. Once Glam Site booking is on, set your booking rules, working hours and time off here." />
         <PageBody>
           <BookingForm business={business} />
         </PageBody>
@@ -70,10 +70,10 @@ export default async function BookingPage() {
   return (
     <>
       <PageHeader
-        title="Booking"
+        title="Rules"
         description={
           <>
-            Clients book on{" "}
+            Your booking rules, working hours and time off. Clients book on{" "}
             <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-4">
               your booking page
             </a>

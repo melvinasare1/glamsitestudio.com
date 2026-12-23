@@ -561,5 +561,29 @@ check("an unknown business status is rejected", Boolean(badStatus));
   check("the template purchases rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
 }
 
+// 20261221100000_currency_confirmed: owners confirm their own currency only.
+{
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  await as("authenticated", A, async () => {
+    const failed = await rejects(() => db.query("update public.businesses set currency_confirmed_at = now() where id = '" + bizA + "'"));
+    check("an owner can confirm their currency", !failed, failed ?? "");
+    const read = await db.query("select currency_confirmed_at from public.businesses where id = '" + bizA + "'");
+    check("an owner reads their currency confirmation", read.rows.length === 1 && read.rows[0].currency_confirmed_at !== null);
+  });
+  await as("authenticated", B, async () => {
+    await db.query("update public.businesses set currency_confirmed_at = null where id = '" + bizA + "'");
+  });
+  const after = await db.query("select currency_confirmed_at from public.businesses where id = '" + bizA + "'");
+  check("another owner cannot clear it", after.rows[0].currency_confirmed_at !== null);
+
+  const down = readFileSync(new URL("../rollbacks/20261221100000_currency_confirmed.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261221100000_currency_confirmed.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the currency confirmation rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

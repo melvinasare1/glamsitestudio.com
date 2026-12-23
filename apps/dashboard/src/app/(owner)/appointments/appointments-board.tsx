@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2Icon, ChevronLeftIcon, ChevronRightIcon, MailIcon, PhoneIcon, StickyNoteIcon } from "lucide-react";
+import { CalendarDaysIcon, CheckCircle2Icon, ChevronLeftIcon, ChevronRightIcon, ListIcon, MailIcon, PhoneIcon, StickyNoteIcon } from "lucide-react";
 import {
   addDays,
   formatClock,
@@ -32,24 +32,8 @@ import {
   setAppointmentStatus,
   type ManualAppointmentInput,
 } from "./actions";
-
-const STATUS_STYLE: Record<AppointmentStatus, string> = {
-  pending: "border-amber-200 bg-amber-50 text-amber-800",
-  confirmed: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  completed: "border-black/10 bg-mist text-muted-foreground",
-  cancelled: "border-black/10 bg-white text-muted-foreground line-through",
-  no_show: "border-rose-200 bg-rose-50 text-rose-700",
-  late: "border-orange-200 bg-orange-50 text-orange-700",
-};
-
-const SHORT_STATUS: Record<AppointmentStatus, string> = {
-  pending: "To confirm",
-  confirmed: "Confirmed",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  no_show: "No-show",
-  late: "Late",
-};
+import { SHORT_STATUS, STATUS_STYLE } from "./status";
+import { WeekCalendar } from "./week-calendar";
 
 const DEPOSIT_LABEL: Record<Appointment["depositStatus"], string> = {
   none: "",
@@ -64,6 +48,7 @@ type Props = {
   today: string;
   week: string;
   staffFilter: string;
+  view: "list" | "calendar";
   appointments: Appointment[];
   pending: Appointment[];
   staff: StaffMember[];
@@ -179,6 +164,27 @@ export function AppointmentsBoard(props: Props) {
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            <div role="group" aria-label="View" className="inline-flex rounded-lg border border-black/10 p-0.5">
+              {(
+                [
+                  { value: "list", label: "List", icon: ListIcon },
+                  { value: "calendar", label: "Calendar", icon: CalendarDaysIcon },
+                ] as const
+              ).map(({ value, label, icon: Icon }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={props.view === value}
+                  onClick={() => go({ view: value === "list" ? null : value })}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition",
+                    props.view === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon className="size-4" /> {label}
+                </button>
+              ))}
+            </div>
             <p className="text-sm text-muted-foreground">
               {live.length} appointment{live.length === 1 ? "" : "s"}
             </p>
@@ -198,58 +204,62 @@ export function AppointmentsBoard(props: Props) {
           </div>
         </div>
 
-        <ol className="grid gap-6">
-          {days.map((day) => {
-            const items = byDay.get(day) ?? [];
-            const isToday = day === today;
-            const isPast = day < today;
-            return (
-              <li key={day}>
-                <div className="mb-2 flex items-baseline gap-2">
-                  <h3 className={cn("text-sm font-semibold", isPast && "text-muted-foreground")}>{formatDayLong(day)}</h3>
-                  {isToday ? <Badge className="bg-brand text-white">Today</Badge> : null}
-                </div>
-                {items.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-black/8 px-4 py-3 text-sm text-muted-foreground">
-                    Nothing booked
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-black/5 rounded-xl border border-black/5">
-                    {items.map((item) => (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedId(item.id)}
-                          className={cn(
-                            "flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition hover:bg-mist",
-                            item.status === "cancelled" && "opacity-60"
-                          )}
-                        >
-                          <span className="w-36 shrink-0 whitespace-nowrap text-sm font-medium font-tabular">
-                            {formatClock(item.startsAt, timeZone)} – {formatClock(item.endsAt, timeZone)}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">{item.client?.name ?? "Client removed"}</span>
-                            <span className="block truncate text-sm text-muted-foreground">
-                              {item.serviceName}
-                              {item.staffName ? ` · ${item.staffName}` : ""}
+        {props.view === "calendar" ? (
+          <WeekCalendar days={days} today={today} timeZone={timeZone} appointments={forStaff} onSelect={setSelectedId} />
+        ) : (
+          <ol className="grid gap-6">
+            {days.map((day) => {
+              const items = byDay.get(day) ?? [];
+              const isToday = day === today;
+              const isPast = day < today;
+              return (
+                <li key={day}>
+                  <div className="mb-2 flex items-baseline gap-2">
+                    <h3 className={cn("text-sm font-semibold", isPast && "text-muted-foreground")}>{formatDayLong(day)}</h3>
+                    {isToday ? <Badge className="bg-brand text-white">Today</Badge> : null}
+                  </div>
+                  {items.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-black/8 px-4 py-3 text-sm text-muted-foreground">
+                      Nothing booked
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-black/5 rounded-xl border border-black/5">
+                      {items.map((item) => (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(item.id)}
+                            className={cn(
+                              "flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition hover:bg-mist",
+                              item.status === "cancelled" && "opacity-60"
+                            )}
+                          >
+                            <span className="w-36 shrink-0 whitespace-nowrap text-sm font-medium font-tabular">
+                              {formatClock(item.startsAt, timeZone)} – {formatClock(item.endsAt, timeZone)}
                             </span>
-                          </span>
-                          {item.internalNotes || item.clientNotes ? (
-                            <StickyNoteIcon className="size-4 text-muted-foreground" aria-label="Has notes" />
-                          ) : null}
-                          <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-medium", STATUS_STYLE[item.status])}>
-                            {SHORT_STATUS[item.status]}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate font-medium">{item.client?.name ?? "Client removed"}</span>
+                              <span className="block truncate text-sm text-muted-foreground">
+                                {item.serviceName}
+                                {item.staffName ? ` · ${item.staffName}` : ""}
+                              </span>
+                            </span>
+                            {item.internalNotes || item.clientNotes ? (
+                              <StickyNoteIcon className="size-4 text-muted-foreground" aria-label="Has notes" />
+                            ) : null}
+                            <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-medium", STATUS_STYLE[item.status])}>
+                              {SHORT_STATUS[item.status]}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </Panel>
 
       <AppointmentSheet
