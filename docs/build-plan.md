@@ -78,7 +78,7 @@ Next in stage 2:
       demo salon "Side B Hair Club" (New Orleans) at `/demo/side-b`. A
       late-night listening room: plum, ink and cream, stage-lit photos and a
       set list of services with an amplifier-style selector; no schema
-      additions. Catalogue row not yet applied
+      additions. Catalogue row applied in staging and production (23 Dec 2026)
 - [x] Template "Take One" (hair), single-page:
       `apps/web/src/templates/take-one`, demo salon "Take One Hair Studio" at
       `/demo/take-one`. A cinematic design (widescreen title card, contact
