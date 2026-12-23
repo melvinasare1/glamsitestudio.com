@@ -6,9 +6,11 @@ import { CurlAssemblySite } from "./curl-assembly/CurlAssemblySite";
 import { ExhibitSite } from "./exhibit/ExhibitSite";
 import { LidoSite } from "./lido/LidoSite";
 import { LuxeSite } from "./luxe/LuxeSite";
+import { PetalPressSite } from "./petal-press/PetalPressSite";
 import { PlatformEightSite } from "./platform-eight/PlatformEightSite";
 import { SalonSite } from "./salon/SalonSite";
 import { SideBSite } from "./side-b/SideBSite";
+import { SoftKilnSite } from "./soft-kiln/SoftKilnSite";
 import { StarterSite } from "./starter/StarterSite";
 import { SundownClubSite } from "./sundown-club/SundownClubSite";
 import { TakeOneSite } from "./take-one/TakeOneSite";
@@ -28,9 +30,11 @@ const SITE_COMPONENTS: Record<string, SiteComponent> = {
   exhibit: ExhibitSite,
   lido: LidoSite,
   luxe: LuxeSite,
+  "petal-press": PetalPressSite,
   "platform-eight": PlatformEightSite,
   salon: SalonSite,
   "side-b": SideBSite,
+  "soft-kiln": SoftKilnSite,
   "sundown-club": SundownClubSite,
   "take-one": TakeOneSite,
   barber: StarterSite,

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T19:00:00Z",
+  "title": "Design System: Fresh Pair",
+  "scope": "src/templates/fresh-pair only; not the whole web app.",
+  "northStar": "A custom sneaker design studio translated into a nail salon, where each set feels like its own colorway.",
+  "colors": {
+    "primary": "#ff5a1f",
+    "accent": "#007a4d",
+    "ice": "#bfe3ea",
+    "white": "#fbf6ec",
+    "midsole": "#fffdf8",
+    "ink": "#17130f",
+    "gum": "#c98b4b",
+    "footer": "#17130f"
+  },
+  "colorways": {
+    "1": { "vamp": "primary", "heel": "accent", "collar": "ice" },
+    "2": { "vamp": "accent", "heel": "ice", "collar": "primary" },
+    "3": { "vamp": "ice", "heel": "primary", "collar": "accent" },
+    "4": { "vamp": "ink", "heel": "primary", "collar": "ice" }
+  },
+  "typography": {
+    "h1": { "fontFamily": "var(--mold)", "fontSize": "clamp(2.375rem, 1.3rem + 4.4vw, 3.25rem); from 1024px clamp(2.75rem, 0.6rem + 3.7vw, 4.5rem); capped by longest word", "lineHeight": 1.02 },
+    "h2": { "fontFamily": "var(--mold)", "fontSize": "clamp(1.875rem, 1.3rem + 2.6vw, 3.5rem)", "lineHeight": 1.06 },
+    "group": { "fontFamily": "var(--mold)", "fontSize": "1.5rem" },
+    "price": { "fontFamily": "var(--mold)", "fontSize": "1.0625rem" },
+    "body": { "fontFamily": "var(--fp-font-sans)", "fontSize": "1.0625rem–1.3125rem", "lineHeight": "1.45–1.65" }
+  },
+  "shapes": {
+    "panel": "SVG path in a stretched 100×100 box, 2px stitches 9/5 inset from the cut edge, short shadow",
+    "outsole": "1.75rem gum band with a herringbone tread",
+    "button": "0.5rem corners with one 1.375rem corner",
+    "backing": "offset panel behind each gallery photo, one 6rem corner, colored from the photo",
+    "tongue": "service label, 3.5rem top corners, two lace slots, ruled 2×2 grid",
+    "counter": "team shape, arched top"
+  },
+  "spacing": {
+    "container": "max-width 1400px; padding 1.25rem / 2rem (sm) / 3rem (lg)",
+    "section": "5rem on phones, 7rem from md",
+    "header": "4rem, 4.75rem from lg; pull tab hangs 0.875rem below"
+  },
+  "interaction": {
+    "colorway": "native radios, CSS :has(); hidden where :has() is unsupported",
+    "swatches": "read from a 48px canvas copy when the photo nears the screen",
+    "services": "native radios fill the label; ?service= is added only for the platform's own /book page",
+    "menu": "phones: panel under the header, Escape closes, focus kept inside",
+    "reducedMotion": "all transitions off, smooth scroll off"
+  },
+  "sections": ["header", "hero", "gallery", "services", "about", "team", "reviews", "faqs", "visit+contact", "booking", "footer"]
+}

@@ -1,0 +1,640 @@
+/* Petal Press: warm paper, dark ink and three botanical colours. */
+
+.root {
+  --header: 4.25rem;
+  overflow-x: clip;
+  background: var(--pp-paper);
+  color: var(--pp-ink);
+  font-family: var(--pp-font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  /* Prints on plain paper, unless a block says otherwise. */
+  --ground: var(--pp-paper);
+  --cut: var(--pp-paper);
+  --bloom: var(--pp-primary);
+  --key: var(--pp-ink);
+  --stem: var(--pp-leaf);
+}
+
+.root [id] {
+  scroll-margin-top: calc(var(--header) + 1.25rem);
+}
+
+.root :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.root ::selection {
+  background: var(--pp-accent);
+  color: var(--pp-on-accent);
+}
+
+/* Hand-cut block letters. */
+.block {
+  font-family: var(--pp-display);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: var(--pp-tracking);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* ---------- ink on paper ---------- */
+
+/* A solid area of colour, with the flecks a roller misses. */
+.ground {
+  isolation: isolate;
+  background: color-mix(in srgb, var(--ground) 88%, var(--pp-sheet));
+}
+
+.ground::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ground);
+  -webkit-mask: url("/templates/petal-press/ink.webp") 0 0 / 420px;
+  mask: url("/templates/petal-press/ink.webp") 0 0 / 420px;
+}
+
+.ground:not([class*="absolute"]) {
+  position: relative;
+}
+
+.cutEdge {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  min-width: 1100px;
+  height: 26px;
+  pointer-events: none;
+}
+
+.print {
+  display: block;
+  overflow: visible;
+}
+
+/* The two blocks slide into register as a print comes into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .print {
+      view-timeline: --print block;
+    }
+    .colorBlock {
+      animation: register-color linear both;
+      animation-timeline: --print;
+      animation-range: entry 10% cover 42%;
+    }
+    .keyBlock {
+      animation: register-key linear both;
+      animation-timeline: --print;
+      animation-range: entry 10% cover 42%;
+    }
+  }
+}
+
+@keyframes register-color {
+  from {
+    transform: translate(-13px, 9px);
+  }
+}
+
+@keyframes register-key {
+  from {
+    transform: translate(13px, -9px);
+  }
+}
+
+/* ---------- controls ---------- */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.75rem;
+  isolation: isolate;
+  color: var(--pp-sheet);
+  font-family: var(--pp-display);
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1.05;
+  transition: transform 0.12s ease-out;
+}
+
+/* The shape is on a layer of its own, so the focus ring isn't clipped. */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pp-ink);
+  clip-path: polygon(0 7%, 34% 0, 71% 4%, 100% 0, 99% 52%, 100% 95%, 62% 100%, 27% 96%, 1% 100%, 1.2% 48%);
+  transition: clip-path 0.2s ease-out;
+}
+
+.btn[data-tone="sheet"] {
+  color: var(--pp-ink);
+}
+
+.btn[data-tone="sheet"]::before {
+  background: var(--pp-sheet);
+}
+
+.btn:hover::before {
+  clip-path: polygon(1% 0, 32% 5%, 68% 0, 99% 6%, 100% 47%, 98.8% 100%, 66% 95%, 30% 100%, 0 94%, 0 53%);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.link:hover {
+  text-decoration-thickness: 4px;
+}
+
+.header {
+  border-bottom: 2px solid var(--pp-ink);
+}
+
+/* A gouge mark under the section being pointed at. */
+.navLink span {
+  background: linear-gradient(var(--pp-ink), var(--pp-ink)) 0 100% / 0 3px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.2s ease-out;
+}
+
+.navLink:hover span {
+  background-size: 100% 3px;
+}
+
+.bookTab {
+  background: var(--pp-primary);
+  color: var(--pp-on-primary);
+  font-family: var(--pp-display);
+  font-weight: 900;
+  transition: background 0.15s;
+}
+
+.bookTab:hover {
+  background: var(--pp-ink);
+  color: var(--pp-sheet);
+}
+
+.bookTab:focus-visible {
+  outline-offset: -6px;
+}
+
+.menu::backdrop {
+  background: var(--pp-ink);
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  --bloom: var(--pp-hero-bloom);
+  /* At this size the usual cut would be wide enough to fight the headline. */
+  --cut-width: 2.4;
+}
+
+.heroBloom {
+  position: absolute;
+  width: 48rem;
+  max-width: none;
+  left: -11rem;
+  top: -13rem;
+}
+
+.heroTitle {
+  font-size: min(clamp(3.75rem, 17.5vw, 7rem), calc((100vw - 2.5rem) / (var(--longest) * var(--pp-letter))));
+  line-height: 0.88;
+}
+
+.heroPhoto {
+  position: relative;
+  margin-inline: -1.25rem;
+  aspect-ratio: 1;
+  clip-path: polygon(0 4%, 13% 1.5%, 31% 4.5%, 52% 0.5%, 74% 3.5%, 89% 1%, 100% 3%, 100% 100%, 0 100%);
+}
+
+.heroSprig {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .heroPhoto {
+    margin-inline: -2rem;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    align-items: stretch;
+    min-height: min(calc(100svh - var(--header)), 56rem);
+  }
+  .hero[data-photo="false"] .heroGrid {
+    grid-template-columns: 1fr;
+  }
+  .heroTitle {
+    font-size: min(clamp(5.5rem, 1.5rem + 7vw, 9rem), calc((min(50vw, 44rem) - 3rem) / (var(--longest) * var(--pp-letter))));
+  }
+  .heroBloom {
+    width: min(70vw, 66rem);
+    left: -9vw;
+    top: 50%;
+    translate: 0 -52%;
+  }
+  .heroPhoto {
+    aspect-ratio: auto;
+    margin-inline: 0 calc((min(100vw, 1360px) - 100vw) / 2 - 3rem);
+    clip-path: polygon(3% 0, 0.5% 11%, 4% 23%, 1% 38%, 5% 52%, 1.5% 67%, 4.5% 80%, 1% 91%, 3% 100%, 100% 100%, 100% 0);
+  }
+  .heroSprig {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: -3rem;
+    height: 21rem;
+    rotate: 14deg;
+    --cut: var(--pp-paper);
+  }
+}
+
+/* ---------- work: a half-drop repeat ---------- */
+
+.repeat {
+  --gap: 0.625rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.repeat > li {
+  height: 100%;
+}
+
+.repeat > li:nth-child(even) {
+  transform: translateY(calc(50% + var(--gap) / 2));
+}
+
+.repeat::after {
+  content: "";
+  grid-column: 1 / -1;
+  padding-top: 28%;
+}
+
+.caption {
+  min-height: 3.4rem;
+  padding: 0.5rem 0.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 1024px) {
+  .repeat {
+    --gap: 1.25rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .repeat::after {
+    padding-top: 11%;
+  }
+}
+
+/* ---------- about ---------- */
+
+.cutPhoto {
+  overflow: hidden;
+  clip-path: polygon(2% 1%, 27% 0, 55% 2%, 81% 0.5%, 99% 2%, 100% 31%, 98% 58%, 100% 83%, 98.5% 99%, 70% 98%, 41% 100%, 17% 98.5%, 0 100%, 1.5% 66%, 0 35%);
+}
+
+/* ---------- seed packets ---------- */
+
+.packet {
+  display: grid;
+}
+
+.packetFront {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
+  min-height: 11rem;
+  overflow: hidden;
+}
+
+.packetLabel {
+  padding: 1.25rem 0 1.25rem 1.25rem;
+}
+
+/* The size of the panel, capped so the longest word always fits on one line. */
+.packetName {
+  --room: calc(100vw - 13rem);
+  font-size: min(clamp(2.25rem, 1.7rem + 2vw, 3.5rem), calc(var(--room) / (var(--longest) * var(--pp-letter))));
+}
+
+.packetPlant {
+  width: 9.5rem;
+  align-self: start;
+  margin: 0.75rem 0 -8rem -0.5rem;
+}
+
+.packetBack {
+  display: flex;
+  gap: 2rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--pp-sheet);
+}
+
+.packetPhoto {
+  display: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.25rem;
+  align-items: baseline;
+}
+
+.row + .row,
+.rule {
+  border-top: 2px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.rule:last-child {
+  border-bottom: 2px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.price {
+  font-size: 1.5rem;
+  text-align: right;
+}
+
+.price[data-long="true"] {
+  max-width: 8rem;
+  font-size: 1.125rem;
+}
+
+.rowNote {
+  max-width: 46ch;
+}
+
+@media (min-width: 768px) {
+  .packet {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+  .packet:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+  .packet:nth-child(even) .packetFront {
+    order: 1;
+  }
+  .packetFront {
+    display: flex;
+    flex-direction: column;
+    min-height: 29rem;
+  }
+  .packetLabel {
+    padding: 1.5rem 1.5rem 0;
+  }
+  .packetName {
+    --room: 14rem;
+  }
+  .packetPlant {
+    position: absolute;
+    width: 82%;
+    left: 9%;
+    top: 8.75rem;
+    margin: 0;
+  }
+  .packetBack {
+    align-items: center;
+    padding: 1.25rem 2.25rem;
+  }
+  .price {
+    font-size: 1.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .packet {
+    grid-template-columns: 21rem minmax(0, 1fr);
+  }
+  .packet:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+  .packetName {
+    --room: 18rem;
+  }
+  .packetFront {
+    min-height: 34rem;
+  }
+  .packetBack {
+    gap: 3rem;
+    padding: 2rem 3rem;
+  }
+  .packetPhoto {
+    position: relative;
+    display: block;
+    flex: 0 0 17rem;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+}
+
+/* ---------- team ---------- */
+
+.monogram {
+  position: absolute;
+  inset: 27%;
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+  clip-path: polygon(50% 0, 71% 4%, 90% 19%, 100% 44%, 95% 70%, 78% 92%, 52% 100%, 27% 95%, 8% 77%, 0 51%, 7% 24%, 27% 6%);
+  font-size: clamp(1.375rem, 6vw, 2.25rem);
+}
+
+@media (min-width: 640px) {
+  .monogram {
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+  }
+}
+
+/* ---------- reviews ---------- */
+
+.inkSection {
+  --ground: var(--pp-ink);
+  --cut: var(--pp-ink);
+  --bloom: var(--pp-on-ink-bloom);
+  --key: var(--pp-ink);
+  --stem: var(--pp-leaf);
+  color: var(--pp-paper);
+}
+
+.reviewSprig {
+  position: absolute;
+  right: 3vw;
+  bottom: -2rem;
+  height: min(44rem, 88%);
+  rotate: 8deg;
+}
+
+@media (max-width: 1023px) {
+  .reviewSprig {
+    display: none;
+  }
+}
+
+/* ---------- questions ---------- */
+
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq svg {
+  rotate: 45deg;
+  transition: rotate 0.25s ease-out;
+}
+
+.faq[open] svg {
+  rotate: 180deg;
+}
+
+.faq summary:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- close ---------- */
+
+/* On phones the flower comes up from under the words, never behind them. */
+.closeBody {
+  padding-block: 5.5rem 19rem;
+}
+
+.closeTitle {
+  font-size: min(clamp(3.75rem, 17vw, 6.5rem), calc((100vw - 2.5rem) / (var(--longest) * var(--pp-letter))));
+}
+
+.closeBloom {
+  position: absolute;
+  width: 32rem;
+  left: 50%;
+  translate: -50% 0;
+  bottom: -16rem;
+}
+
+@media (min-width: 768px) {
+  .closeBody {
+    max-width: 1360px;
+    padding-block: 8rem;
+  }
+  .closeBody > * {
+    max-width: 46%;
+  }
+  .closeBloom {
+    width: min(64vw, 62rem);
+    left: 58%;
+    bottom: auto;
+    top: 50%;
+    translate: 0 -50%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .closeBloom {
+    left: 50%;
+  }
+  .closeTitle {
+    font-size: min(clamp(5rem, 2rem + 5.6vw, 8rem), calc((min(50vw, 44rem) - 4rem) / (var(--longest) * var(--pp-letter))));
+  }
+}
+
+/* ---------- visit ---------- */
+
+.leafSection {
+  --ground: var(--pp-leaf);
+  color: var(--pp-sheet);
+}
+
+.formSheet {
+  background: var(--pp-paper);
+  color: var(--pp-ink);
+}
+
+.form label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.form input,
+.form textarea {
+  border: 2px solid var(--pp-ink);
+  border-radius: 0;
+  background: var(--pp-sheet);
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+
+.form button {
+  min-height: 3.5rem;
+  border-radius: 0;
+  padding-inline: 1.75rem;
+  background: var(--pp-ink);
+  color: var(--pp-sheet);
+  font-family: var(--pp-display);
+  font-weight: 900;
+  font-size: 1.5rem;
+}
+
+.form p[role="status"] {
+  border-radius: 0;
+  background: var(--pp-accent);
+  color: var(--pp-on-accent);
+  font-size: 1.0625rem;
+}
+
+/* ---------- footer ---------- */
+
+.footer {
+  background: var(--pp-footer);
+  color: var(--pp-on-footer);
+  --cut: var(--pp-footer);
+  --bloom: var(--pp-footer-bloom);
+  --key: var(--pp-footer);
+}
+
+.border {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-top: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

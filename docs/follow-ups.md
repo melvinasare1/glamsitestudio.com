@@ -336,6 +336,27 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   mind?" are fixed template copy.** Trigger: an owner asks to change one; then
   it needs a shared schema field, not a template one.
 
+## Deferred after the Fresh Pair template
+
+- **Fresh Pair isn't in the dashboard list yet.** Owners can't save it until
+  its row is in `public.templates` (`20261223230000_fresh_pair_template`).
+  Trigger: the migration is applied to staging and production; then add
+  `fresh-pair` to `DASHBOARD_TEMPLATE_IDS`, and to `LAUNCH_TEMPLATE_IDS` if new
+  sites should start on it.
+- **Fresh Pair isn't on the marketing home page.** Trigger: same as Lido's.
+- **Fresh Pair demo photos are hot-linked from Unsplash's CDN** (free license,
+  Unsplash+ excluded, none shared with another demo). Same trigger as
+  Atelier's.
+- **The demo's prices, times, team names and hours come from the Sundown Club
+  demo in code**, so a change there shows in both. Trigger: a real nail
+  studio's price list replaces them.
+- **Booking takes one service at a time**, so the label can't add nail art to
+  a manicure and book both. Trigger: booking supports several services in one
+  appointment.
+- **"Pick a colorway", "The swatches beside each set…" and "Not sure what to
+  pick?" are fixed template copy.** Trigger: an owner asks to change one; then
+  it needs a shared schema field, not a template one.
+
 ## Booking included in every plan (December 2026)
 
 Glam Site booking (online booking, service and staff selection,
@@ -488,6 +509,22 @@ See `docs/booking-reliability-audit.md`.
   Atelier's.
 - **Take One's sluglines ("Int. The salon — Day") are fixed template copy.**
   Trigger: an owner asks to change one; then it needs a shared schema field.
+
+## Deferred after the Petal Press template
+
+- **Petal Press isn't selectable in the dashboard yet.** Its catalogue row
+  (`20261223233000_petal_press_template.sql`) hasn't been applied, and picking
+  a template without a row fails. Trigger: the owner approves it; apply the
+  migration to staging then production, then add `petal-press` to
+  `DASHBOARD_TEMPLATE_IDS`.
+- **Petal Press isn't on the marketing home page.** Trigger: same as Lido's.
+- **Petal Press demo photos are hot-linked from Unsplash's CDN** (free
+  licence). Same trigger as Atelier's.
+- **Sundown Club's sign lettering doesn't load in production builds.** Its
+  `fonts.ts` lists `"Arial Black"` as a fallback, and the CSS minifier rewrites
+  it to `Arial #000`, which makes the whole font list invalid (Color Study and
+  Petal Press avoid the name for this reason). Trigger: next change to Sundown
+  Club; remove `"Arial Black"` from the list.
 
 ## Deferred after the Platform Eight template
 

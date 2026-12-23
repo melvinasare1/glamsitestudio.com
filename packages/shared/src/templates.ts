@@ -200,6 +200,57 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "soft-kiln",
+    name: "Soft Kiln",
+    tagline: "A nail studio site with the depth and shine of hand-poured glaze.",
+    description:
+      "A one-page site for independent nail studios that care about shape, finish and detail. It borrows from a ceramics workshop: your main color is poured like wet glaze over your best photo, your services and prices sit on plain speckled clay where they're easy to read, and your work stands together on the shelves. Your colors do the glazing, so the page always looks like yours.",
+    features: [
+      "Opening photo dipped in your own brand color",
+      "One long price menu, with each category's name staying in view as clients scroll",
+      "Your nail work lined up on shelves, sized for phones and desktops",
+      "Team with maker's marks, client reviews, FAQs, hours, a map and booking one tap away",
+    ],
+    sections: ["hero", "services", "gallery", "about", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
+    id: "fresh-pair",
+    name: "Fresh Pair",
+    tagline: "A nail studio site built like a custom pair: panels, stitching and your own colorway.",
+    description:
+      "A bold one-page site for independent nail studios known for custom sets and nail art. Curved panels in your brand colors are stitched over your best photo, and visitors can switch the whole page between four colorways. Every photo of your work gets swatches picked from the photo itself, and your price list writes a client's pick up on a label with its time, price and a Book button.",
+    features: [
+      "Layered opening in your colors, with four colorways visitors can switch between",
+      "Your work with swatches picked automatically from each photo",
+      "Clear price list with a label that carries the chosen service into booking",
+      "Team, reviews, FAQs, hours, a map and a Book tab that never leaves the screen",
+    ],
+    sections: ["hero", "gallery", "services", "about", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
+    id: "petal-press",
+    name: "Petal Press",
+    tagline: "A nail art studio site printed like a botanical linocut.",
+    description:
+      "A bright one-page site for independent nail studios that love detailed, floral and hand-painted work. It looks like a printmaker's workshop: bold block-cut flowers in your two brand colors, hand-cut lettering and warm paper. Your nail photos sit in an offset repeat between printed blocks, and every service category is a seed packet with its prices and times on the back. Booking stays in the header the whole way down.",
+    features: [
+      "Opening headline printed over one giant flower in your brand color",
+      "Your nail work laid out like a block-printed pattern",
+      "Services as seed packets, with every price and time on the page",
+      "Team, client words, FAQs, hours, a map and booking one tap away",
+    ],
+    sections: ["hero", "gallery", "about", "services", "team", "reviews", "faqs", "booking", "visit", "contact"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "platform-eight",
     name: "Platform Eight",
     tagline: "A direct, city-smart nail studio site that's as clear as a good sign.",
