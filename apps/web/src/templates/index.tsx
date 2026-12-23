@@ -4,7 +4,6 @@ import { AtelierSite } from "./atelier/AtelierSite";
 import { ColorStudySite } from "./color-study/ColorStudySite";
 import { CurlAssemblySite } from "./curl-assembly/CurlAssemblySite";
 import { ExhibitSite } from "./exhibit/ExhibitSite";
-import { FreshPairSite } from "./fresh-pair/FreshPairSite";
 import { LidoSite } from "./lido/LidoSite";
 import { LuxeSite } from "./luxe/LuxeSite";
 import { PetalPressSite } from "./petal-press/PetalPressSite";
@@ -28,7 +27,6 @@ const SITE_COMPONENTS: Record<string, SiteComponent> = {
   "color-study": ColorStudySite,
   "curl-assembly": CurlAssemblySite,
   exhibit: ExhibitSite,
-  "fresh-pair": FreshPairSite,
   lido: LidoSite,
   luxe: LuxeSite,
   "petal-press": PetalPressSite,
