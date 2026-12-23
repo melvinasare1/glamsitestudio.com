@@ -2333,11 +2333,155 @@ function softKilnDemo(): SiteData {
   return data;
 }
 
+/**
+ * Fresh Pair demo: "Fresh Pair Nail Studio", a fictional nail studio in Los
+ * Angeles, California. The menu, prices, times, team names and hours come
+ * from the Sundown Club demo (our one nail menu), with its resort names
+ * swapped for plain ones, so no new prices are made up here. The address is
+ * not a real street, the phone is a 555 number and the email is .example;
+ * facts and reviews are placeholders the template labels as samples. The
+ * team has no photos on purpose, so no stock face stands in for a nail tech.
+ * Photos are free-license Unsplash images (Unsplash+ excluded), none shared
+ * with another demo.
+ */
+function freshPairDemo(): SiteData {
+  const base = sundownClubDemo();
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const rekey = (id: string) => id.replace(/^sc-/, "fp-");
+  const content: SiteContent = {
+    brand: { primaryColor: "#ff5a1f", accentColor: "#007a4d", font: "elegant", footerColor: "#17130f" },
+    hero: {
+      tagline: "Nail studio in Los Angeles, CA",
+      headline: "Your next set, your colorway.",
+      subheadline: "Clean manicures, gel extensions and custom nail art, built around your hands and your style.",
+      image: photo("1754951661104-2a13d50d4741"),
+      ctaLabel: "Book a set",
+    },
+    gallery: {
+      heading: "Fresh off the bench",
+      images: [
+        { image: photo("1772322586649-fc11154e76b9"), caption: "Matte pink, short and square" },
+        { image: photo("1720343409646-960f6dcccae3"), caption: "Brick red and white, hand-painted stilettos" },
+        { image: photo("1777287216954-2b4b22bb6bf2"), caption: "Rose chrome with sculpted silver" },
+        { image: photo("1758178309407-6562d1687b01"), caption: "Turquoise tips on long squares" },
+        { image: photo("1688583417770-ff6cc18071dc"), caption: "Pastel chrome on natural nails" },
+        { image: photo("1777287852750-53eb2ca506e9"), caption: "Burgundy fades with white linework" },
+        { image: photo("1615948995459-7ae7f04c5cba"), caption: "Extra-long nude coffins" },
+        { image: photo("1696342000662-dc2417d34692"), caption: "Blue marble, almond shape" },
+        { image: photo("1606168054091-74617220d1db"), caption: "Emerald with one gold accent" },
+      ],
+    },
+    services: {
+      heading: "Start your set",
+      intro: "Pick a service to see its time, its price and who does it. Every price is on this list, and we'll confirm yours before we start.",
+    },
+    about: {
+      heading: "Made to fit you",
+      body:
+        "Fresh Pair is a nail studio for people who treat their nails as part of the outfit.\n\n" +
+        "Bring a photo, a fabric, a favorite pair of shoes or just a mood. We'll talk through shape, length and finish, pull colors together, and work out a design that suits your hands and your week.\n\n" +
+        "Some days that's one clean coat of polish. Other days it's ten tiny paintings. Both get the same care.",
+      image: photo("1644203541701-c67c866fd42a"),
+      facts: [
+        { value: "1 to 1", label: "one nail tech for your whole visit" },
+        { value: "By hand", label: "every line of nail art is painted here" },
+        { value: "Any length", label: "from natural nails to long extensions" },
+        { value: "7 days", label: "open every day of the week" },
+      ],
+    },
+    team: {
+      heading: "The people at the bench",
+      intro: "Book the nail tech whose work you like, or pick a service and we'll match you with whoever's free.",
+    },
+    reviews: {
+      heading: "Worn and loved",
+      items: [
+        { quote: "I brought in a jacket and left with nails that matched the lining. Already planning the next set.", name: "Tasha B.", source: "Google", rating: "5" },
+        { quote: "Clean shape, no lifting, and they talked me out of a length I would have regretted.", name: "Elena R.", source: "Yelp", rating: "5" },
+        { quote: "Short, simple, one color. They treated it like it mattered just as much as the big art sets.", name: "Min-ji L.", source: "Google", rating: "5" },
+      ],
+    },
+    faqs: {
+      heading: "Before you book",
+      items: [
+        { question: "I have an idea but no design. Is that okay?", answer: "Yes. Bring a photo, a color or an outfit, or book a nail art consultation and we'll plan the design, time and price with you." },
+        { question: "How do I book art with a manicure?", answer: "Book your manicure or extensions, then tell us about the art in the notes. We'll make sure there's enough time." },
+        { question: "How long does gel last?", answer: "Usually two to three weeks. Come back for a removal or a fill rather than peeling it, which takes your own nail with it." },
+        { question: "What should I do before I arrive?", answer: "Come with bare nails if you can, or add a removal to your booking so we have time to do it gently." },
+        { question: "How do I change my appointment?", answer: "Use the link in your confirmation email, or call us. Changes are free up to 24 hours before." },
+      ],
+    },
+    visit: {
+      heading: "Come by the studio",
+      directions: "Street parking out front, with a step-free entrance. This is a sample address for the demo.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Tell us what you're thinking",
+      intro: "Planning a detailed set, a group visit or something for a shoot? Send the idea over and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    booking: {
+      heading: "Ready for a fresh pair?",
+      body: "Pick a service, a nail tech and a time. It takes about a minute.",
+      ctaLabel: "Book a set",
+    },
+    seo: {
+      description: "Fresh Pair is a nail studio in Los Angeles, California, for manicures, gel extensions and custom nail art.",
+    },
+  };
+
+  // The same services, without the swim club's names for them.
+  const services: Record<string, Partial<Service>> = {
+    "sc-m1": { name: "Classic manicure", description: "Shape, cuticle care and a classic polish in the color you choose." },
+    "sc-p1": { name: "Classic pedicure" },
+    "sc-p3": { name: "Deluxe pedicure", description: "Everything in the classic, plus a mask, hot towels and paraffin." },
+    "sc-a1": { description: "Dots, stripes, tips, small shapes. Add it to any manicure." },
+  };
+  const servicePhotos: Record<string, string> = {
+    "sc-m1": photo("1753285310651-6974a839c992"),
+    "sc-g1": photo("1615948995459-7ae7f04c5cba"),
+    "sc-g2": photo("1688583417770-ff6cc18071dc"),
+    "sc-a2": photo("1720343409646-960f6dcccae3"),
+    "sc-a3": photo("1777287216954-2b4b22bb6bf2"),
+  };
+  const bios: Record<string, string> = {
+    "sc-p1": "Paints the detailed sets. Likes a reference photo, a strange color pairing and a very small brush.",
+    "sc-p2": "Clean shapes, careful cuticle work and a finish that sits perfectly flat. Start here for the classics.",
+    "sc-p3": "Builds extensions to suit your hands, not just the photo. Ask about soft squares.",
+  };
+
+  const data: SiteData = {
+    business: demoBusiness("fresh-pair", "Fresh Pair Nail Studio", content),
+    categories: base.categories.map((item) => ({ ...item, id: rekey(item.id), name: item.id === "sc-extra" ? "Add-ons" : item.name })),
+    services: base.services.map((item) => ({
+      ...item,
+      ...services[item.id],
+      id: rekey(item.id),
+      categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
+      imageUrl: servicePhotos[item.id] ?? "",
+    })),
+    staff: base.staff.map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id] ?? item.bio, serviceIds: item.serviceIds.map(rekey) })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@freshpairnails.example";
+  data.business.phone = "(213) 555-0126";
+  data.business.address = { line1: "1234 Sample Street", line2: "", city: "Los Angeles, CA", postcode: "90000", country: "US" };
+  data.business.timezone = "America/Los_Angeles";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "color-study": colorStudyDemo,
   "curl-assembly": curlAssemblyDemo,
   exhibit: exhibitDemo,
+  "fresh-pair": freshPairDemo,
   lido: lidoDemo,
   luxe: luxeDemo,
   salon: salonDemo,

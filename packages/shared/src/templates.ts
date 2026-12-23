@@ -217,6 +217,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "fresh-pair",
+    name: "Fresh Pair",
+    tagline: "A nail studio site built like a custom pair: panels, stitching and your own colorway.",
+    description:
+      "A bold one-page site for independent nail studios known for custom sets and nail art. Curved panels in your brand colors are stitched over your best photo, and visitors can switch the whole page between four colorways. Every photo of your work gets swatches picked from the photo itself, and your price list writes a client's pick up on a label with its time, price and a Book button.",
+    features: [
+      "Layered opening in your colors, with four colorways visitors can switch between",
+      "Your work with swatches picked automatically from each photo",
+      "Clear price list with a label that carries the chosen service into booking",
+      "Team, reviews, FAQs, hours, a map and a Book tab that never leaves the screen",
+    ],
+    sections: ["hero", "gallery", "services", "about", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",
