@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T18:30:00Z",
+  "title": "Design System: Take One",
+  "scope": "src/templates/take-one only; not the whole web app.",
+  "northStar": "An independent film studio's visual language reimagined as a modern hair salon website.",
+  "extensions": {
+    "colorMeta": {
+      "lamp": { "role": "primary", "displayName": "Lamp", "canonical": "var(--to-lamp)", "source": "owner primary colour, default #ff9fb2" },
+      "on-lamp": { "role": "primary", "displayName": "Text on Lamp", "canonical": "var(--to-on-lamp)", "source": "room or set by contrast" },
+      "lamp-in-room": { "role": "primary", "displayName": "Lamp in the Room", "canonical": "var(--to-lamp-in-room)", "source": "lamp, or set when the lamp is under 3:1 on room" },
+      "paper": { "role": "secondary", "displayName": "Backdrop Paper", "canonical": "var(--to-paper)", "source": "owner accent colour, default #b3ccb0" },
+      "room": { "role": "neutral", "displayName": "Screening Room", "canonical": "#0d1d1a" },
+      "curtain": { "role": "neutral", "displayName": "Curtain", "canonical": "#17302b" },
+      "set": { "role": "neutral", "displayName": "Bright Set", "canonical": "#f3f5f1" },
+      "footer": { "role": "neutral", "displayName": "Footer", "canonical": "var(--to-footer)", "source": "owner footer colour, default #0d1d1a" }
+    }
+  },
+  "colors": { "lamp": "#ff9fb2", "paper": "#b3ccb0", "room": "#0d1d1a", "curtain": "#17302b", "set": "#f3f5f1", "footer": "#0d1d1a" },
+  "typography": {
+    "h1": { "fontFamily": "var(--to-display)", "fontStretch": "125%", "fontWeight": 620, "fontSize": "clamp(2.375rem, 0.5rem + 4.6vw, 4.5rem); over 34 characters clamp(2rem, 1.1rem + 3.3vw, 4rem)", "lineHeight": 0.98 },
+    "h2": { "fontFamily": "var(--to-display)", "fontStretch": "125%", "fontWeight": 620, "fontSize": "clamp(2rem, 1.3rem + 2.7vw, 4rem)", "lineHeight": 1 },
+    "close": { "fontFamily": "var(--to-display)", "fontSize": "clamp(2.5rem, 1.1rem + 5vw, 6rem)", "lineHeight": 0.96 },
+    "credit": { "fontFamily": "var(--to-display)", "fontSize": "clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem)" },
+    "billing": { "fontFamily": "var(--to-font-title)", "fontStretch": "50%", "fontWeight": 420, "fontSize": "clamp(2.125rem, 1.4rem + 2.6vw, 3.75rem)", "textTransform": "uppercase" },
+    "body": { "fontFamily": "var(--to-font-text)", "fontSize": "1.0625rem", "lineHeight": "1.55-1.7" },
+    "slug": { "fontFamily": "var(--to-font-text)", "fontSize": "1rem", "fontWeight": 600 }
+  },
+  "shapes": {
+    "shot": "2.39:1 edge to edge, at most 56svh; 58svh tall on phones",
+    "marks": "four 1.5px viewfinder corners, 1.5rem arms (2.25rem from lg)",
+    "pencil": "one hand-drawn lamp-coloured ring on the chosen frame",
+    "corners": "square everywhere"
+  },
+  "spacing": {
+    "container": "max-width 1400px; padding 1.25rem / 2rem (sm) / 3rem (lg)",
+    "section": "5rem top and bottom on phones, 7rem from md",
+    "header": "4rem, 4.5rem from lg"
+  },
+  "interaction": {
+    "titles": "unsqueeze from 72% width as they enter; scroll-driven CSS",
+    "timeline": "progress line along the header; the current scene's link is lit",
+    "contactSheet": "buttons with aria-pressed, previous and next, caption announced politely",
+    "categoryBar": "sticky under the header; lights the category being read",
+    "buttons": "a thin frame opens around the button on hover",
+    "menu": "phones: scene list under the header; focus trapped; Escape closes",
+    "reducedMotion": "title, pencil and transition motion off; smooth scroll off"
+  },
+  "sections": ["header", "hero", "about", "gallery", "services", "team", "reviews", "faqs", "visit+contact", "booking", "footer"]
+}

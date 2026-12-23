@@ -478,3 +478,17 @@ See `docs/booking-reliability-audit.md`.
   `DASHBOARD_TEMPLATE_IDS`, so it can't be picked or bought; a site already on
   it keeps working and its /demo page still loads. Trigger: the template is
   finished; add it back to the list.
+
+## Deferred after the Take One template
+
+- **Take One isn't selectable in the dashboard yet.** Its catalogue row
+  (`20261223210000_take_one_template.sql`) hasn't been applied, and picking a
+  template without a row fails. Trigger: the owner approves it; apply the
+  migration to staging then production, then add `take-one` to
+  `DASHBOARD_TEMPLATE_IDS`.
+- **Take One isn't on the marketing home page.** Trigger: same as Lido's.
+- **Take One demo photos are hot-linked from Unsplash's CDN** (free licence,
+  Unsplash+ excluded, none shared with another demo). Same trigger as
+  Atelier's.
+- **Take One's sluglines ("Int. The salon — Day") are fixed template copy.**
+  Trigger: an owner asks to change one; then it needs a shared schema field.

@@ -183,6 +183,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "take-one",
+    name: "Take One",
+    tagline: "A cinematic one-page site for hair with personality.",
+    description:
+      "A one-page site for independent hair salons, framed like an independent film. Your best photo opens the page in widescreen with your headline as its title card, then the page cuts between dark and bright scenes: your story in split screen, your work on a contact sheet clients can browse, and a clear price list with every category one tap away. Booking stays in the header the whole way down.",
+    features: [
+      "Widescreen opening shot with your headline as the title card",
+      "Your work as a contact sheet: pick a frame to see it large",
+      "Services, times and prices on one clear sheet, with a category bar that follows along",
+      "Team credits, client words, FAQs, hours, a map and booking one tap away",
+    ],
+    sections: ["hero", "about", "gallery", "services", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",
