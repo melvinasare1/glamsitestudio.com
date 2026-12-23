@@ -149,6 +149,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "side-b",
+    name: "Side B",
+    tagline: "A low-lit, soulful site for an independent salon with its own rhythm.",
+    description:
+      "A one-page site for independent hair salons that do cuts, styling and color for every texture. It feels like a late-night listening room: your best photo lit like a performance, deep plum and cream, and a set list of services where every price is on the page and easy to scan. A bar at the bottom of the screen keeps the menu and booking under your client's thumb.",
+    features: [
+      "Stage-lit opening where your photo melts into the dark",
+      "Services and prices as a set list, with a dial that points to where you are",
+      "Performance-style gallery that brings each photo up to full light",
+      "Team, client words, FAQs, hours and a map, with booking always in reach",
+    ],
+    sections: ["hero", "services", "gallery", "about", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",
