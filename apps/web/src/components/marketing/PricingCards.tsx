@@ -14,8 +14,8 @@ import { primaryButton, secondaryButton } from "./brand";
 /*
  * The three plan cards with a Monthly / Yearly switch. Prices come from
  * packages/shared/src/billing.ts, the same functions Stripe Checkout uses.
- * Monthly plans start at $1 for the first month; yearly plans pay for
- * MONTHS_CHARGED_PER_YEAR months and get no $1 month.
+ * Every plan starts at $1 for the first month. From the second month the
+ * plan bills monthly, or yearly at MONTHS_CHARGED_PER_YEAR months' price.
  */
 
 const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}`;
@@ -112,18 +112,16 @@ export function PricingCards({ signupHref }: { signupHref: string }) {
 
               <div className={`mt-6 border-t pt-6 ${dark ? "border-white/15" : "border-espresso/10"}`}>
                 <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${dark ? "text-champagne" : "text-lacquer"}`}>
-                  {yearly ? "Per year" : "First month"}
+                  First month
                 </p>
                 <p className="mt-1 flex items-baseline gap-2">
-                  <span className="text-6xl font-extrabold tracking-[-0.06em]">
-                    {yearly ? dollars(hostingPriceCents(tier.id, "year")) : "$1"}
-                  </span>
+                  <span className="text-6xl font-extrabold tracking-[-0.06em]">$1</span>
                 </p>
                 <p className={`mt-2 text-[15px] ${dark ? "text-ivory/80" : "text-espresso"}`}>
                   {yearly ? (
                     <>
-                      {FREE_MONTHS} months free, instead of{" "}
-                      <strong className="font-extrabold">{dollars(hostingPriceCents(tier.id, "month") * 12)}</strong>
+                      Then <strong className="font-extrabold">{dollars(hostingPriceCents(tier.id, "year"))}/year</strong>,{" "}
+                      {FREE_MONTHS} months free
                     </>
                   ) : (
                     <>
@@ -152,7 +150,7 @@ export function PricingCards({ signupHref }: { signupHref: string }) {
                   dark ? `${primaryButton}` : secondaryButton
                 }`}
               >
-                {yearly ? `Start ${label} yearly` : `Start ${label} for $1`}
+                {`Start ${label} for $1`}
               </a>
             </article>
           );

@@ -119,34 +119,9 @@ export async function getOrCreateBookingAddonProduct(stripe: Stripe): Promise<St
   }
 }
 
-export const FIRST_MONTHS_AT_DOLLAR = 1;
-
-/**
- * The "$1 for the first month" coupon depends on the hosting tier's
- * price, so there's one coupon per tier, created on first use with a
- * deterministic id instead of requiring anyone to set them up by hand in
- * the Stripe dashboard.
- */
-export async function getOrCreateFirstMonthCoupon(stripe: Stripe, hostingPriceCents: number): Promise<Stripe.Coupon> {
-  const id = `first-${FIRST_MONTHS_AT_DOLLAR}-months-${hostingPriceCents}`;
-  try {
-    return await stripe.coupons.retrieve(id);
-  } catch {
-    return await stripe.coupons.create({
-      id,
-      amount_off: hostingPriceCents - 100,
-      currency: "usd",
-      duration: "repeating",
-      duration_in_months: FIRST_MONTHS_AT_DOLLAR,
-      name: FIRST_MONTHS_AT_DOLLAR === 1 ? "First month, $1" : `First ${FIRST_MONTHS_AT_DOLLAR} months, $1`,
-    });
-  }
-}
-
 /**
  * The cancel flow's one-time "stay" offer: a percentage off the next invoice
- * only. Deterministic id per percentage, created on first use, same as
- * getOrCreateFirstMonthCoupon.
+ * only. Deterministic id per percentage, created on first use.
  */
 export async function getOrCreateRetentionCoupon(stripe: Stripe, percentOff: number): Promise<Stripe.Coupon> {
   const id = `retention-${percentOff}-off-once`;

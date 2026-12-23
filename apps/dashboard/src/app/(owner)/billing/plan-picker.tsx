@@ -21,12 +21,15 @@ export function PlanPicker({
   currentInterval,
   currency,
   launched,
+  inFirstMonth = false,
   locked,
 }: {
   currentTier: HostingTier;
   currentInterval: BillingInterval;
   currency: string;
   launched: boolean;
+  /** Live and still in the $1 first month: nothing is charged until it ends. */
+  inFirstMonth?: boolean;
   /** The plan is set to end; changes wait until the owner keeps it. */
   locked: boolean;
 }) {
@@ -37,7 +40,11 @@ export function PlanPicker({
     if (
       launched &&
       !window.confirm(
-        interval === "year"
+        inFirstMonth
+          ? `Switch to ${interval === "year" ? "yearly" : "monthly"} billing? Nothing changes during your $1 first month; your first ${
+              interval === "year" ? "yearly" : "monthly"
+            } bill comes when it ends.`
+          : interval === "year"
           ? "Switch to yearly billing? You'll be charged for the year now, minus what's left of this month."
           : "Switch to monthly billing? What's left of your year is kept as credit for your next invoices."
       )

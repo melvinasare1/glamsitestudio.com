@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 const STATUS: Record<string, string> = {
   none: "Not started",
-  trialing: "Trial",
+  trialing: "First month ($1)",
   active: "Active",
   past_due: "Payment overdue",
   canceled: "Cancelled",
@@ -101,8 +101,12 @@ export default async function BillingPage({ searchParams }: Props) {
             </>
           ) : (
             <p className="mt-5 text-sm text-muted-foreground">
-              Your site stays private until you launch it. Monthly plans are $1 for your first month; yearly plans
-              get 2 months free.
+              Your site stays private until you launch it.{" "}
+              {billing?.stripeCustomerId
+                ? "Welcome back. Your plan starts at its normal price when you relaunch."
+                : `You pay $1 when you launch, for your first month. From the following month you're billed ${
+                    billingInterval === "year" ? "yearly" : "monthly"
+                  } at your plan's price.`}
             </p>
           )}
         </Panel>
@@ -120,6 +124,7 @@ export default async function BillingPage({ searchParams }: Props) {
             currentInterval={billingInterval}
             currency="USD"
             launched={launched}
+            inFirstMonth={billing?.subscriptionStatus === "trialing"}
             locked={cancelling}
           />
           {!launched ? (

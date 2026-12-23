@@ -75,7 +75,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can I pay yearly?",
-    a: `Yes. Pay for 10 months and get 12: ${HOSTING_TIER_LABEL.basic} ${yearPrice("basic")}, ${HOSTING_TIER_LABEL.popular} ${yearPrice("popular")} or ${HOSTING_TIER_LABEL.premium} ${yearPrice("premium")} a year. The $1 first month is for monthly plans only. You can switch between monthly and yearly from your Billing page.`,
+    a: `Yes. Pay for 10 months and get 12: ${HOSTING_TIER_LABEL.basic} ${yearPrice("basic")}, ${HOSTING_TIER_LABEL.popular} ${yearPrice("popular")} or ${HOSTING_TIER_LABEL.premium} ${yearPrice("premium")} a year. Yearly plans start with the same $1 first month, and the yearly price is charged a month after you launch. You can switch between monthly and yearly from your Billing page.`,
   },
   {
     q: "Can I change my plan?",
@@ -498,8 +498,8 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="max-w-md text-lg leading-relaxed text-smoke lg:justify-self-end">
-              Start monthly with your first month for $1, or pay yearly and get 2 months free. Grow into a bigger plan
-              whenever you&apos;re ready.
+              Every plan starts with your first month for $1. Then pay monthly, or yearly with 2 months free. Grow into
+              a bigger plan whenever you&apos;re ready.
             </p>
           </div>
           <Pricing />

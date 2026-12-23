@@ -36,7 +36,7 @@ const SECTIONS: [string, string][] = [
   ],
   [
     "Billing",
-    "Hosting is a subscription billed through Stripe, monthly or yearly, at the price shown for your plan at checkout. On your first monthly plan with us, the first month costs $1; after that, and on yearly plans, the plan's normal price applies. Prices are in US dollars. We're not currently registered for VAT, so no VAT is added. If you change plan, the difference is worked out for the rest of your billing period.",
+    "Hosting is a subscription billed through Stripe, monthly or yearly, at the price shown for your plan at checkout. On your first plan with us, the first month costs $1, monthly or yearly; from the second month, the plan's normal monthly or yearly price applies. Prices are in US dollars. We're not currently registered for VAT, so no VAT is added. If you change plan, the difference is worked out for the rest of your billing period.",
   ],
   [
     "Cancelling your plan",
