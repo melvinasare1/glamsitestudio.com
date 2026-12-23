@@ -1679,6 +1679,182 @@ function sundownClubDemo(): SiteData {
 }
 
 /**
+ * Color Study demo: "Color Study", a fictional color salon in Minneapolis.
+ *
+ * Services, prices, team names, hours and policies are the Atelier demo's
+ * (the shared hair salon sample data), less the categories a color salon
+ * wouldn't list. Contact details are fictional (555 number, .example email).
+ * Facts only restate the demo's own data; reviews are invented placeholders
+ * the template labels as samples. The team has no photos on purpose: the
+ * template shows initials, so no stock face stands in for a real colorist.
+ * Photos are free-license Unsplash images (Unsplash License; Unsplash+
+ * excluded) served from Unsplash's CDN, none shared with another demo.
+ */
+function colorStudyDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#0b6a57", accentColor: "#c8b6fa", font: "elegant", footerColor: "#0f211c" },
+    hero: {
+      tagline: "Hair color salon in Minneapolis, Minnesota",
+      headline: "Your color, mixed from scratch.",
+      subheadline: "Custom color, blonding and corrective work, planned around your hair and how often you want to be back in the chair.",
+      image: photo("1470259078422-826894b933aa"),
+      ctaLabel: "Book a visit",
+    },
+    gallery: {
+      heading: "Color, up close",
+      images: [
+        { image: photo("1571291903893-c6152b2efc22"), caption: "Turquoise into deep blue on a layered bob" },
+        { image: photo("1629617375711-8f591cfa357e"), caption: "Copper on natural curls" },
+        { image: photo("1519421692594-d7a3f3e3fe5f"), caption: "Pale, even blonde" },
+        { image: photo("1586266195531-76cfa365cb43"), caption: "Panels of red, orange and near-black" },
+        { image: photo("1661818302487-467621dd1c19"), caption: "Blue-black on dense curls" },
+        { image: photo("1787616291784-0de8970e3ad4"), caption: "Warm copper on a curly crop" },
+        { image: photo("1574773004910-1eeaabb62b55"), caption: "Smoky lavender with a soft root" },
+        { image: photo("1658322558683-2524c9b62d04"), caption: "Brunette with chestnut and pale ends" },
+        { image: photo("1554519515-242161756769"), caption: "Violet with a hidden rainbow" },
+      ],
+    },
+    services: {
+      heading: "The consultation menu",
+      intro: "Every visit starts with a look at your hair and a talk about upkeep. We agree on the final price before we mix anything.",
+    },
+    about: {
+      heading: "We plan it before we paint it.",
+      body:
+        "Good color starts with questions. What's on your hair now? How much time do you want to spend on it? What did you love, and what never felt like you?\n\n" +
+        "Then we mix. Every formula is made for one head of hair, whether that's a quiet brunette, a careful blonde or a green you've been thinking about for years.\n\n" +
+        "If a change needs more than one visit, we'll say so on day one. You'll leave knowing what we used, how to look after it and when it will need us again.",
+      image: photo("1605980625982-b128a7e7fde2"),
+      facts: [
+        { value: "3", label: "people on the color bench" },
+        { value: "1 formula", label: "mixed for each client" },
+        { value: "48 hours", label: "for a patch test before color" },
+        { value: "Tue to Sat", label: "open five days a week" },
+      ],
+    },
+    team: {
+      heading: "Who's mixing",
+      intro: "Book the person who does the color you're after, or start with a service and see who's free.",
+    },
+    faqs: {
+      heading: "Upkeep, honestly",
+      items: [
+        {
+          question: "How often will I need to come back?",
+          answer:
+            "It depends on the color. Root color usually wants a visit every four to six weeks. Balayage grows out softly, so many people leave it three or four months. Tell us what suits your life and we'll plan the color around it.",
+        },
+        {
+          question: "Can you fix color that's gone wrong?",
+          answer:
+            "Often, yes. Color correction starts with a conversation about everything that's been on your hair, so bring photos if you have them. It's priced at your consultation and often takes more than one session.",
+        },
+        {
+          question: "Can I go blonde in one visit?",
+          answer: "Sometimes. It depends on your starting color and your hair's condition. If it's safer to take two or three visits, we'll show you what each stage will look like.",
+        },
+        {
+          question: "How do I keep vivid color bright?",
+          answer: "Wash less often, use cool water and a color-safe shampoo, and keep heat low. Bright shades do fade, so we'll talk about how yours will look on the way out, too.",
+        },
+        {
+          question: "Do I need a patch test?",
+          answer: "Yes, 48 hours before any color service. It's a quick visit.",
+        },
+      ],
+    },
+    reviews: {
+      heading: "From the chair",
+      items: [
+        {
+          quote: "They asked more questions than I did. I left with a copper I'd been trying to describe for years.",
+          name: "Hannah L.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "I came in with three box dyes to undo. They told me it would take two visits, and it took two visits.",
+          name: "Devon R.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "My curls still feel like my curls. They're just blue now.",
+          name: "Imani T.",
+          source: "Instagram",
+        },
+      ],
+    },
+    visit: {
+      heading: "Come by the bench",
+      directions: "Street parking out front and a step-free entrance. Coming in winter? There's room for your boots by the door.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Ask a colorist",
+      intro: "Tell us what's on your hair now and what you'd like next. We'll suggest where to start.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    booking: {
+      heading: "Bring the color you can't stop thinking about.",
+      body: "Choose a service, a colorist and a time. We'll work out the rest together.",
+      ctaLabel: "Book a visit",
+    },
+    seo: {
+      description: "Color Study is a hair salon in Minneapolis for custom color, blonding and corrective color.",
+    },
+  };
+
+  const source = atelierDemo();
+  const rekey = (id: string) => id.replace(/^at-/, "cs-");
+  const order = ["at-color", "at-blonde", "at-care", "at-cut"];
+  // One strand photo per category, in place of Atelier's.
+  const strands: Record<string, string> = {
+    "at-col2": photo("1620939391250-eb822ac0818a"),
+    "at-bl1": photo("1554519934-e32b1629d9ee"),
+    "at-ca1": photo("1673545931906-dc923a11a5a4"),
+    "at-cut1": photo("1560264641-1b5191cc63e2"),
+  };
+  const services = source.services
+    .filter((item) => item.categoryId && order.includes(item.categoryId))
+    .map((item) => ({ ...item, id: rekey(item.id), categoryId: rekey(item.categoryId ?? ""), imageUrl: strands[item.id] ?? "" }));
+  const listed = new Set(services.map((item) => item.id));
+  const team: [string, string, string][] = [
+    ["at-p3", "Color director", "Rich brunettes, glosses and color correction. She'll plan your color a year ahead if you let her."],
+    ["at-p2", "Balayage & blonde", "Hand-painted lightness and careful blonding. Will talk you out of a third bleach session."],
+    ["at-p1", "Curls, cuts & silk presses", "Works with your texture first, then the color. Shapes cuts around how your hair actually falls."],
+  ];
+
+  // Yewande's Atelier services are mostly curl cuts, which this menu doesn't list.
+  const more: Record<string, string[]> = { "at-p1": ["at-cut4", "at-cut1", "at-ca3"] };
+
+  const data: SiteData = {
+    ...source,
+    business: demoBusiness("color-study", "Color Study", content),
+    categories: source.categories
+      .filter((item) => order.includes(item.id))
+      .map((item) => ({ ...item, id: rekey(item.id), position: order.indexOf(item.id) }))
+      .sort((a, b) => a.position - b.position),
+    services,
+    staff: team.flatMap(([id, role, bio], position) =>
+      source.staff
+        .filter((item) => item.id === id)
+        .map((item) => ({ ...item, id: rekey(id), role, bio, position, photoUrl: "", serviceIds: (more[id] ?? item.serviceIds).map(rekey).filter((service) => listed.has(service)) }))
+    ),
+  };
+  data.business.email = "hello@colorstudy.example";
+  data.business.phone = "(612) 555-0136";
+  data.business.address = { line1: "100 Sample Street NE", line2: "", city: "Minneapolis, MN", postcode: "55413", country: "US" };
+  data.business.timezone = "America/Chicago";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = source.business.policiesText;
+  return data;
+}
+
+/**
  * Side B demo: "Side B Hair Club", a fictional hair salon in the Bywater,
  * New Orleans. Its services, prices, opening hours and salon policies are the
  * Atelier demo's, re-keyed (less extensions and braiding, which this salon
@@ -1837,6 +2013,7 @@ function sideBDemo(): SiteData {
 
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
+  "color-study": colorStudyDemo,
   "curl-assembly": curlAssemblyDemo,
   exhibit: exhibitDemo,
   lido: lidoDemo,

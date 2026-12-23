@@ -69,6 +69,11 @@ Next in stage 2:
       salons and nail art studios, distinct from Lido, Curl Assembly and the
       rest; no schema additions. Catalogue row applied in staging and production
       (21 Dec 2026)
+- [x] Template "Color Study" (hair color), single-page:
+      `apps/web/src/templates/color-study`, demo salon "Color Study" at
+      `/demo/color-study`. A colorist's mixing-bench design for color, blonding
+      and corrective work, distinct from Atelier and the rest; no schema
+      additions. Catalogue row not yet applied
 - [x] Template "Side B" (hair), single-page: `apps/web/src/templates/side-b`,
       demo salon "Side B Hair Club" (New Orleans) at `/demo/side-b`. A
       late-night listening room: plum, ink and cream, stage-lit photos and a
