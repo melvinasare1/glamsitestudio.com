@@ -1,4 +1,5 @@
-import { Button, Photo, Stroke, TextLink, container } from "./parts";
+/* eslint-disable @next/next/no-img-element -- photos carry their own srcset (see photoSources) */
+import { Button, Photo, Stroke, TextLink, container, photoSources } from "./parts";
 import { buttonOn } from "./pigment";
 import styles from "./study.module.css";
 
@@ -42,10 +43,20 @@ export function Hero({
     <section id="top" aria-labelledby="hero-title" data-photo={Boolean(photo)} className={`${styles.hero} relative isolate overflow-hidden`}>
       {photo ? (
         <div className={styles.heroPhoto}>
-          {image ? (
-            <Photo src={image} alt={alt} sizes="(min-width: 1024px) 60vw, 100vw" priority className={mobileImage ? "hidden md:block" : ""} />
-          ) : null}
-          {mobileImage ? <Photo src={mobileImage} alt={alt} sizes="100vw" priority className={image ? "md:hidden" : ""} /> : null}
+          {image && mobileImage ? (
+            <picture>
+              <source media="(max-width: 767px)" {...photoSources(mobileImage, "100vw", true)} />
+              <img
+                {...photoSources(image, "(min-width: 1024px) 60vw, 100vw", true)}
+                alt={alt}
+                fetchPriority="high"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </picture>
+          ) : (
+            <Photo src={photo} alt={alt} sizes="(min-width: 1024px) 60vw, 100vw" priority />
+          )}
         </div>
       ) : null}
 

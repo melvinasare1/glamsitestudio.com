@@ -182,6 +182,16 @@
   transition: clip-path 260ms var(--ease);
 }
 
+.navLink {
+  transition: color 160ms var(--ease);
+}
+
+/* The label sits on the accent stroke now, which an owner may have made dark. */
+.navLink:hover,
+.navLink:focus-visible {
+  color: var(--cs-on-accent);
+}
+
 .navLink:hover .navStroke,
 .navLink:focus-visible .navStroke {
   clip-path: inset(0);
