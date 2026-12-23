@@ -2639,6 +2639,156 @@ function petalPressDemo(): SiteData {
   return data;
 }
 
+/**
+ * Platform Eight demo: "Platform Eight Nail Studio", a fictional nail studio
+ * in Queens, New York.
+ *
+ * Services, prices, durations, hours, team names and policies are the
+ * Sundown Club demo's (the shared nail studio sample data), with its
+ * swim-club service names made plain. Contact details are fictional (an
+ * "Example Avenue" address, a 555 number, a .example email). Facts only
+ * restate the demo's own data; reviews are invented placeholders the template
+ * labels as samples. The team has no photos on purpose, so no stock face
+ * stands in for a real nail tech. Photos are free-license Unsplash images
+ * (Unsplash License; Unsplash+ excluded) served from Unsplash's CDN, none
+ * shared with another demo.
+ */
+function platformEightDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#d3231f", accentColor: "#ffd426", font: "elegant", footerColor: "#15181d" },
+    hero: {
+      tagline: "Nail studio in Queens, New York",
+      headline: "Next stop, great nails.",
+      subheadline: "Manicures, pedicures, gel and nail art. Find your service, check the price and book your chair in a minute or two.",
+      image: `${photo("1645566369460-35e74c6bc7d7")}&rect=300,260,3540,2360`,
+      ctaLabel: "Book now",
+    },
+    services: {
+      heading: "Pick your line",
+      intro: "Five lines, every price on the page. Each service includes shaping, cuticle care and your choice of color, and we confirm the price of any nail art before we start.",
+    },
+    gallery: {
+      heading: "Recent arrivals",
+      images: [
+        { image: photo("1741885179307-403129e9d80b"), caption: "Almond nude set with gold rings" },
+        { image: photo("1777287216958-84144739db83"), caption: "Black stilettos with raised chrome art" },
+        { image: photo("1767515341175-d4b19ef34ddd"), caption: "Two solid sets: signal blue and red" },
+        { image: photo("1596457792485-746d39f1794e"), caption: "Matte blue, short and square" },
+        { image: photo("1743594788846-d3fcfe0055d2"), caption: "Soft pink almonds" },
+        { image: photo("1688583417770-ff6cc18071dc"), caption: "Pastel chrome, a different shade on each nail" },
+        { image: photo("1761848456393-b5ef09c01f62"), caption: "Long nude nails with henna" },
+        { image: photo("1643648855057-ceb71f48ace8"), caption: "Hand-lettered red almonds" },
+        { image: photo("1754799670410-b282791342c3"), caption: "Tiny hearts on a milky base" },
+        { image: photo("1606168054091-74617220d1db"), caption: "Bottle green with one gold accent" },
+      ],
+    },
+    about: {
+      heading: "In, out, and well looked after.",
+      body:
+        "Platform Eight is a neighborhood nail studio for people with somewhere to be.\n\n" +
+        "You'll know the price and the time before you sit down. We start when we said we would, take care over the shape and the cuticles, and finish with a set that holds up to a real week.\n\n" +
+        "Want the quick polish change? Done. Want the long appointment with art on every nail? We'd love that too.",
+      image: photo("1693776529070-2cdea397595b"),
+      facts: [
+        { value: "7 days", label: "open all week" },
+        { value: "15 min", label: "for a polish change" },
+        { value: "$30", label: "classic manicure" },
+      ],
+    },
+    team: {
+      heading: "Who you'll meet",
+      intro: "Book the person you know, or pick a service and take whoever is free first. The markers show which lines each of us works.",
+    },
+    reviews: {
+      heading: "Word gets around",
+      items: [
+        { quote: "I booked on the way over, sat down on time and was out before my lunch hour ended.", name: "Alina R.", source: "Google", rating: "5" },
+        { quote: "The menu told me exactly what I'd pay, and that's what I paid.", name: "Monique T.", source: "Yelp", rating: "5" },
+        { quote: "Brought in a screenshot, left with something better. My gel still looked new two weeks later.", name: "Sam P.", source: "Instagram" },
+      ],
+    },
+    faqs: {
+      heading: "Before you board",
+      items: [
+        { question: "Do you take walk-ins?", answer: "Yes, whenever a chair is free. Evenings and weekends fill up first, so booking online is the surest way to get your time." },
+        { question: "What if I'm running late?", answer: "Call us. Up to ten minutes is usually fine. After that we may need to shorten the service or find you another time, so the next person isn't kept waiting." },
+        { question: "How long does gel last?", answer: "Usually two to three weeks. Book a removal with your next set, or come in for a removal on its own. Please don't peel it." },
+        { question: "Can I bring my own design?", answer: "Please do. A photo or a sketch is plenty. For detailed hand-painting, book the free nail art consultation first and we'll agree the design, time and price." },
+        { question: "How do I change my appointment?", answer: "Use the link in your confirmation email, or call us. Changes are free up to 24 hours before your appointment." },
+      ],
+    },
+    visit: {
+      heading: "Your stop",
+      directions: "Look for the black sign with the yellow arrow. We're on the ground floor, with a step-free entrance.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Ask at the desk",
+      intro: "A group booking, a big nail art idea or a question about a service. Send a few lines and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    booking: {
+      heading: "This way to your chair.",
+      body: "Choose a service, a nail tech and a time. You'll get a confirmation by email.",
+      ctaLabel: "Book now",
+    },
+    seo: {
+      description: "Platform Eight is a nail studio in Queens, New York, for manicures, pedicures, gel, extensions and nail art, with every price on the page.",
+    },
+  };
+
+  // Services, prices, hours, team and policies: the Sundown Club demo's, re-keyed.
+  const base = sundownClubDemo();
+  const rekey = (id: string) => id.replace(/^sc-/, "p8-");
+  const plain: Record<string, Partial<Service>> = {
+    "sc-m1": { name: "Classic manicure", imageUrl: photo("1664650026748-698eefbdd325") },
+    "sc-p1": { name: "Classic pedicure", imageUrl: photo("1762114468465-11f06d38cc33") },
+    "sc-p3": { name: "Deluxe pedicure", description: "Everything in the classic, plus a mask, hot towels and paraffin." },
+    "sc-g1": { imageUrl: photo("1772322586785-3a34772cbc61") },
+    "sc-a1": { imageUrl: photo("1522337660859-02fbefca4702") },
+    "sc-x1": { imageUrl: photo("1775500835259-d3b3f6d6e2f2") },
+  };
+  const categoryNames: Record<string, string> = { "sc-extra": "Add-ons" };
+  const roles: Record<string, string> = { "sc-p1": "Founder, nail art" };
+  const bios: Record<string, string> = {
+    "sc-p1": "Paints the small, detailed sets. Happiest with a tiny brush and a big idea.",
+    "sc-p2": "Keeps the pedicure chairs running on time, and never rushes the massage.",
+    "sc-p3": "Builds gel sets that last and shapes them to suit your hands.",
+  };
+
+  const data: SiteData = {
+    business: demoBusiness("platform-eight", "Platform Eight Nail Studio", content),
+    categories: base.categories.map((item) => ({ ...item, id: rekey(item.id), name: categoryNames[item.id] ?? item.name })),
+    services: base.services.map((item) => ({
+      ...item,
+      imageUrl: "",
+      ...plain[item.id],
+      id: rekey(item.id),
+      categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
+    })),
+    staff: base.staff.map((item) => ({
+      ...item,
+      id: rekey(item.id),
+      role: roles[item.id] ?? item.role,
+      bio: bios[item.id] ?? item.bio,
+      photoUrl: "",
+      serviceIds: item.serviceIds.map(rekey),
+    })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@platformeight.example";
+  data.business.phone = "(718) 555-0188";
+  data.business.address = { line1: "800 Example Avenue", line2: "", city: "Queens, NY", postcode: "11100", country: "US" };
+  data.business.timezone = "America/New_York";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "color-study": colorStudyDemo,
@@ -2646,6 +2796,7 @@ const DEMOS: Record<string, () => SiteData> = {
   exhibit: exhibitDemo,
   "fresh-pair": freshPairDemo,
   "petal-press": petalPressDemo,
+  "platform-eight": platformEightDemo,
   lido: lidoDemo,
   luxe: luxeDemo,
   salon: salonDemo,

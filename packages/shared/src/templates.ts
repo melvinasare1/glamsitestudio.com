@@ -251,6 +251,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "platform-eight",
+    name: "Platform Eight",
+    tagline: "A direct, city-smart nail studio site that's as clear as a good sign.",
+    description:
+      "A one-page site for independent nail studios with busy clients. It borrows the clarity of transit signs: your headline on a bold black sign, one arrow, and a painted line for each service category that runs down the page and turns off at its own prices. Every price is on the page, and each service has its own arrow straight to booking.",
+    features: [
+      "Bold sign opening with your best photo hanging underneath",
+      "Color-coded service lines, with every price and time easy to scan",
+      "A booking arrow beside every service, and Book always in the header",
+      "Your work on a swipeable strip, plus team, reviews, FAQs, hours and a map",
+    ],
+    sections: ["hero", "services", "gallery", "about", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "salon",
     name: "Salon",
     tagline: "For hair salons and stylists.",

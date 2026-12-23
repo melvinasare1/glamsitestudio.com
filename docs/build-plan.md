@@ -101,6 +101,12 @@ Next in stage 2:
       workshop: linocut flowers, a half-drop gallery and services as seed
       packets, distinct from Sundown Club and the rest; no schema additions.
       Catalogue row not yet applied
+- [x] Template "Platform Eight" (nails), single-page:
+      `apps/web/src/templates/platform-eight`, demo nail studio "Platform
+      Eight Nail Studio" (Queens) at `/demo/platform-eight`. A transit
+      wayfinding design: black signs, one painted line per service category
+      and a booking arrow beside every service; no schema additions.
+      Catalogue row not yet applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

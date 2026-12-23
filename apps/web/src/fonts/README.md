@@ -43,6 +43,7 @@ the weight range in the file name.
 | `onest-latin-400-800` | Onest v11 | Fresh Pair |
 | `londrina-solid-latin-900` | Londrina Solid v19 | Petal Press |
 | `schibsted-grotesk-latin-400-800` | Schibsted Grotesk v7 | Petal Press |
+| `overpass-latin-300-900` | Overpass v19 | Platform Eight |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 
