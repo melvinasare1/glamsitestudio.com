@@ -2476,12 +2476,176 @@ function freshPairDemo(): SiteData {
   return data;
 }
 
+/**
+ * Petal Press demo: "Petal Press Nail Studio", a fictional nail studio in
+ * Philadelphia. Services, prices, times, hours, team names and policies are
+ * the Sundown Club demo's (the shared nail studio sample data), re-keyed;
+ * only its resort wording is swapped for plain names. Everything else is
+ * sample content: contact details are fictional (555 number, .example email),
+ * and the facts and reviews are invented placeholders that the template labels
+ * as samples wherever they show. The team has no photos on purpose, so no
+ * stock face stands in for a nail artist. Photos are free-license Unsplash
+ * images (Unsplash License; Unsplash+ excluded) served from Unsplash's CDN,
+ * none shared with another demo.
+ */
+function petalPressDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#f2553d", accentColor: "#ffb01f", font: "elegant", footerColor: "#221c1a" },
+    hero: {
+      tagline: "Nail art studio in Philadelphia, PA",
+      headline: "Flowers you can wear.",
+      subheadline: "Manicures, pedicures and hand-painted nail art. Bring a favorite flower, a color or a blurry screenshot, and we'll draw it to fit.",
+      image: photo("1561158317-757a4631770e"),
+      ctaLabel: "Book a visit",
+    },
+    about: {
+      heading: "Run like a little print shop.",
+      body:
+        "A printmaker looks hard at a flower, then works out how few marks it needs. That's how we think about nails.\n\n" +
+        "Sit down with us and we'll talk about what you like: big petals or tiny sprigs, two colors or ten, one accent nail or all of them. We sketch first, so you can change your mind while it's still on paper.\n\n" +
+        "Then we shape, prep and paint, one petal at a time. And if today is a plain gloss day, we'll give that the same care.",
+      image: photo("1590704634609-ba8981706635"),
+      facts: [
+        { value: "Sketch first", label: "see the design before we paint it" },
+        { value: "Every shape", label: "short, long, square or almond" },
+        { value: "By hand", label: "every design painted at the table" },
+        { value: "Plain is fine", label: "a glossy single color counts too" },
+      ],
+    },
+    services: {
+      heading: "Pick a packet.",
+      intro: "Every service includes shaping, cuticle care and your choice of color. Nail art is priced per set, and we'll always confirm the price before we start.",
+    },
+    team: {
+      heading: "The hands behind it",
+      intro: "Book the nail artist you want, or book the service and we'll pair you with whoever's free.",
+    },
+    gallery: {
+      heading: "Fresh off the table",
+      images: [
+        { image: photo("1792776043465-bfa9d2bf8881"), caption: "Leaf green marble, long almond" },
+        { image: `${photo("1638668518908-7014917e4507")}&ar=1:1&crop=focalpoint&fp-x=0.62&fp-y=0.3&fp-z=1.7`, caption: "Classic red, short" },
+        { image: photo("1712431961924-cea68757383d"), caption: "Short navy gloss" },
+        { image: photo("1697771662409-e670b8aa2bdb"), caption: "Pink and white swirls" },
+        { image: photo("1704757671022-e023c45c9d2f"), caption: "Soft French fade, almond" },
+        { image: photo("1628944622618-ed34e6183780"), caption: "Turquoise, all ten" },
+        { image: photo("1780402695873-d3053ee43f11"), caption: "Raised flowers on long stilettos" },
+        { image: photo("1634819088706-b660a7aa48b0"), caption: "Marigold and gray, short and round" },
+        { image: photo("1605106114134-ee186f1c8ca6"), caption: "Dark plum, short" },
+        { image: photo("1745540979972-8913a315d48b"), caption: "Pale pink with henna" },
+      ],
+    },
+    reviews: {
+      heading: "Good impressions",
+      items: [
+        {
+          quote: "I brought in a pressed poppy from my grandmother's garden. They sketched it on a card, then painted it across four nails.",
+          name: "Renee A.",
+          source: "Google",
+          rating: "5",
+        },
+        { quote: "Nobody rushed me through choosing. We tried three oranges before we found the one.", name: "Tasha M.", source: "Google", rating: "5" },
+        { quote: "I only wanted plain red. It was the neatest plain red I've ever had.", name: "Colleen D.", source: "Instagram" },
+      ],
+    },
+    booking: {
+      heading: "What's in bloom?",
+      body: "Choose a service, a nail artist and a time. If your idea needs a chat first, book a nail art consultation.",
+      ctaLabel: "Book a visit",
+    },
+    faqs: {
+      heading: "Before you sit down",
+      items: [
+        {
+          question: "Can I bring my own design?",
+          answer: "Please do. A photo, a sketch or an actual flower all work. For detailed hand-painting, book a nail art consultation first so we can plan the time and price.",
+        },
+        { question: "Do I have to get flowers?", answer: "Not at all. Plain color, French tips, chrome and abstract art are all on the menu." },
+        {
+          question: "How long does gel last?",
+          answer: "Usually two to three weeks. When you're ready for a change, come back for a removal so we can take it off gently.",
+        },
+        { question: "Do you take a deposit?", answer: "Only for extension sets and group bookings. The deposit comes off your final bill." },
+        {
+          question: "How do I reschedule?",
+          answer: "Use the link in your confirmation email, or call us. Changes are free up to 24 hours before your appointment.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Come and see us",
+      directions: "Look for the marigolds in the window. There's street parking on the block and a step-free entrance.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Tell us what you're picturing",
+      intro: "A bouquet to match, a group visit, a flower we've never painted. Send a few lines and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    seo: {
+      description: "Petal Press is an independent nail studio in Philadelphia, Pennsylvania, for manicures, pedicures and hand-painted floral nail art.",
+    },
+  };
+
+  /** A 4:5 crop for the packets, centred on the nails (x and y are 0-1 across and down the photo). */
+  const crop = (id: string, x: number, y: number, zoom: number) => `${photo(id)}&ar=4:5&crop=focalpoint&fp-x=${x}&fp-y=${y}&fp-z=${zoom}`;
+
+  // Services, prices, hours, team and policies: the Sundown Club demo's, re-keyed.
+  const base = sundownClubDemo();
+  const rekey = (id: string) => id.replace(/^sc-/, "pp-");
+  const servicePhotos: Record<string, string> = {
+    "sc-m1": crop("1580889935231-c54ff59132f0", 0.6, 0.42, 1.7),
+    "sc-p1": crop("1519415510236-718bdfcd89c8", 0.25, 0.5, 1.15),
+    "sc-g1": crop("1653849055796-58f6a0ce7770", 0.78, 0.45, 1.5),
+    "sc-a1": crop("1752548347766-876b7e66a403", 0.44, 0.5, 1.2),
+    "sc-x3": crop("1790220324053-32194b82e0fe", 0.46, 0.38, 1.6),
+  };
+  // Same services, without the swim-club wording.
+  const reworded: Record<string, Partial<Service>> = {
+    "sc-m1": { name: "Classic manicure" },
+    "sc-p1": { name: "Classic pedicure" },
+    "sc-p3": { name: "Deluxe pedicure", description: "Everything in the classic, plus a mask, hot towels and paraffin." },
+    "sc-a1": { description: "Dots, stripes, tips, a little daisy. Add it to any manicure." },
+  };
+  const people: Record<string, { role: string; bio: string }> = {
+    "sc-p1": { role: "Founder, nail art", bio: "Draws every flower before painting it. Happiest with a tiny brush and a big idea." },
+    "sc-p2": { role: "Pedicures and classics", bio: "Neat edges, even color and the longest foot massage in the studio." },
+    "sc-p3": { role: "Gel and extensions", bio: "Builds gel sets that last and shapes them to suit your hands. Ask about soft square." },
+  };
+
+  const data: SiteData = {
+    business: demoBusiness("petal-press", "Petal Press Nail Studio", content),
+    categories: base.categories.map((item) => ({ ...item, id: rekey(item.id), name: item.id === "sc-extra" ? "Extras" : item.name })),
+    services: base.services.map((item) => ({
+      ...item,
+      ...reworded[item.id],
+      id: rekey(item.id),
+      categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
+      imageUrl: servicePhotos[item.id] ?? "",
+    })),
+    staff: base.staff.map((item) => ({ ...item, ...people[item.id], id: rekey(item.id), serviceIds: item.serviceIds.map(rekey) })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@petalpress.example";
+  data.business.phone = "(215) 555-0137";
+  data.business.address = { line1: "1200 Frankford Ave", line2: "", city: "Philadelphia, PA", postcode: "19125", country: "US" };
+  data.business.timezone = "America/New_York";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "color-study": colorStudyDemo,
   "curl-assembly": curlAssemblyDemo,
   exhibit: exhibitDemo,
   "fresh-pair": freshPairDemo,
+  "petal-press": petalPressDemo,
   lido: lidoDemo,
   luxe: luxeDemo,
   salon: salonDemo,

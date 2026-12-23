@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System: Petal Press",
+  "scope": "src/templates/petal-press only; not the whole web app.",
+  "northStar": "A nail studio imagined as a botanical printmaking workshop, where flowers become bold, wearable patterns.",
+  "colors": {
+    "paper": "#fdf1d8",
+    "sheet": "#fffaf0",
+    "ink": "#221c1a",
+    "leaf": "#1b6e43",
+    "coral": "#f2553d",
+    "marigold": "#ffb01f",
+    "footer": "#221c1a"
+  },
+  "colorSources": {
+    "coral": "owner primary colour",
+    "marigold": "owner accent colour",
+    "footer": "owner footer colour",
+    "paper": "fixed",
+    "sheet": "fixed",
+    "ink": "fixed",
+    "leaf": "fixed"
+  },
+  "typography": {
+    "h1": {
+      "fontFamily": "var(--pp-display)",
+      "fontSize": "clamp(3.75rem, 17.5vw, 7rem); from lg clamp(5.5rem, 1.5rem + 7vw, 9rem); capped by longest word",
+      "lineHeight": 0.88
+    },
+    "close": {
+      "fontFamily": "var(--pp-display)",
+      "fontSize": "clamp(3.75rem, 17vw, 6.5rem); from lg clamp(5rem, 2rem + 5.6vw, 8rem); capped by longest word",
+      "lineHeight": 0.94
+    },
+    "price": {
+      "fontFamily": "var(--pp-display)",
+      "fontSize": "1.5rem, 1.75rem from md; 1.125rem when longer than 12 characters"
+    },
+    "body": {
+      "fontFamily": "var(--pp-font-sans)",
+      "fontSize": "1.0625rem"
+    }
+  },
+  "prints": {
+    "flowers": [
+      "marigold",
+      "poppy",
+      "daisy",
+      "anemone",
+      "tulip"
+    ],
+    "source": "apps/web/scripts/petal-press-blooms.mjs",
+    "layers": "petals, knife cuts, ink key",
+    "colorways": 5,
+    "texture": "public/templates/petal-press/ink.webp, on ink only, never on photos"
+  },
+  "interaction": {
+    "register": "blooms settle into register on a view() timeline",
+    "menu": "native dialog",
+    "faqs": "native details",
+    "hours": "today is marked",
+    "reducedMotion": "all animation and transitions off"
+  },
+  "sections": [
+    "header",
+    "hero",
+    "gallery",
+    "about",
+    "services",
+    "team",
+    "reviews",
+    "faqs",
+    "booking",
+    "visit+contact",
+    "footer"
+  ]
+}

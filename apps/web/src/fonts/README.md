@@ -41,6 +41,8 @@ the weight range in the file name.
 | `albert-sans-latin-100-900` | Albert Sans (Fontsource 5.3.1 build) | Soft Kiln |
 | `unbounded-latin-400-900` | Unbounded v12 | Fresh Pair |
 | `onest-latin-400-800` | Onest v11 | Fresh Pair |
+| `londrina-solid-latin-900` | Londrina Solid v19 | Petal Press |
+| `schibsted-grotesk-latin-400-800` | Schibsted Grotesk v7 | Petal Press |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 
