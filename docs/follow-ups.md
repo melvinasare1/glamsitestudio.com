@@ -513,7 +513,7 @@ See `docs/booking-reliability-audit.md`.
 ## Deferred after the Petal Press template
 
 - **Petal Press isn't selectable in the dashboard yet.** Its catalogue row
-  (`20261223230000_petal_press_template.sql`) hasn't been applied, and picking
+  (`20261223233000_petal_press_template.sql`) hasn't been applied, and picking
   a template without a row fails. Trigger: the owner approves it; apply the
   migration to staging then production, then add `petal-press` to
   `DASHBOARD_TEMPLATE_IDS`.
