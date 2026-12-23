@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System: Side B",
+  "scope": "src/templates/side-b only; not the whole web app.",
+  "northStar": "A neighborhood hair salon imagined as a late-night listening room, where every appointment has its own rhythm.",
+  "colors": {
+    "ink": "#170c1b",
+    "plum": "#43163f",
+    "cream": "#f4e8d4",
+    "lit": "#8df5a6",
+    "lamp": "#ff9a4d",
+    "footer": "#170c1b"
+  },
+  "colorSources": {
+    "plum": "owner primary colour",
+    "lit": "owner accent colour",
+    "footer": "owner footer colour",
+    "ink": "fixed",
+    "cream": "fixed",
+    "lamp": "fixed, gradients only"
+  },
+  "typography": {
+    "h1": {
+      "fontFamily": "var(--sb-display)",
+      "fontSize": "min(clamp(3rem, 1.3rem + 6.2vw, 6.75rem), widest word cap)",
+      "lineHeight": 0.92
+    },
+    "h2": {
+      "fontFamily": "var(--sb-display)",
+      "fontSize": "clamp(2.25rem, 1.5rem + 3.1vw, 4.5rem)",
+      "lineHeight": 0.96
+    },
+    "close": {
+      "fontFamily": "var(--sb-display)",
+      "fontSize": "min(clamp(2.75rem, 1.4rem + 5.2vw, 6rem), widest word cap)",
+      "lineHeight": 0.94
+    },
+    "set-name": {
+      "fontFamily": "var(--sb-display)",
+      "fontSize": "clamp(1.75rem, 1.05rem + 2.9vw, 3.75rem)",
+      "fontStretch": "118%, 132% from md"
+    },
+    "opener": {
+      "fontFamily": "var(--sb-display)",
+      "fontSize": "clamp(1.5rem, 1.25rem + 1vw, 2.125rem)",
+      "fontStretch": "84%"
+    },
+    "service": {
+      "fontFamily": "var(--sb-font-sans)",
+      "fontSize": "1.1875rem",
+      "fontWeight": 700,
+      "fontFeature": "tabular-nums (price)"
+    },
+    "body": {
+      "fontFamily": "var(--sb-font-sans)",
+      "fontSize": "1.0625rem–1.5rem",
+      "lineHeight": "1.5–1.7"
+    }
+  },
+  "beats": {
+    "short": "62%, words up to 3 letters",
+    "mid": "98%",
+    "long": "140%, alternates with mid"
+  },
+  "shapes": {
+    "key": "0.5rem radius, bevelled, presses in",
+    "photo": "0.25rem radius; hero photo is masked with no frame",
+    "knob": "8.5rem circle, knurled edge, lit pointer",
+    "curtain": "two layered repeating gradients mixed from plum and ink"
+  },
+  "spacing": {
+    "container": "max-width 1400px; padding 1.25rem / 2rem (sm) / 3rem (lg)",
+    "section": "5rem top and bottom on phones, 8rem from md; 1rem between sections on the same ground",
+    "deck": "4.25rem plus the safe area"
+  },
+  "interaction": {
+    "deck": "docks after the hero; current section, progress, Book",
+    "selector": "scroll-linked; labels jump to a set; tuner strip under 1024px",
+    "gallery": "brightness 45% to 100% on a view() timeline; large photo sticky within its group from lg",
+    "menu": "native dialog",
+    "faqs": "native details",
+    "reducedMotion": "all animation and transitions off"
+  },
+  "sections": [
+    "header",
+    "hero",
+    "services",
+    "gallery",
+    "about",
+    "team",
+    "reviews",
+    "faqs",
+    "visit+contact",
+    "booking",
+    "footer"
+  ]
+}
