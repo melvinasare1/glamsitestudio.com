@@ -200,6 +200,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "soft-kiln",
+    name: "Soft Kiln",
+    tagline: "A nail studio site with the depth and shine of hand-poured glaze.",
+    description:
+      "A one-page site for independent nail studios that care about shape, finish and detail. It borrows from a ceramics workshop: your main color is poured like wet glaze over your best photo, your services and prices sit on plain speckled clay where they're easy to read, and your work stands together on the shelves. Your colors do the glazing, so the page always looks like yours.",
+    features: [
+      "Opening photo dipped in your own brand color",
+      "One long price menu, with each category's name staying in view as clients scroll",
+      "Your nail work lined up on shelves, sized for phones and desktops",
+      "Team with maker's marks, client reviews, FAQs, hours, a map and booking one tap away",
+    ],
+    sections: ["hero", "services", "gallery", "about", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "petal-press",
     name: "Petal Press",
     tagline: "A nail art studio site printed like a botanical linocut.",
