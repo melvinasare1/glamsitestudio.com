@@ -1678,6 +1678,167 @@ function sundownClubDemo(): SiteData {
   return data;
 }
 
+/**
+ * Take One demo: "Take One Hair Studio", a fictional salon in Atlanta,
+ * Georgia. Services, prices, hours, team and policies are the Atelier demo's,
+ * re-keyed. Everything else is sample content: contact details are fictional
+ * (555 number, .example email), and the facts and reviews are invented
+ * placeholders that the template labels as samples wherever they show. The
+ * team has no photos on purpose, so no stock face stands in for a stylist.
+ * Photos are free-licence Unsplash images (Unsplash License; Unsplash+
+ * excluded) served from Unsplash's CDN, none shared with another demo.
+ */
+function takeOneDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#ff9fb2", accentColor: "#b3ccb0", font: "elegant", footerColor: "#0d1d1a" },
+    hero: {
+      tagline: "Cuts, styling and color in Atlanta, GA",
+      headline: "Your hair, in its best light.",
+      subheadline: "Come in with a photo, a half-formed idea or no idea at all. We'll work out the shape, the color and the next step together.",
+      image: photo("1579186164749-6ea433819b79"),
+      ctaLabel: "Book a chair",
+    },
+    about: {
+      heading: "You bring the character.",
+      body:
+        "We start every appointment the same way: a chair, a good light and a conversation about you.\n\n" +
+        "What do you do all day? How long do you really spend on your hair? What did you love about it once, and what are you tired of? The answers shape the cut more than any reference photo.\n\n" +
+        "Then we get to work, and you're part of it the whole way through. We'll show you what we see, stop when you want to look, and talk you through keeping it going at home.",
+      image: photo("1694215685811-62b2972e3f68"),
+      facts: [
+        { value: "Every texture", label: "straight, wavy, curly and coily" },
+        { value: "Talk first", label: "every visit opens with a consultation" },
+        { value: "One client", label: "at a time, per stylist" },
+        { value: "No house style", label: "the look starts with you" },
+      ],
+    },
+    services: {
+      heading: "Services and prices",
+      intro: "Every appointment includes a consultation and a finish. Longer or denser hair can take more time, and we'll always confirm the price before we start.",
+    },
+    team: {
+      heading: "With hair by",
+      intro: "Book the stylist you want, or book the service and we'll pair you up.",
+    },
+    gallery: {
+      heading: "Selected takes",
+      images: [
+        { image: photo("1613760813498-b3747bb4b90d"), caption: "Loose curls, shaken out" },
+        { image: photo("1598363576971-69666ab1130a"), caption: "Full, rounded afro" },
+        { image: photo("1693434361986-6c169ce1eb41"), caption: "Long silver, kept long" },
+        { image: photo("1784148212007-f7364da25f90"), caption: "Braids with a center part" },
+        { image: photo("1510364966834-1c2f9fd921d7"), caption: "Copper curls" },
+        { image: photo("1702906134732-07406db7391d"), caption: "Short crop, textured on top" },
+        { image: photo("1524323405946-0f2c1e68f168"), caption: "Honey lengths in motion" },
+        { image: photo("1790065478614-5cfd1980f1d1"), caption: "Picked-out afro" },
+        { image: photo("1523598455533-144bae6cf56e"), caption: "Tight curls, tapered sides" },
+        { image: photo("1788500657842-fcfbdc7331e5"), caption: "Long braids, worn half up" },
+        { image: photo("1599651515421-43a8e7dbf212"), caption: "Shoulder-length curls" },
+        { image: photo("1614595198554-9e8ef1c50171"), caption: "Long curls in profile" },
+      ],
+    },
+    reviews: {
+      heading: "What people say in the chair",
+      items: [
+        {
+          quote: "I said I wanted something different and couldn't explain what. Forty minutes later I was looking at it.",
+          name: "Imani L.",
+          source: "Google",
+          rating: "5",
+        },
+        { quote: "They asked how I wear my hair on a Tuesday, not on my best day. That's why it still works.", name: "Theo B.", source: "Google", rating: "5" },
+        { quote: "The curl cut held its shape for months, and I finally know how to dry it.", name: "Renata C.", source: "Instagram" },
+      ],
+    },
+    booking: {
+      heading: "Ready when you are.",
+      body: "Pick a service, a stylist and a time. If you're not sure what to book, send us a message and we'll plan it with you.",
+      ctaLabel: "Book a chair",
+    },
+    faqs: {
+      heading: "Before you sit down",
+      items: [
+        {
+          question: "What should I bring?",
+          answer: "Photos help, including ones you don't like. Come with your hair the way you usually wear it, so we can see how it falls.",
+        },
+        {
+          question: "Do you work with my hair type?",
+          answer: "Yes. We cut, color and style straight, wavy, curly and coily hair. If you're not sure which service fits, send us a message with a photo.",
+        },
+        {
+          question: "Do I need a consultation first?",
+          answer: "Not for cuts, styling or treatments. For extensions or color correction, start with a consultation so we can plan the time and price properly.",
+        },
+        { question: "Do you take a deposit?", answer: "Only for appointments over two hours, such as balayage and braids. The deposit comes off your final bill." },
+        {
+          question: "How do I reschedule?",
+          answer: "Use the link in your confirmation email, or give us a call. Changes are free up to 48 hours before your appointment.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Find the studio",
+      directions: "On Edgewood Avenue. There's street parking along the block and a step-free entrance.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Tell us what you have in mind",
+      intro: "A big change, a question about color, or a look for a particular day. Send a few lines and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    seo: {
+      description: "Take One Hair Studio is an independent salon in Atlanta, Georgia, for expressive, personal cuts, styling and color.",
+    },
+  };
+
+  // Services, prices, hours, team and policies: the Atelier demo's, re-keyed.
+  const base = atelierDemo();
+  const rekey = (id: string) => id.replace(/^at-/, "to-");
+  const servicePhotos: Record<string, string> = {
+    "at-cut1": photo("1619464156591-1cdab1222928"),
+    "at-col2": photo("1725221904479-9b196e4b0d67"),
+    "at-bl1": photo("1567582173070-228d1cd84c72"),
+    "at-cu1": photo("1596921393429-5ff36c7f5d8d"),
+    "at-ex3": photo("1788500657746-62783573819c"),
+  };
+  // The Atelier bios without their dates and years of experience.
+  const bios: Record<string, string> = {
+    "at-p1": "Cuts curls dry, shape first, and keeps Saturdays for curl cuts.",
+    "at-p2": "Hand-painted color that grows out softly.",
+  };
+
+  const data: SiteData = {
+    business: demoBusiness("take-one", "Take One Hair Studio", content),
+    categories: base.categories.map((item) => ({ ...item, id: rekey(item.id) })),
+    services: base.services.map((item) => ({
+      ...item,
+      id: rekey(item.id),
+      categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
+      imageUrl: servicePhotos[item.id] ?? "",
+    })),
+    staff: base.staff.map((item) => ({
+      ...item,
+      id: rekey(item.id),
+      bio: bios[item.id] ?? item.bio,
+      photoUrl: "",
+      serviceIds: item.serviceIds.map(rekey),
+    })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@takeonehair.example";
+  data.business.phone = "(404) 555-0163";
+  data.business.address = { line1: "555 Edgewood Ave SE", line2: "", city: "Atlanta, GA", postcode: "30312", country: "US" };
+  data.business.timezone = "America/New_York";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "curl-assembly": curlAssemblyDemo,
@@ -1686,6 +1847,7 @@ const DEMOS: Record<string, () => SiteData> = {
   luxe: luxeDemo,
   salon: salonDemo,
   "sundown-club": sundownClubDemo,
+  "take-one": takeOneDemo,
   "hair-studio": hairStudioDemo,
   barber: barberDemo,
   "heavenly-massage": heavenlyMassageDemo,

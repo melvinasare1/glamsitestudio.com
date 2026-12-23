@@ -32,6 +32,8 @@ the weight range in the file name.
 | `bowlby-one-latin-400` | Bowlby One v25 | Sundown Club |
 | `yellowtail-latin-400` | Yellowtail v25 | Sundown Club |
 | `outfit-latin-300-800` | Outfit v15 | Sundown Club |
+| `anybody-latin-300-800` | Anybody (width axis 50–150%) | Take One |
+| `hanken-grotesk-latin-300-800` | Hanken Grotesk | Take One |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 
