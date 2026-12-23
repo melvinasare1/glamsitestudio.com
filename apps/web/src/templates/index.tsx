@@ -6,6 +6,7 @@ import { CurlAssemblySite } from "./curl-assembly/CurlAssemblySite";
 import { ExhibitSite } from "./exhibit/ExhibitSite";
 import { LidoSite } from "./lido/LidoSite";
 import { LuxeSite } from "./luxe/LuxeSite";
+import { PlatformEightSite } from "./platform-eight/PlatformEightSite";
 import { SalonSite } from "./salon/SalonSite";
 import { SideBSite } from "./side-b/SideBSite";
 import { StarterSite } from "./starter/StarterSite";
@@ -27,6 +28,7 @@ const SITE_COMPONENTS: Record<string, SiteComponent> = {
   exhibit: ExhibitSite,
   lido: LidoSite,
   luxe: LuxeSite,
+  "platform-eight": PlatformEightSite,
   salon: SalonSite,
   "side-b": SideBSite,
   "sundown-club": SundownClubSite,

@@ -488,3 +488,21 @@ See `docs/booking-reliability-audit.md`.
   Atelier's.
 - **Take One's sluglines ("Int. The salon — Day") are fixed template copy.**
   Trigger: an owner asks to change one; then it needs a shared schema field.
+
+## Deferred after the Platform Eight template
+
+- **Platform Eight isn't selectable in the dashboard yet.** Its catalogue row
+  (`20261223230000_platform_eight_template.sql`, position 16) hasn't been
+  applied, and picking a template without a row fails. Trigger: the owner
+  approves it; apply the migration to staging then production, then add
+  `platform-eight` to `DASHBOARD_TEMPLATE_IDS`.
+- **Platform Eight isn't on the marketing home page.** Trigger: same as Lido's.
+- **Platform Eight demo photos are hot-linked from Unsplash's CDN** (free
+  licence, Unsplash+ excluded, none shared with another demo). Same trigger as
+  Atelier's.
+- **Its services, prices, hours and team names are Sundown Club's sample
+  data** with plain names. Trigger: a real nail studio's price list replaces
+  them.
+- **"Tap the arrow beside a service to book it" and "Not sure what to book?
+  Ask us" are fixed template copy.** Trigger: an owner asks to change one; then
+  it needs a shared schema field.

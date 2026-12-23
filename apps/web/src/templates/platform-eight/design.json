@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T19:30:00Z",
+  "title": "Design System: Platform Eight",
+  "scope": "src/templates/platform-eight only; not the whole web app.",
+  "northStar": "A neighborhood nail studio organized with the clarity and visual rhythm of a thoughtfully designed transit system.",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Sign Black", "canonical": "#15181d" },
+      "enamel": { "role": "neutral", "displayName": "Enamel White", "canonical": "#ffffff" },
+      "concrete": { "role": "neutral", "displayName": "Platform Concrete", "canonical": "#e6e9eb" },
+      "main": { "role": "primary", "displayName": "First Line", "canonical": "var(--p8-main)", "source": "owner primary colour, default #d3231f" },
+      "signal": { "role": "secondary", "displayName": "Signal", "canonical": "var(--p8-signal)", "source": "owner accent colour, default #ffd426" },
+      "signal-on-ink": { "role": "secondary", "displayName": "Signal on Black", "canonical": "var(--p8-signal-on-ink)", "source": "signal, or enamel when signal is under 4.5:1 on ink" },
+      "footer": { "role": "neutral", "displayName": "Footer", "canonical": "var(--p8-footer)", "source": "owner footer colour, default #15181d" }
+    },
+    "linePalette": ["main", "#1b59d4", "#0a7a4c", "#7b3cc6", "#b84a06", "#b8236f", "#0b6f80", "#5b6470"]
+  },
+  "colors": { "ink": "#15181d", "enamel": "#ffffff", "concrete": "#e6e9eb", "main": "#d3231f", "signal": "#ffd426", "footer": "#15181d" },
+  "typography": {
+    "h1": { "fontFamily": "var(--p8-display)", "fontWeight": 900, "fontSize": "clamp(2.875rem, 1rem + 8.4vw, 9rem); smaller steps over 26 and 46 characters", "lineHeight": 0.97 },
+    "h2": { "fontFamily": "var(--p8-display)", "fontWeight": 900, "fontSize": "clamp(2.25rem, 1.5rem + 3vw, 4.5rem)", "lineHeight": 0.98 },
+    "h3": { "fontFamily": "var(--p8-display)", "fontWeight": 900, "fontSize": "clamp(1.625rem, 1.3rem + 1.3vw, 2.5rem)" },
+    "close": { "fontFamily": "var(--p8-display)", "fontWeight": 900, "fontSize": "clamp(2.75rem, 1.5rem + 5.4vw, 7rem)", "lineHeight": 0.92 },
+    "service": { "fontFamily": "var(--p8-font-sign)", "fontWeight": 800, "fontSize": "1.1875rem, 1.3125rem from md" },
+    "body": { "fontFamily": "var(--p8-font-sign)", "fontSize": "1.0625rem", "lineHeight": "1.5-1.65" }
+  },
+  "shapes": {
+    "line": "6px on phones, 12px from lg; 45 degree bends",
+    "marker": "1.75 x 2.125rem painted nail: rounded free edge, softer cuticle",
+    "arrow": "one heavy square-cut arrow",
+    "button": "square sign with its arrow on a darker tile",
+    "corners": "square everywhere else"
+  },
+  "spacing": {
+    "container": "max-width 1400px; padding 1.25rem / 2rem (sm) / 3rem (lg)",
+    "section": "4rem top and bottom on phones, 6rem from md",
+    "header": "4rem, 4.5rem from lg"
+  },
+  "interaction": {
+    "lines": "each line paints across as its category enters; scroll-driven CSS",
+    "bookingArrows": "one per bookable service; opens booking with it chosen",
+    "gallery": "scroll-snap strip with previous and next buttons, disabled at the ends",
+    "faqs": "native details; arrow turns from right to down",
+    "menu": "phones: native modal dialog; Escape closes",
+    "reducedMotion": "all animation, transitions and smooth scroll off"
+  },
+  "sections": ["header", "hero", "services", "gallery", "about", "team", "reviews", "faqs", "visit+contact", "booking", "footer"]
+}
