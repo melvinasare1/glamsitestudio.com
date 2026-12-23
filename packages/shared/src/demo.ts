@@ -2207,7 +2207,7 @@ function freshPairDemo(): SiteData {
         { image: photo("1777287852750-53eb2ca506e9"), caption: "Burgundy fades with white linework" },
         { image: photo("1615948995459-7ae7f04c5cba"), caption: "Extra-long nude coffins" },
         { image: photo("1696342000662-dc2417d34692"), caption: "Blue marble, almond shape" },
-        { image: photo("1772322586785-3a34772cbc61"), caption: "Milky white with marbled tips" },
+        { image: photo("1606168054091-74617220d1db"), caption: "Emerald with one gold accent" },
       ],
     },
     services: {
