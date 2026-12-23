@@ -17,7 +17,8 @@ export const studyDisplay = localFont({
   display: "swap",
   // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
   preload: false,
-  fallback: ["Arial Black", "ui-sans-serif", "sans-serif"],
+  // Not "Arial Black": the production CSS minifier rewrites "Black" to #000, which makes the whole font list invalid.
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
 export const studySans = localFont({
