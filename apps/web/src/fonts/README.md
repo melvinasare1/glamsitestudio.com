@@ -32,6 +32,8 @@ the weight range in the file name.
 | `bowlby-one-latin-400` | Bowlby One v25 | Sundown Club |
 | `yellowtail-latin-400` | Yellowtail v25 | Sundown Club |
 | `outfit-latin-300-800` | Outfit v15 | Sundown Club |
+| `syne-latin-500-800` | Syne v24 | Color Study |
+| `instrument-sans-latin-400-700` | Instrument Sans v4 (width axis 75–100%) | Color Study |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 

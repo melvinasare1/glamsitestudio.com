@@ -304,6 +304,26 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   do". Trigger: an owner asks to rename one; then it needs a shared schema
   field, not a template one.
 
+## Deferred after the Color Study template
+
+- **Color Study isn't in the dashboard list yet.** Owners can't save it until
+  its row is in `public.templates` (`20261223180000_color_study_template`).
+  Trigger: the migration is applied to staging and production; then add
+  `color-study` to `DASHBOARD_TEMPLATE_IDS`, and to `LAUNCH_TEMPLATE_IDS` if new
+  sites should start on it.
+- **Color Study isn't on the marketing home page.** It needs a
+  `color-study-desktop.webp` preview and a decision on which featured template
+  it replaces. Trigger: same as Lido's.
+- **Color Study demo photos are hot-linked from Unsplash's CDN** (free
+  license, Unsplash+ excluded, none shared with another demo). Same trigger as
+  Atelier's.
+- **The demo's services, prices, hours, team names and policies come from the
+  Atelier demo in code**, so a change there shows in both. Trigger: a real
+  color salon's price list replaces them.
+- **"Ask for", "Not sure what your color needs?" and "Something else on your
+  mind?" are fixed template copy.** Trigger: an owner asks to change one; then
+  it needs a shared schema field, not a template one.
+
 ## Booking included in every plan (December 2026)
 
 Glam Site booking (online booking, service and staff selection,

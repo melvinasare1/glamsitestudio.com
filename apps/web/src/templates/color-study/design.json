@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T18:00:00Z",
+  "title": "Design System: Color Study",
+  "scope": "src/templates/color-study only; not the whole web app.",
+  "northStar": "A colorist's working mixing bench turned into a vivid, tactile visual world.",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Lilac",
+        "canonical": "var(--cs-accent)",
+        "source": "owner accent colour, default #c8b6fa"
+      },
+      "main": {
+        "role": "primary",
+        "displayName": "Viridian",
+        "canonical": "var(--cs-main)",
+        "source": "owner primary colour, default #0b6a57"
+      },
+      "lime": {
+        "role": "secondary",
+        "displayName": "Lime",
+        "canonical": "#dcec52"
+      },
+      "pink": {
+        "role": "secondary",
+        "displayName": "Developer Pink",
+        "canonical": "#ff7fa8"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0f211c"
+      },
+      "bench": {
+        "role": "neutral",
+        "displayName": "Bench",
+        "canonical": "#f8faf8"
+      },
+      "footer": {
+        "role": "neutral",
+        "displayName": "Footer",
+        "canonical": "var(--cs-footer)",
+        "source": "owner footer colour, default #0f211c"
+      },
+      "on-*": {
+        "role": "neutral",
+        "displayName": "Text on a pigment",
+        "canonical": "var(--cs-on-accent), var(--cs-on-main), var(--cs-on-footer)",
+        "source": "ink or white, whichever contrasts more"
+      }
+    }
+  },
+  "colors": {
+    "bench": "#f8faf8",
+    "ink": "#0f211c",
+    "accent": "#c8b6fa",
+    "main": "#0b6a57",
+    "lime": "#dcec52",
+    "pink": "#ff7fa8",
+    "footer": "#0f211c"
+  },
+  "typography": {
+    "h1": {
+      "fontFamily": "var(--cs-display)",
+      "fontSize": "clamp(2.5rem, 1.7rem + 3.4vw, 3.75rem); min(5.4vw, 5rem) from lg",
+      "lineHeight": 0.98
+    },
+    "h2": {
+      "fontFamily": "var(--cs-display)",
+      "fontSize": "clamp(2.125rem, 1.4rem + 3.1vw, 4.25rem)",
+      "lineHeight": 1.02
+    },
+    "category": {
+      "fontFamily": "var(--cs-display)",
+      "fontSize": "clamp(1.375rem, 7.2vw, 2.5rem); min(3.3vw, 3rem) from lg"
+    },
+    "price": {
+      "fontFamily": "var(--cs-font-sans)",
+      "fontSize": "1.1875rem; 1.375rem from lg",
+      "fontWeight": 600,
+      "fontFeature": "tabular-nums"
+    },
+    "body": {
+      "fontFamily": "var(--cs-font-sans)",
+      "fontSize": "1.0625rem–1.5rem",
+      "lineHeight": "1.45–1.65"
+    }
+  },
+  "shapes": {
+    "sheet": "flat rectangle, multiply; photos may have one corner snipped by clamp(2.5rem, 7vw, 6rem)",
+    "stroke": "SVG brush stroke with stepped bristle ends, three variants",
+    "bowl": "thick ring of the main colour, hero only",
+    "tag": "0.68 aspect, shoulders cut, punched hole at the top"
+  },
+  "spacing": {
+    "container": "max-width 1440px; padding 1.25rem / 2rem (sm) / 3.5rem (lg)",
+    "section": "5rem top and bottom on phones, 8rem from lg",
+    "header": "4rem, 4.75rem from lg",
+    "lap": "category sheets overlap by 1.75rem, 3rem from lg"
+  },
+  "interaction": {
+    "hero": "stroke brushes on and bowl slides in once, under 1.1s",
+    "gallery": "film slides off the photo on hover",
+    "buttons": "lime floods the label on hover",
+    "rail": "sticky under the header; current category inked in and kept in view",
+    "menu": "phones: full-screen stack of overlapping sheets; focus trapped; Escape closes",
+    "faqs": "native details; plus turns 45°",
+    "reducedMotion": "all transitions and animations off; smooth scroll off"
+  },
+  "sections": [
+    "header",
+    "hero",
+    "gallery",
+    "services",
+    "about",
+    "team",
+    "faqs",
+    "reviews",
+    "visit+contact",
+    "booking",
+    "footer"
+  ]
+}
