@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T19:00:00Z",
+  "title": "Design System: Soft Kiln",
+  "scope": "src/templates/soft-kiln only; not the whole web app.",
+  "northStar": "A nail studio imagined as a working ceramics workshop, where each finish has the character of a hand-glazed object.",
+  "extensions": {
+    "colorMeta": {
+      "glaze": { "role": "primary", "displayName": "Glaze", "canonical": "var(--sk-glaze)", "source": "owner main color, default #1f3aa3" },
+      "second": { "role": "secondary", "displayName": "Second Glaze", "canonical": "var(--sk-second)", "source": "owner accent color, default #a9d6cb" },
+      "deep": { "role": "primary", "displayName": "Pooled Glaze", "canonical": "var(--deep)", "source": "the section's glaze at 62% lightness and 115% chroma" },
+      "clay": { "role": "neutral", "displayName": "Stoneware", "canonical": "#e4e0dc" },
+      "terracotta": { "role": "neutral", "displayName": "Terracotta", "canonical": "#d39c84" },
+      "foot": { "role": "neutral", "displayName": "Foot", "canonical": "var(--sk-foot)", "source": "owner footer color, default #d39c84" },
+      "ink": { "role": "neutral", "displayName": "Iron Ink", "canonical": "#241a1b" },
+      "slip": { "role": "neutral", "displayName": "White Slip", "canonical": "#f8f5f1" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Averia Serif Libre 700. Headings, service names, prices, quotes, marks." },
+      "body": { "displayName": "Body", "purpose": "Albert Sans. All other copy, buttons, hours." }
+    }
+  },
+  "colors": { "glaze": "#1f3aa3", "second": "#a9d6cb", "clay": "#e4e0dc", "terracotta": "#d39c84", "foot": "#d39c84", "ink": "#241a1b", "slip": "#f8f5f1" },
+  "typography": {
+    "h1": { "fontFamily": "var(--sk-display)", "fontSize": "clamp(3rem, 1.9rem + 4.9vw, 6.25rem)", "lineHeight": 0.95 },
+    "h2": { "fontFamily": "var(--sk-display)", "fontSize": "clamp(2.375rem, 1.7rem + 2.7vw, 4.25rem)", "lineHeight": 1 },
+    "category": { "fontFamily": "var(--sk-display)", "fontSize": "clamp(1.75rem, 1.4rem + 2vw, 3.25rem)", "lineHeight": 1 },
+    "service": { "fontFamily": "var(--sk-display)", "fontSize": "1.4375rem, 1.625rem from lg" },
+    "body": { "fontFamily": "var(--sk-font-sans)", "fontSize": "1–1.4375rem", "lineHeight": "1.5–1.65" }
+  },
+  "shapes": {
+    "pour": "flat color + edge mask + pooled mask + neutral shading image",
+    "piece": "photo with four slightly different corner radii",
+    "board": "0.85rem kiln shelf, 1.1rem from md",
+    "mark": "pressed stamp in one of four hand-cut shapes",
+    "button": "fully rounded, 3.375rem tall, one reflection"
+  },
+  "spacing": { "container": "max-width 1400px; padding 1.25rem / 2rem (sm) / 3.5rem (lg)", "section": "5rem / 7rem (md) / 8rem (lg)", "header": "4rem, 4.75rem from lg", "glaze-line": "7rem, 11rem from lg" },
+  "interaction": {
+    "hero": "desktop pour settles once in 1.5s; words are present from first paint",
+    "buttons": "reflection slides (on clay); second glaze dips over (on glaze)",
+    "services": "rows link to our booking page with ?service=; plain text with an outside link",
+    "menu": "phones: clay sheet dialog; focus trapped; Escape closes",
+    "faqs": "native details; plus becomes a minus",
+    "reducedMotion": "all transitions, the settle and smooth scroll off"
+  },
+  "sections": ["header", "hero", "services", "gallery", "about", "team", "reviews", "faqs", "visit+contact", "booking", "footer"]
+}

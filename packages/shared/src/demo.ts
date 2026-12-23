@@ -2172,6 +2172,167 @@ function takeOneDemo(): SiteData {
   return data;
 }
 
+/**
+ * Soft Kiln demo: "Soft Kiln Nail Studio", a fictional nail studio in
+ * Asheville, North Carolina. Its services, times, prices, opening hours, team
+ * names and policies are the Sundown Club demo's (the shared nail studio
+ * sample data), re-keyed. Only wording that belongs to that swim club is
+ * plainer here, and builder gel is called structured gel. Contact details are
+ * fictional (sample street, 555 number, .example email). Facts only restate
+ * the demo's own data; reviews are invented placeholders the template labels
+ * as samples. The team has no photos on purpose: the template shows stamped
+ * initials, so no stock face stands in for a real nail tech. Photos are
+ * free-licence Unsplash images (Unsplash License; Unsplash+ excluded) served
+ * from Unsplash's CDN, none shared with another demo.
+ */
+function softKilnDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#1f3aa3", accentColor: "#a9d6cb", font: "elegant", footerColor: "#d39c84" },
+    hero: {
+      tagline: "Nail studio in Asheville, North Carolina",
+      headline: "Color with some depth to it.",
+      subheadline: "Manicures, pedicures, structured gel and hand-painted nail art, shaped one hand at a time.",
+      image: photo("1772322586634-9867476143b9"),
+      ctaLabel: "Book a visit",
+    },
+    services: {
+      heading: "The studio menu",
+      intro: "Every service includes shaping, cuticle care and your choice of color. Nail art is priced per set, and we'll always confirm the price before we start.",
+    },
+    gallery: {
+      heading: "Fresh off the shelf",
+      images: [
+        { image: photo("1633955726992-2b7c0d2d2a69"), caption: "Pearl white, soft square" },
+        { image: photo("1771441580126-748bff7a9565"), caption: "Chartreuse with a chrome finish" },
+        { image: photo("1587393794661-ef05657e10b9"), caption: "Bottle green, left matte" },
+        { image: photo("1741886417668-1ad70933f85e"), caption: "High-gloss red" },
+        { image: photo("1604654894610-df63bc536371"), caption: "Black and tortoiseshell" },
+        { image: photo("1769687209448-025548dfca8b"), caption: "Milky marble with gold dots" },
+        { image: photo("1584566006505-8923576e70d4"), caption: "Leaf green, kept short" },
+        { image: photo("1777287852699-9e818bf236f7"), caption: "Gray cat-eye with raised detail" },
+      ],
+    },
+    about: {
+      heading: "Shape first. Then color.",
+      body:
+        "A good glaze can't save a badly made pot. Nails are the same, so we start with the shape: what suits your hands, what you do with them all day, and how long you'd like it to last.\n\n" +
+        "Then we get to the finish. Glossy or matte, one flat color or something painted by hand with a very small brush. Bring a picture, a scrap of fabric or your favorite mug and we'll work from that.\n\n" +
+        "We book one person at a time with each nail tech, so nobody is hurrying you out of the chair.",
+      image: photo("1588253293138-ed5da9c55b12"),
+      facts: [
+        { value: "3", label: "nail techs, each with their own specialty" },
+        { value: "7 days", label: "open every day of the week" },
+        { value: "Free", label: "nail art consultations" },
+        { value: "24 hours", label: "notice to move your visit for free" },
+      ],
+    },
+    team: {
+      heading: "Made by hand, by these three",
+      intro: "Book the nail tech whose work you like, or book the service and we'll match you with whoever's free.",
+    },
+    reviews: {
+      heading: "What clients say",
+      items: [
+        {
+          quote: "I brought in a chip of a broken bowl and asked for that exact blue. That's the exact blue.",
+          name: "Nora B.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "First gel set I've had that suits hands that work for a living. Three weeks of gardening and not one chip.",
+          name: "Teresa M.",
+          source: "Google",
+          rating: "5",
+        },
+        {
+          quote: "Quiet room, careful hands, and they talked me into matte. I'm a matte person now.",
+          name: "Ade O.",
+          source: "Instagram",
+        },
+      ],
+    },
+    faqs: {
+      heading: "Good to know",
+      items: [
+        {
+          question: "What is structured gel?",
+          answer: "A thicker gel that's built up over your own nail to give it strength and a smooth curve. It's a good choice if your nails bend or break, and there are no tips involved.",
+        },
+        {
+          question: "How long does gel last?",
+          answer: "Usually two to three weeks. Come back for a removal rather than picking at it, so your nails stay in good shape for the next set.",
+        },
+        {
+          question: "Can I bring my own design?",
+          answer: "Please do. Simple art is priced per set. For detailed hand-painting, book a free nail art consultation first and we'll plan the design, time and price with you.",
+        },
+        {
+          question: "Do you take a deposit?",
+          answer: "Only for extension sets and group bookings. The deposit comes off your final bill.",
+        },
+        {
+          question: "How do I reschedule?",
+          answer: "Use the link in your confirmation email, or call us. Changes are free up to 24 hours before your appointment.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Find the studio",
+      directions: "Step-free entrance from the street. Please arrive with bare nails, or add a removal when you book.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Have something in mind?",
+      intro: "Describe the color, the shape or the idea, and we'll tell you which service to book.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    booking: {
+      heading: "Pick a finish. We'll do the rest.",
+      body: "Choose a service, a nail tech and a time. It takes about a minute.",
+      ctaLabel: "Book a visit",
+    },
+    seo: {
+      description: "Soft Kiln is a nail studio in Asheville, North Carolina, for manicures, pedicures, structured gel and custom nail art.",
+    },
+  };
+
+  const source = sundownClubDemo();
+  const rekey = (id: string) => id.replace(/^sc-/, "sk-");
+  // Same services, times and prices; only the swim club's wording changes.
+  const wording: Record<string, Partial<Service>> = {
+    "sc-m1": { name: "Classic manicure", description: "Shape, cuticle care and a classic polish in any shade.", imageUrl: photo("1660241657459-554031137e4f") },
+    "sc-p1": { name: "Classic pedicure", imageUrl: photo("1668237150532-945907c2450d") },
+    "sc-p3": { name: "Deluxe pedicure", description: "Everything in the classic, plus a mask, hot towels and paraffin." },
+    "sc-g1": { imageUrl: photo("1772983149677-3b47a14f2fe9") },
+    "sc-g2": { name: "Structured gel overlay" },
+    "sc-a1": { description: "Dots, stripes, tips or a fine line. Add it to any manicure.", imageUrl: photo("1772322586785-3a34772cbc61") },
+  };
+  const bios: Record<string, string> = {
+    "sc-p1": "Paints the detailed sets, freehand. Happiest with a tiny brush and a big idea.",
+    "sc-p2": "Unhurried classics, for hands and feet. Known for the longest massages in the studio.",
+    "sc-p3": "Builds gel that lasts and shapes it to suit your hands. Ask about soft square.",
+  };
+
+  const data: SiteData = {
+    ...source,
+    business: demoBusiness("soft-kiln", "Soft Kiln Nail Studio", content),
+    categories: source.categories.map((item) => ({ ...item, id: rekey(item.id), name: item.id === "sc-gel" ? "Structured gel" : item.id === "sc-extra" ? "Extras" : item.name })),
+    services: source.services.map((item) => ({ ...item, imageUrl: "", ...wording[item.id], id: rekey(item.id), categoryId: item.categoryId ? rekey(item.categoryId) : null })),
+    staff: source.staff.map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id] ?? item.bio, serviceIds: item.serviceIds.map(rekey) })),
+  };
+  data.business.email = "hello@softkiln.example";
+  data.business.phone = "(828) 555-0142";
+  data.business.address = { line1: "100 Sample Street", line2: "", city: "Asheville, NC", postcode: "28801", country: "US" };
+  data.business.timezone = "America/New_York";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = source.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "color-study": colorStudyDemo,
@@ -2181,6 +2342,7 @@ const DEMOS: Record<string, () => SiteData> = {
   luxe: luxeDemo,
   salon: salonDemo,
   "side-b": sideBDemo,
+  "soft-kiln": softKilnDemo,
   "sundown-club": sundownClubDemo,
   "take-one": takeOneDemo,
   "hair-studio": hairStudioDemo,
