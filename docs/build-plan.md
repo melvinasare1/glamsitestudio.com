@@ -84,6 +84,12 @@ Next in stage 2:
       `/demo/take-one`. A cinematic design (widescreen title card, contact
       sheet, opening credits), distinct from the rest; no schema additions.
       Catalogue row not yet applied
+- [x] Template "Soft Kiln" (nails), single-page:
+      `apps/web/src/templates/soft-kiln`, demo salon "Soft Kiln Nail Studio"
+      (Asheville) at `/demo/soft-kiln`. A ceramics-workshop design: the
+      owner's colors poured as wet glaze over matte clay, work on shelves,
+      maker's marks for the team; no schema additions. Catalogue row not yet
+      applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

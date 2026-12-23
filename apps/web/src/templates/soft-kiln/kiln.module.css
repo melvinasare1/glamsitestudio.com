@@ -1,0 +1,745 @@
+/*
+ * Soft Kiln: a nail studio as a working ceramics workshop.
+ *
+ * Clay is matte and carries the reading. Glaze is glossy, saturated and rare.
+ * A pour is three layers: the brand color cut to a glaze edge, a deeper mix of
+ * the same color where it pools, and a neutral image of the shadow and the
+ * window's reflection. The images are rendered by scripts/soft-kiln-textures.py.
+ */
+
+.root {
+  --header: 4rem;
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --line: 7rem;
+  font-family: var(--sk-font-sans);
+  color: var(--sk-ink);
+  background: var(--sk-clay);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+/* The same glaze, thicker: darker and a little richer than the brand color. */
+.main,
+.second,
+.hero {
+  --deep: color-mix(in srgb, var(--glaze) 58%, #06181c);
+}
+
+@supports (color: oklch(from red l c h)) {
+  .main,
+  .second,
+  .hero {
+    --deep: oklch(from var(--glaze) calc(l * 0.62) calc(c * 1.15) h);
+  }
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --header: 4.75rem;
+    --line: 11rem;
+  }
+}
+
+.root ::selection {
+  background: var(--sk-second);
+  color: var(--sk-on-second);
+}
+
+.root :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.root section[id] {
+  scroll-margin-top: var(--header);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Type ---------- */
+
+.display {
+  font-family: var(--sk-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.h1 {
+  font-size: clamp(3rem, 1.9rem + 4.9vw, 6.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.h2 {
+  font-size: clamp(2.375rem, 1.7rem + 2.7vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.closing {
+  max-width: 16ch;
+  font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.quote {
+  font-size: clamp(1.875rem, 1.3rem + 2.5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+/* ---------- Surfaces ---------- */
+
+/* Speckled stoneware. */
+.clay {
+  background: url("/templates/soft-kiln/speckle.webp") 0 0 / 320px 320px, var(--sk-clay);
+}
+
+/* Bare terracotta: the same body, without the specks. */
+.terracotta {
+  background: var(--sk-terracotta);
+}
+
+.foot {
+  background: var(--sk-foot);
+  color: var(--sk-on-foot);
+}
+
+.main {
+  --glaze: var(--sk-glaze);
+  background: var(--sk-glaze);
+  color: var(--sk-on-glaze);
+}
+
+.second {
+  --glaze: var(--sk-second);
+  background: var(--sk-second);
+  color: var(--sk-on-second);
+}
+
+.rule {
+  border-color: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+/* The lower edge of a glazed section, lying over whatever comes next. */
+.line {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - 1px);
+  height: var(--line);
+  pointer-events: none;
+}
+
+.line::before,
+.line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.line::before {
+  background: var(--glaze);
+  -webkit-mask: url("/templates/soft-kiln/run-mask.webp") 50% 0 / auto 100% repeat-x;
+  mask: url("/templates/soft-kiln/run-mask.webp") 50% 0 / auto 100% repeat-x;
+}
+
+.line::after {
+  background: url("/templates/soft-kiln/run-shade.webp") 50% 0 / auto 100% repeat-x;
+}
+
+.linePool {
+  position: absolute;
+  inset: 0;
+  background: var(--deep);
+  -webkit-mask: url("/templates/soft-kiln/run-pool.webp") 50% 0 / auto 100% repeat-x;
+  mask: url("/templates/soft-kiln/run-pool.webp") 50% 0 / auto 100% repeat-x;
+}
+
+/* A section with a glaze line lying over its top edge. */
+.second + .underGlaze,
+main:has(> .main:last-child) + .underGlaze {
+  padding-top: calc(var(--line) + 4rem);
+}
+
+/* Hand-cut pieces: no two corners quite the same. */
+.piece {
+  border-radius: 1.1rem 0.8rem 1rem 0.7rem / 0.8rem 1.1rem 0.75rem 1rem;
+}
+
+/* ---------- Buttons and links ---------- */
+
+/* A painted nail: solid color, one window reflection. */
+.btn {
+  position: relative;
+  display: inline-flex;
+  min-height: 3.375rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 1.7rem;
+  padding: 0.7rem 1.75rem;
+  font-size: 1.0938rem;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  transition: transform 200ms var(--ease);
+}
+
+.btn[data-tone="glaze"] {
+  background: var(--sk-glaze);
+  color: var(--sk-on-glaze);
+}
+
+.btn[data-tone="bare"] {
+  background: var(--sk-clay);
+  color: var(--sk-ink);
+}
+
+.btn[data-tone="glaze"]::before {
+  content: "";
+  position: absolute;
+  left: 1.2rem;
+  top: 0.45rem;
+  width: 1.7rem;
+  height: 0.34rem;
+  border-radius: 60% 40% 45% 55% / 100% 70% 60% 50%;
+  background: #fff;
+  opacity: 0.85;
+  transition: transform 420ms var(--ease);
+}
+
+.btn[data-tone="glaze"]:hover::before {
+  transform: translateX(3rem) scaleX(1.6);
+}
+
+/* Bare clay takes a dip when you point at it. */
+.btn[data-tone="bare"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sk-second);
+  transform: translateY(-101%);
+  transition: transform 320ms var(--ease);
+}
+
+.btn[data-tone="bare"]:hover {
+  color: var(--sk-on-second);
+}
+
+.btn[data-tone="bare"]:hover::before {
+  transform: none;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: text-decoration-color 160ms var(--ease);
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.navLink {
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 0.4em;
+  transition: text-decoration-color 160ms var(--ease);
+}
+
+.navLink:hover {
+  text-decoration-color: currentColor;
+}
+
+.sheet {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 180ms var(--ease),
+    visibility 0s linear 180ms;
+}
+
+.sheet[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 180ms var(--ease);
+}
+
+/* ---------- Hero: the dip ---------- */
+
+.hero {
+  --glaze: var(--sk-glaze);
+  position: relative;
+  overflow: hidden;
+  color: var(--sk-on-glaze);
+}
+
+/* Phones: a block of glaze that settles over the top of the photo. */
+.heroWords {
+  position: relative;
+  z-index: 2;
+  background: var(--sk-glaze);
+  padding: 2.25rem 0 1rem;
+}
+
+.heroPhoto {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(min(112vw, 42rem) + 2rem);
+}
+
+.heroPhoto img {
+  object-position: 50% 34%;
+}
+
+.hero[data-photo="true"] {
+  padding-bottom: min(112vw, 42rem);
+}
+
+.hero[data-photo="false"] {
+  padding-bottom: var(--line);
+}
+
+.dip {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hero[data-photo] {
+    display: grid;
+    min-height: min(calc(100svh - var(--header)), 56rem);
+    padding-bottom: 0;
+  }
+
+  .heroWords {
+    display: grid;
+    /* The second row keeps the words clear of the glaze's rolled edge however tall they get. */
+    grid-template-rows: 4.4fr 1fr;
+    background: none;
+    padding: 2.5rem 0 0;
+  }
+
+  .heroCopy {
+    max-width: 50%;
+  }
+
+  .heroPhoto {
+    inset: 0 0 0 42%;
+    height: auto;
+  }
+
+  .heroPhoto img {
+    object-position: 50% 42%;
+  }
+
+  .dip {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .dip::before,
+  .dip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .dip::before {
+    background: var(--sk-glaze);
+    -webkit-mask: url("/templates/soft-kiln/dip-mask.webp") 0 0 / 100% 100%;
+    mask: url("/templates/soft-kiln/dip-mask.webp") 0 0 / 100% 100%;
+  }
+
+  .dipPool {
+    position: absolute;
+    inset: 0;
+    background: var(--deep);
+    -webkit-mask: url("/templates/soft-kiln/dip-pool.webp") 0 0 / 100% 100%;
+    mask: url("/templates/soft-kiln/dip-pool.webp") 0 0 / 100% 100%;
+  }
+
+  .dip::after {
+    background: url("/templates/soft-kiln/dip-shade.webp") 0 0 / 100% 100%;
+  }
+}
+
+/* The pour settles once as the page opens. The words are there from the start. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .dip {
+    transform-origin: 50% 0;
+    animation: settle 1500ms cubic-bezier(0.16, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scaleY(0.93);
+  }
+}
+
+/* ---------- Menu ---------- */
+
+.group {
+  border-top: 3px solid currentColor;
+  padding-bottom: 3.5rem;
+}
+
+.groupHead {
+  position: sticky;
+  top: var(--header);
+  z-index: 5;
+  align-self: start;
+  margin-inline: -1.25rem;
+  padding: 0.9rem 1.25rem 0.8rem;
+  background: var(--sk-clay);
+}
+
+.groupName {
+  font-size: clamp(1.75rem, 1.4rem + 2vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.group ul > li:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 640px) {
+  .groupHead {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .group {
+    padding-bottom: 5rem;
+  }
+
+  .groupHead {
+    margin: 0;
+    padding: 1.4rem 0 0;
+    background: none;
+  }
+}
+
+.rowLink {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  transition: text-decoration-color 160ms var(--ease);
+}
+
+/* The whole row books the service. */
+.row {
+  position: relative;
+}
+
+.rowLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover .rowLink {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 3px;
+}
+
+/* ---------- Ware shelves ---------- */
+
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.shelves > li {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-column: span 7;
+}
+
+.ware {
+  position: relative;
+  align-self: end;
+  overflow: hidden;
+  margin-inline: 0.4rem;
+  aspect-ratio: 4 / 5;
+  border-bottom-left-radius: 0.2rem;
+  border-bottom-right-radius: 0.2rem;
+}
+
+/* The board: a thick kiln shelf seen from the front, what's on it written below. */
+.board {
+  /* Overlaps its neighbor, so fractional column widths never show a gap in the shelf. */
+  margin-inline-end: -1px;
+  border-top: 0.85rem solid color-mix(in srgb, var(--sk-ink) 78%, var(--sk-terracotta));
+  padding: 0.75rem 0.5rem 2.75rem;
+  font-size: 0.9688rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+  .shelves > li:nth-child(4n + 2),
+  .shelves > li:nth-child(4n + 3) {
+    grid-column: span 5;
+  }
+
+  .shelves > li:nth-child(4n + 2) .ware {
+    aspect-ratio: 5 / 6;
+  }
+
+  .shelves > li:nth-child(4n + 3) .ware {
+    aspect-ratio: 2 / 3;
+  }
+
+  .shelves > li:nth-child(4n) .ware {
+    aspect-ratio: 1;
+  }
+
+  .shelves > li:last-child:nth-child(odd) {
+    grid-column: span 12;
+  }
+
+  .shelves > li:last-child:nth-child(odd) .ware {
+    aspect-ratio: 6 / 5;
+  }
+}
+
+@media (min-width: 768px) {
+  .shelves > li {
+    grid-column: span 3;
+  }
+
+  .shelves > li:nth-child(8n + 1),
+  .shelves > li:nth-child(8n) {
+    grid-column: span 4;
+  }
+
+  .shelves > li:nth-child(8n + 2),
+  .shelves > li:nth-child(8n + 7) {
+    grid-column: span 2;
+  }
+
+  .shelves > li:nth-child(8n + 2) .ware,
+  .shelves > li:nth-child(8n + 7) .ware {
+    aspect-ratio: 3 / 4;
+  }
+
+  .shelves > li:nth-child(8n + 3) .ware {
+    aspect-ratio: 1;
+  }
+
+  .shelves > li:nth-child(8n + 5) .ware {
+    aspect-ratio: 3 / 4;
+  }
+
+  .shelves > li:nth-child(8n) .ware {
+    aspect-ratio: 9 / 8;
+  }
+
+  .ware {
+    margin-inline: 0.9rem;
+  }
+
+  .board {
+    border-top-width: 1.1rem;
+    padding: 0.9rem 1rem 4rem;
+  }
+}
+
+/* ---------- Story ---------- */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+  border-top: 3px solid currentColor;
+  padding-top: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 3.5rem;
+  }
+}
+
+/* ---------- Maker's marks ---------- */
+
+/* Pressed into the clay: dark along the top lip, light along the bottom one. */
+.mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  background: color-mix(in srgb, #000 9%, transparent);
+  box-shadow:
+    inset 0 0.16em 0.22em rgb(40 20 14 / 0.42),
+    inset 0 -0.05em 0.08em rgb(255 255 255 / 0.5),
+    0 0.045em 0.03em rgb(255 255 255 / 0.65);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* The letters stand proud of the pressed ground, as they do under a real stamp. */
+.mark > span {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  text-shadow:
+    0 -0.02em 0 rgb(40 20 14 / 0.3),
+    0 0.035em 0.02em rgb(255 255 255 / 0.75);
+}
+
+.mark[data-shape="0"] {
+  border-radius: 50% 48% 51% 49% / 49% 51% 48% 52%;
+}
+
+.mark[data-shape="1"] {
+  border-radius: 14% 18% 13% 17% / 17% 13% 18% 14%;
+}
+
+.mark[data-shape="2"] {
+  border-radius: 50% 50% 12% 14% / 46% 48% 13% 12%;
+}
+
+.mark[data-shape="3"] {
+  border-radius: 46% 12% 48% 14%;
+}
+
+.markLarge {
+  width: 6.5rem;
+  height: 6.5rem;
+  font-size: 2.5rem;
+}
+
+.markSmall {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.7rem;
+}
+
+@media (min-width: 768px) {
+  .markLarge {
+    width: 11rem;
+    height: 11rem;
+    font-size: 4.25rem;
+  }
+}
+
+/* ---------- Questions ---------- */
+
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqMark {
+  position: relative;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.faqMark::before,
+.faqMark::after {
+  content: "";
+  position: absolute;
+  inset: 0.5rem 0;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 220ms var(--ease);
+}
+
+.faqMark::after {
+  transform: rotate(90deg);
+}
+
+.faq[open] .faqMark::after {
+  transform: none;
+}
+
+/* ---------- Visit ---------- */
+
+.day {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+}
+
+.day[data-today="true"] {
+  margin-inline: -0.9rem;
+  border-bottom-color: transparent;
+  border-radius: 0.9rem 0.7rem 0.85rem 0.65rem;
+  padding-inline: 0.9rem;
+  background: var(--sk-second);
+  color: var(--sk-on-second);
+  font-weight: 650;
+}
+
+/* The shared contact form, in clay. */
+.form input,
+.form textarea {
+  border: 1.5px solid color-mix(in srgb, var(--sk-ink) 55%, transparent);
+  border-radius: 0.7rem 0.55rem 0.65rem 0.5rem;
+  background: var(--sk-slip);
+  padding: 0.75rem 0.9rem;
+  font-size: 1rem;
+}
+
+.form label {
+  font-size: 0.9688rem;
+  font-weight: 600;
+}
+
+.form button[type="submit"] {
+  min-height: 3.375rem;
+  margin-top: 0.5rem;
+  border-radius: 1.7rem;
+  background: var(--sk-ink);
+  padding-inline: 1.75rem;
+  font-size: 1.0938rem;
+  font-weight: 650;
+}
+
+.form [role="status"] {
+  color: var(--sk-on-second);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
