@@ -264,10 +264,10 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 
 ## Deferred after the Curl Assembly template
 
-- **Curl Assembly is applied in staging and production (20 Dec 2026) but
-  not offered to owners.** It is not in `LAUNCH_TEMPLATE_IDS` or
-  `DASHBOARD_TEMPLATE_IDS`, so it shows only at `/demo/curl-assembly`.
-  Trigger: the owner decides whether it joins the launch or dashboard lists.
+- **Curl Assembly is in the dashboard list (21 Dec 2026) but not a launch
+  template**, so owners can switch to it from /templates, but no new site
+  starts on it. Trigger: the owner wants new sites to start on it; add it to
+  `LAUNCH_TEMPLATE_IDS`.
 - **Curl Assembly isn't on the marketing home page.** It needs a
   `curl-assembly-desktop.webp` preview and a decision on which featured
   template it replaces. Trigger: same as Lido's.
@@ -282,10 +282,10 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 
 ## Deferred after the Sundown Club template
 
-- **Sundown Club is applied in staging and production (21 Dec 2026) but
-  not offered to owners.** It is not in `LAUNCH_TEMPLATE_IDS` or
-  `DASHBOARD_TEMPLATE_IDS`, so it shows only at `/demo/sundown-club`.
-  Trigger: the owner decides whether it joins the launch or dashboard lists.
+- **Sundown Club is in the dashboard list (21 Dec 2026) but not a launch
+  template**, so owners can switch to it from /templates, but no new site
+  starts on it. Trigger: the owner wants new sites to start on it; add it to
+  `LAUNCH_TEMPLATE_IDS`.
 - **Sundown Club isn't on the marketing home page.** It needs a
   `sundown-club-desktop.webp` preview and a decision on which featured
   template it replaces. Trigger: same as Lido's.
