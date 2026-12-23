@@ -88,13 +88,13 @@ export function FreshPairSite({ data, demo = false }: { data: SiteData; demo?: b
   const ctaLabel = text("hero", "ctaLabel", "Book now");
   const address = formatAddress(business.address);
   const phoneHref = business.phone ? telHref(business.phone) : null;
-  const whatsapp = text("contact", "whatsapp");
+  const whatsapp = shown.has("contact") && text("contact", "whatsapp") ? whatsappHref(text("contact", "whatsapp"), business.address.country) : null;
   const socials = shown.has("contact")
     ? (["instagram", "tiktok", "facebook"] as const).map((key): SocialLink => ({ key, href: text("contact", key) })).filter((item) => item.href)
     : [];
   const days = shown.has("visit") && hours.length ? hoursByDay(hours) : [];
   const showForm = shown.has("contact") && sectionFlag(content, "contact", "showForm");
-  const showVisit = (shown.has("visit") || shown.has("contact")) && Boolean(address || days.length || business.phone || business.email || showForm);
+  const showVisit = (shown.has("visit") || shown.has("contact")) && Boolean(address || days.length || business.phone || business.email || showForm || whatsapp || socials.length);
   const askHref = showVisit ? "#contact" : null;
   // Without online booking the Book buttons go to the contact section; if that's hidden too, to the phone or email.
   const bookTarget = bookingHref(business);
@@ -215,7 +215,7 @@ export function FreshPairSite({ data, demo = false }: { data: SiteData; demo?: b
             phone={business.phone}
             phoneHref={phoneHref}
             email={business.email}
-            whatsappHref={shown.has("contact") && whatsapp ? whatsappHref(whatsapp, business.address.country) : null}
+            whatsappHref={whatsapp}
             socials={socials}
             form={showForm ? { slug: business.slug, demo, heading: text("contact", "heading", "Get in touch"), intro: text("contact", "intro") } : null}
           />

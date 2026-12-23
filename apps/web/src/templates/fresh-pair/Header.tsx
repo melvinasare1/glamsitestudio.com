@@ -98,7 +98,7 @@ export function Header({ name, logo, links, bookHref, bookLabel }: { name: strin
           <span className="ml-auto lg:hidden" />
         )}
 
-        <a href={bookHref} {...externalProps(bookHref)} className={`${styles.pullTab} shrink-0 self-start`}>
+        <a href={bookHref} {...externalProps(bookHref)} onClick={() => setOpen(false)} className={`${styles.pullTab} shrink-0 self-start`}>
           <span className="sm:hidden">Book</span>
           <span className="hidden sm:inline">{bookLabel}</span>
         </a>
