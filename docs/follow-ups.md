@@ -529,7 +529,7 @@ See `docs/booking-reliability-audit.md`.
 ## Deferred after the Platform Eight template
 
 - **Platform Eight isn't selectable in the dashboard yet.** Its catalogue row
-  (`20261223230000_platform_eight_template.sql`, position 16) hasn't been
+  (`20261223234000_platform_eight_template.sql`, position 16) hasn't been
   applied, and picking a template without a row fails. Trigger: the owner
   approves it; apply the migration to staging then production, then add
   `platform-eight` to `DASHBOARD_TEMPLATE_IDS`.

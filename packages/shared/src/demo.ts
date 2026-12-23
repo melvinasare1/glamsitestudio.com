@@ -2676,11 +2676,11 @@ function platformEightDemo(): SiteData {
         { image: photo("1767515341175-d4b19ef34ddd"), caption: "Two solid sets: signal blue and red" },
         { image: photo("1596457792485-746d39f1794e"), caption: "Matte blue, short and square" },
         { image: photo("1743594788846-d3fcfe0055d2"), caption: "Soft pink almonds" },
-        { image: photo("1688583417770-ff6cc18071dc"), caption: "Pastel chrome, a different shade on each nail" },
+        { image: photo("1684609365994-a144ee021c88"), caption: "Rose gold glitter, long and square" },
         { image: photo("1761848456393-b5ef09c01f62"), caption: "Long nude nails with henna" },
         { image: photo("1643648855057-ceb71f48ace8"), caption: "Hand-lettered red almonds" },
         { image: photo("1754799670410-b282791342c3"), caption: "Tiny hearts on a milky base" },
-        { image: photo("1606168054091-74617220d1db"), caption: "Bottle green with one gold accent" },
+        { image: photo("1604654894611-6973b376cbde"), caption: "Black with a tortoiseshell accent" },
       ],
     },
     about: {
@@ -2747,7 +2747,7 @@ function platformEightDemo(): SiteData {
     "sc-m1": { name: "Classic manicure", imageUrl: photo("1664650026748-698eefbdd325") },
     "sc-p1": { name: "Classic pedicure", imageUrl: photo("1762114468465-11f06d38cc33") },
     "sc-p3": { name: "Deluxe pedicure", description: "Everything in the classic, plus a mask, hot towels and paraffin." },
-    "sc-g1": { imageUrl: photo("1772322586785-3a34772cbc61") },
+    "sc-g1": { imageUrl: photo("1612887390768-fb02affea7a6") },
     "sc-a1": { imageUrl: photo("1522337660859-02fbefca4702") },
     "sc-x1": { imageUrl: photo("1775500835259-d3b3f6d6e2f2") },
   };
