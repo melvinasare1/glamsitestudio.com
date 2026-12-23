@@ -15,7 +15,6 @@
   --stroke: 6px;
   --unit: calc(var(--stroke) / 12);
   --bend: calc(var(--unit) * 40);
-  --pitch: min(11px, calc(60px / var(--count, 1)));
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: var(--p8-font-sign), Arial, sans-serif;
   font-size: 1.0625rem;
@@ -36,7 +35,23 @@
     --header: 4.5rem;
     --gutter: 3rem;
     --stroke: 12px;
-    --pitch: min(24px, calc(144px / var(--count, 1)));
+  }
+}
+
+/* Lines sit closer together, then get thinner, as categories are added, so
+   they never touch. Set beside --count: on .root these would be worked out
+   before the count is known. */
+.lines {
+  --pitch: min(11px, calc(60px / var(--count)));
+  --stroke: min(6px, calc(var(--pitch) * 0.6));
+  --unit: calc(var(--stroke) / 12);
+  --bend: calc(var(--unit) * 40);
+}
+
+@media (min-width: 1024px) {
+  .lines {
+    --pitch: min(24px, calc(144px / var(--count)));
+    --stroke: min(12px, calc(var(--pitch) * 0.6));
   }
 }
 

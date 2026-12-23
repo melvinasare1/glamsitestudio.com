@@ -70,7 +70,7 @@ category there is no index or bundle, only its line.
 
 A stroke is 12 units and a bend is a 46-unit square with a 45° cut (`Bend` in
 `ServiceLines.tsx`). Everything scales from `--stroke` (6px on phones, 12px
-from `lg`). Lanes are `--pitch` apart, and the pitch narrows as categories are
+from `lg`). Lanes are `--pitch` apart; pitch and stroke both narrow as categories are
 added, so the bundle never grows past 60px on phones or 144px on desktop.
 
 ## Colour rules

@@ -40,6 +40,8 @@ export function Visit({
   const hasPlace = Boolean(address || directions || hours.length || phone || email || whatsappHref || socials.length);
   return (
     <section id="visit" aria-labelledby={hasPlace ? "visit-title" : "contact-title"}>
+      {/* Without a form, "Ask us" links land on the contact details. */}
+      {form ? null : <span id="contact" className="block scroll-mt-[var(--header)]" />}
       {hasPlace ? (
         <div className={`${styles.ink} py-16 md:py-24`}>
           <div className={container}>
@@ -116,9 +118,7 @@ export function Visit({
             </div>
           </div>
         </div>
-      ) : (
-        <span id="contact" />
-      )}
+      ) : null}
     </section>
   );
 }

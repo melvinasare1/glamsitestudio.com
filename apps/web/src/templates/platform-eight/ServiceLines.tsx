@@ -54,7 +54,7 @@ export function ServiceLines({
   const hasArrows = lines.some((line) => line.rows.some((row) => row.bookHref));
   return (
     <section id="services" aria-labelledby="services-title" className="overflow-x-clip bg-[var(--p8-enamel)] pb-16 pt-16 md:pb-24 md:pt-24">
-      <div className={container} style={{ "--count": count } as React.CSSProperties}>
+      <div className={`${styles.lines} ${container}`} style={{ "--count": count } as React.CSSProperties}>
         <h2 id="services-title" className={h2}>
           {heading}
         </h2>
