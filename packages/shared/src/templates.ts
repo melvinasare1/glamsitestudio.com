@@ -149,6 +149,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "color-study",
+    name: "Color Study",
+    tagline: "A color salon site built from pigment, overlap and real hair.",
+    description:
+      "A vivid one-page site for hair salons that specialize in custom color, blonding and corrective work. It looks like a colorist's mixing bench: translucent sheets of your brand colors overlap your best photos and mix where they meet. Your work leads, then a clear consultation menu gives every category its own sheet of color, with prices, times and a Book link on every service.",
+    features: [
+      "Opening photo layered with sheets of your own brand colors",
+      "Portfolio of close hair details in varied, deliberate crops",
+      "Consultation menu by category, with a rail that keeps clients' place on a phone",
+      "Team, upkeep questions, client reviews, a map and booking one tap away",
+    ],
+    sections: ["hero", "gallery", "services", "about", "team", "faqs", "reviews", "visit", "contact", "booking"],
+    businessTypes: ["salon"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "take-one",
     name: "Take One",
     tagline: "A cinematic one-page site for hair with personality.",
