@@ -5,7 +5,7 @@
 import type { BillingInterval, BusinessBilling, EmailNotificationSettings, EmailType, HostingTier } from "./types";
 
 export const EMAIL_QUOTA_BY_TIER: Record<HostingTier, number> = {
-  basic: 100,
+  basic: 250,
   popular: 500,
   premium: 1000,
 };

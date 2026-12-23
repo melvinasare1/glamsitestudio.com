@@ -84,7 +84,7 @@ and payment is required for exactly one thing — launching the site:
 
 - [ ] glamsitestudio.com marketing pages: template gallery, live demos,
       pricing, FAQ
-- [x] Stripe pricing: hosting tiers Basic ($15/month, 100 emails), Popular
+- [x] Stripe pricing: hosting tiers Basic ($15/month, 250 emails), Popular
       ($30/month, 500 emails, choose which emails send), Premium ($60/month,
       1,000 emails, email campaigns); done-for-you setup ($99, one-off). No
       products or prices created by hand — Checkout builds them inline with
