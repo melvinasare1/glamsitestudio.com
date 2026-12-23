@@ -282,13 +282,9 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 
 ## Deferred after the Side B template
 
-- **The catalogue row isn't applied yet.** `20261223190000_side_b_template.sql`
-  has to run on staging, then production, before any business can use Side B.
-  Trigger: the owner approves the template.
-- **Side B isn't in the dashboard list or a launch template**, so owners can't
-  pick it yet. Trigger: the catalogue row is live; add it to
-  `DASHBOARD_TEMPLATE_IDS` (and to `LAUNCH_TEMPLATE_IDS` if new sites should
-  start on it).
+- **Side B is in the dashboard list but not a launch template**, so owners can
+  switch to it from /templates, but no new site starts on it. Trigger: the
+  owner wants new sites to start on it; add it to `LAUNCH_TEMPLATE_IDS`.
 - **Side B isn't on the marketing home page.** Trigger: same as Lido's.
 - **Side B demo photos are hot-linked from Unsplash's CDN** (free licence,
   Unsplash+ excluded, none shared with another demo). Same trigger as

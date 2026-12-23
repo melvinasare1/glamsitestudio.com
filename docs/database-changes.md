@@ -1,3 +1,21 @@
+## Staging and production · `20261223190000_side_b_template`
+
+**What:** adds the `side-b` row to `public.templates` (position 11),
+allowing businesses to select the Side B (listening-room one-page hair
+salon) template. Additive; no existing rows or business content are changed.
+Position 10 is kept for Color Study, which is not applied yet.
+
+**File:** `supabase/migrations/20261223190000_side_b_template.sql`
+(sha256 `b62b2879…aa982e9`, as merged in #83).
+**Undo:** `supabase/rollbacks/20261223190000_side_b_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; 10 templates; history ended at `20261221090000_platform_reviews_grants` | Same |
+| Applied | 23 Dec 2026 18:28 UTC, history version `20261223182800` (`side_b_template`), by Claude through the Supabase connection at the owner's request, from the repo file as-is | 23 Dec 2026 18:28 UTC, history version `20261223182812` (`side_b_template`), same way, after staging verified |
+| Verified | `side-b` present at position 11, `is_active` true, 11 templates | Same checks |
+
 ## Staging and production · `20261217120000_platform_reviews` and `20261221090000_platform_reviews_grants`
 
 **What:** additive. Owner reviews of Glam Site Studios (#56). Adds
