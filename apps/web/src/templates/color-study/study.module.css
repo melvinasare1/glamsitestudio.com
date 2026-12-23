@@ -1,0 +1,931 @@
+/*
+ * Color Study: a colorist's mixing bench.
+ *
+ * Color is the structure. Flat sheets of pigment are laid over each other and
+ * over photos with multiply, so every overlap is a real third color. Four
+ * cutout shapes do all the drawing: the notched sheet, the bristle-ended
+ * brush stroke, the tint bowl (a thick ring) and the punched swatch-ring tag.
+ * No outlines, no shadows, no rounded cards.
+ */
+
+.root {
+  --header: 4rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A sheet with one corner snipped off, like a cut swatch. */
+  --snip: clamp(2.5rem, 7vw, 6rem);
+  font-family: var(--cs-font-sans);
+  color: var(--cs-ink);
+  background: var(--cs-bench);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --header: 4.75rem;
+  }
+}
+
+.root ::selection {
+  background: var(--cs-lime);
+  color: var(--cs-ink);
+}
+
+.root :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.root section[id] {
+  scroll-margin-top: var(--header);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Acetate: mixes with whatever lies under it. */
+.blend {
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Type ---------- */
+
+.display {
+  font-family: var(--cs-display);
+  font-weight: var(--cs-display-weight);
+  letter-spacing: var(--cs-display-tracking);
+  line-height: 1.02;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  font-variant-numeric: lining-nums;
+}
+
+/* Names stay on one line in the header; .display's balancing would let them wrap. */
+.name {
+  text-wrap: nowrap;
+}
+
+.h1 {
+  font-size: clamp(2.5rem, 1.7rem + 3.4vw, 3.75rem);
+  line-height: 0.98;
+}
+
+.h1Long {
+  font-size: clamp(2.125rem, 1.5rem + 2.6vw, 3rem);
+}
+
+@media (min-width: 1024px) {
+  .h1 {
+    font-size: min(5.4vw, 5rem);
+  }
+
+  .h1Long {
+    font-size: min(4.2vw, 3.875rem);
+  }
+}
+
+.h2 {
+  font-size: clamp(2.125rem, 1.4rem + 3.1vw, 4.25rem);
+}
+
+.factValue {
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Buttons and links ---------- */
+
+.btn {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: stretch;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.btnLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background-image: linear-gradient(var(--cs-lime), var(--cs-lime));
+  background-repeat: no-repeat;
+  background-position: right;
+  background-size: 0 100%;
+  transition:
+    background-size 260ms var(--ease),
+    color 160ms var(--ease);
+}
+
+.btnCell {
+  display: flex;
+  width: 3.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: var(--cs-lime);
+  color: var(--cs-ink);
+}
+
+.btn[data-tone="ink"] .btnLabel {
+  background-color: var(--cs-ink);
+  color: #fff;
+}
+
+.btn[data-tone="light"] .btnLabel {
+  background-color: #fff;
+  color: var(--cs-ink);
+}
+
+.btn:hover .btnLabel {
+  background-size: 100% 100%;
+  color: var(--cs-ink);
+}
+
+.btnSmall {
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+.btnSmall .btnLabel {
+  padding: 0.5rem 1.125rem;
+}
+
+.link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-thickness 160ms var(--ease);
+}
+
+.link:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* ---------- Header ---------- */
+
+.navStroke {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 260ms var(--ease);
+}
+
+.navLink {
+  transition: color 160ms var(--ease);
+}
+
+/* The label sits on the accent stroke now, which an owner may have made dark. */
+.navLink:hover,
+.navLink:focus-visible {
+  color: var(--cs-on-accent);
+}
+
+.navLink:hover .navStroke,
+.navLink:focus-visible .navStroke {
+  clip-path: inset(0);
+}
+
+.menu {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease),
+    visibility 0s linear 200ms;
+}
+
+.menu[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms var(--ease);
+}
+
+.menuSheet {
+  position: relative;
+  min-height: 4.75rem;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+}
+
+.heroPhoto {
+  position: relative;
+  height: min(46svh, 25rem);
+  width: 100%;
+  clip-path: polygon(0 0, calc(100% - var(--snip)) 0, 100% var(--snip), 100% 100%, 0 100%);
+}
+
+.heroSheet {
+  position: absolute;
+  inset: 0;
+}
+
+.hero[data-photo="true"] .heroSheet {
+  top: calc(min(46svh, 25rem) - 3rem);
+}
+
+.heroWords {
+  padding-block: 1.75rem 3.5rem;
+}
+
+.hero[data-photo="false"] .heroWords {
+  padding-block: 5rem;
+}
+
+/* The tint bowl seen from above: a thick ring of the main color. */
+.heroBowl {
+  position: absolute;
+  top: 1.5rem;
+  right: -3.5rem;
+  width: 9rem;
+  aspect-ratio: 1;
+  border-width: 1.75rem;
+  border-style: solid;
+  border-radius: 50%;
+}
+
+.heroStroke {
+  top: calc(min(46svh, 25rem) - 5.5rem);
+  left: -1.5rem;
+  width: 62%;
+  height: 4rem;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    min-height: min(calc(100svh - var(--header)), 54rem);
+    justify-content: center;
+  }
+
+  .heroPhoto {
+    position: absolute;
+    inset: 0 0 5rem 44%;
+    width: auto;
+    height: auto;
+  }
+
+  .heroSheet,
+  .hero[data-photo="true"] .heroSheet {
+    inset: 0 49% 0 0;
+  }
+
+  .hero[data-photo="false"] .heroSheet {
+    inset: 0;
+  }
+
+  .heroWords,
+  .hero[data-photo="false"] .heroWords {
+    padding-block: 4rem;
+  }
+
+  .hero[data-photo="true"] .heroWords > * {
+    /* Up to the photo's edge, at any screen width, so words never cross onto it. */
+    max-width: calc(44vw - max(3.5rem, (100vw - 1440px) / 2 + 3.5rem) - 1.5rem);
+  }
+
+  .heroBowl {
+    top: auto;
+    bottom: 1.5rem;
+    right: 4vw;
+    width: clamp(12rem, 19vw, 18rem);
+    border-width: clamp(2.25rem, 3.6vw, 3.5rem);
+  }
+
+  .heroStroke {
+    top: auto;
+    bottom: 1.75rem;
+    left: 38%;
+    width: 36%;
+    height: 7.5rem;
+  }
+}
+
+/* Once, on arrival: the sheets slide into place and the mixes appear. */
+@media (prefers-reduced-motion: no-preference) {
+  .heroStroke {
+    animation: brush 900ms 150ms var(--ease) backwards;
+  }
+
+  .heroBowl {
+    animation: set 800ms var(--ease) backwards;
+  }
+}
+
+@keyframes brush {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes set {
+  from {
+    transform: translateX(3rem);
+  }
+}
+
+/* ---------- Studies (gallery) ---------- */
+
+.studies {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3rem 1rem;
+  margin-top: 2.5rem;
+}
+
+.study {
+  grid-column: span 12;
+  --ratio: 1;
+}
+
+.studyFrame {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: var(--ratio);
+}
+
+.studyCut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.film {
+  position: absolute;
+  transition: transform 420ms var(--ease);
+}
+
+.study[data-cut="0"] {
+  --ratio: 1.05;
+}
+.study[data-cut="0"] .studyCut {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--snip) 100%, 0 calc(100% - var(--snip)));
+}
+.study[data-cut="0"] .film {
+  top: 0;
+  right: -1.25rem;
+  width: 22%;
+  height: 46%;
+  --away: translateX(70%);
+}
+
+.study[data-cut="1"] {
+  grid-column: 1 / 8;
+  --ratio: 0.72;
+}
+.study[data-cut="1"] .film {
+  left: -1.25rem;
+  bottom: 0;
+  width: 34%;
+  height: 26%;
+  --away: translateX(-75%);
+}
+
+.study[data-cut="2"] {
+  grid-column: 8 / 13;
+  align-self: end;
+  --ratio: 0.62;
+}
+.study[data-cut="2"] .studyCut {
+  clip-path: polygon(0 0, calc(100% - var(--snip)) 0, 100% var(--snip), 100% 100%, 0 100%);
+}
+.study[data-cut="2"] .film {
+  right: -1.25rem;
+  bottom: 12%;
+  width: 34%;
+  height: 34%;
+  --away: translateX(75%);
+}
+
+.study[data-cut="3"] {
+  --ratio: 1.45;
+}
+.study[data-cut="3"] .film {
+  left: 8%;
+  top: -1rem;
+  width: 34%;
+  height: 22%;
+  --away: translateY(-75%);
+}
+
+.study[data-cut="4"] {
+  grid-column: 1 / 7;
+  --ratio: 0.8;
+}
+.study[data-cut="4"] .studyCut {
+  clip-path: polygon(var(--snip) 0, 100% 0, 100% 100%, 0 100%, 0 var(--snip));
+}
+.study[data-cut="4"] .film {
+  left: -1.25rem;
+  bottom: 0;
+  width: 30%;
+  height: 40%;
+  --away: translateX(-75%);
+}
+
+.study[data-cut="5"] {
+  grid-column: 7 / 13;
+  --ratio: 0.8;
+}
+.study[data-cut="5"] .film {
+  right: -1.25rem;
+  bottom: 0;
+  width: 40%;
+  height: 24%;
+  --away: translateX(75%);
+}
+
+.study[data-cut="6"] {
+  --ratio: 1.3;
+}
+.study[data-cut="6"] .studyCut {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--snip)), calc(100% - var(--snip)) 100%, 0 100%);
+}
+.study[data-cut="6"] .film {
+  left: -1.25rem;
+  top: 14%;
+  width: 24%;
+  height: 40%;
+  --away: translateX(-75%);
+}
+
+/* A cut whose neighbor is missing takes the full width instead of leaving a hole. */
+.study[data-cut="1"]:last-child,
+.study[data-cut="4"]:last-child {
+  grid-column: 1 / -1;
+  --ratio: 1.1;
+}
+
+@media (min-width: 1024px) {
+  .studies {
+    gap: 5.5rem 2.5rem;
+    margin-top: 4.5rem;
+  }
+
+  .study[data-cut="0"] {
+    grid-column: 1 / 8;
+    --ratio: 1.12;
+  }
+
+  .study[data-cut="1"] {
+    grid-column: 9 / 13;
+    align-self: end;
+    --ratio: 0.72;
+  }
+
+  .study[data-cut="2"] {
+    grid-column: 2 / 5;
+    align-self: start;
+    --ratio: 0.68;
+  }
+
+  .study[data-cut="3"] {
+    grid-column: 5 / 13;
+    --ratio: 1.5;
+  }
+
+  .study[data-cut="4"] {
+    grid-column: 1 / 5;
+    --ratio: 0.78;
+  }
+
+  .study[data-cut="5"] {
+    grid-column: 5 / 8;
+    align-self: end;
+    --ratio: 0.72;
+  }
+
+  .study[data-cut="6"] {
+    grid-column: 8 / 13;
+    align-self: center;
+    --ratio: 1;
+  }
+
+  .study[data-cut="1"]:last-child,
+  .study[data-cut="4"]:last-child {
+    grid-column: 9 / 13;
+    --ratio: 0.78;
+  }
+
+  .study[data-cut="4"]:last-child {
+    grid-column: 1 / 6;
+  }
+}
+
+/* Lift the film to see the true color. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .study:hover .film {
+    transform: var(--away);
+  }
+}
+
+.more summary {
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more[open] > summary {
+  display: none;
+}
+
+/* ---------- Consultation menu ---------- */
+
+.rail {
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.railLink {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  padding: 0.5rem 1.125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease);
+}
+
+.railLink:focus-visible {
+  outline-offset: -4px !important;
+}
+
+.railLink:hover {
+  background: color-mix(in srgb, var(--cs-ink) 10%, transparent);
+}
+
+.railLink[aria-current="true"] {
+  background: var(--cs-ink);
+  color: #fff;
+}
+
+.sheets {
+  --lap: 1.75rem;
+  isolation: isolate;
+  background: var(--cs-bench);
+}
+
+/* No z-index or transform here: a sheet's film must mix with its neighbors'. */
+.sheet {
+  position: relative;
+  padding-block: calc(var(--lap) + 2.25rem);
+  scroll-margin-top: calc(var(--header) + 3rem);
+}
+
+.sheet + .sheet {
+  margin-top: calc(var(--lap) * -1);
+}
+
+.sheetFilm {
+  position: absolute;
+  inset: 0 0.4rem 0 0;
+}
+
+.sheet:nth-child(even) .sheetFilm {
+  inset: 0 0 0 0.4rem;
+}
+
+.sheetName {
+  min-width: 0;
+  font-size: clamp(1.375rem, 7.2vw, 2.5rem);
+}
+
+@media (min-width: 1024px) {
+  .sheetName {
+    font-size: min(3.3vw, 3rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sheets {
+    --lap: 3rem;
+  }
+
+  .sheet {
+    padding-block: calc(var(--lap) + 3.5rem);
+  }
+
+  .sheetFilm {
+    inset: 0 2.25rem 0 0;
+  }
+
+  .sheet:nth-child(even) .sheetFilm {
+    inset: 0 0 0 2.25rem;
+  }
+}
+
+.row {
+  border-top: 1.5px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+/* A swatch-ring tag: long, with a hole punched at the top. */
+.tag {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 0.68;
+  overflow: hidden;
+  clip-path: polygon(22% 0, 78% 0, 100% 15%, 100% 100%, 0 100%, 0 15%);
+  -webkit-mask: radial-gradient(circle at 50% 13%, transparent 7.5%, #000 8%);
+  mask: radial-gradient(circle at 50% 13%, transparent 7.5%, #000 8%);
+}
+
+/* ---------- About ---------- */
+
+.about {
+  padding-bottom: 5rem;
+}
+
+.aboutField {
+  top: 0;
+}
+
+.about[data-photo="true"] .aboutField {
+  top: 7rem;
+}
+
+.about[data-photo="false"] {
+  padding-top: 5rem;
+}
+
+.aboutPhoto {
+  aspect-ratio: 0.95;
+  clip-path: polygon(0 0, calc(100% - var(--snip)) 0, 100% var(--snip), 100% 100%, 0 100%);
+}
+
+.aboutWords {
+  padding-top: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .about {
+    padding-bottom: 6rem;
+  }
+
+  .aboutPhoto {
+    aspect-ratio: 0.82;
+  }
+
+  .about[data-photo="true"] .aboutWords {
+    padding-top: 14rem;
+  }
+}
+
+/* Facts read off a measuring scale: a tick every step, a long one per fact. */
+.scale {
+  display: grid;
+  gap: 2.25rem 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mark {
+  padding: 2.25rem 1rem 0 0;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 2px 1.75rem no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 0.75rem no-repeat;
+}
+
+@media (min-width: 1024px) {
+  .scale {
+    grid-template-columns: repeat(var(--marks), minmax(0, 1fr));
+  }
+}
+
+/* ---------- Questions ---------- */
+
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqMark {
+  transition: transform 200ms var(--ease);
+}
+
+.faq[open] .faqMark {
+  transform: rotate(45deg);
+}
+
+/* ---------- Reviews ---------- */
+
+.reviews {
+  isolation: isolate;
+}
+
+.review {
+  position: relative;
+  padding: 2.5rem 16% 2.75rem 1.75rem;
+  margin-inline: -0.75rem;
+}
+
+.review + .review {
+  margin-top: -1rem;
+}
+
+.review:nth-child(even) {
+  margin-left: 0.75rem;
+  margin-right: -1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .review {
+    width: 68%;
+    margin: 0;
+    padding: 3.25rem 11% 3.5rem 3.5rem;
+  }
+
+  .review + .review {
+    margin-top: -1.75rem;
+  }
+
+  .review:nth-child(3n + 2) {
+    margin-left: 32%;
+    margin-right: 0;
+  }
+
+  .review:nth-child(3n) {
+    margin-left: 12%;
+    margin-right: 0;
+  }
+}
+
+/* ---------- Visit ---------- */
+
+.day[data-today="true"] {
+  background: var(--cs-lime);
+  font-weight: 700;
+}
+
+.map {
+  position: relative;
+  height: 22rem;
+  background: color-mix(in srgb, var(--cs-ink) 10%, var(--cs-bench));
+}
+
+.formSheet {
+  position: relative;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+.desk[data-map="true"] .formSheet {
+  margin: -3rem 0 0 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .desk {
+    position: relative;
+  }
+
+  .map {
+    height: 34rem;
+  }
+
+  .desk[data-map="true"][data-form="true"] .map {
+    width: 64%;
+  }
+
+  .formSheet {
+    padding: 3.5rem;
+  }
+
+  .desk[data-map="true"] .formSheet {
+    width: 48%;
+    margin: -28rem 0 0 auto;
+  }
+
+  .desk[data-map="false"] .formSheet {
+    margin-inline: max(3.5rem, calc((100vw - 1440px) / 2 + 3.5rem));
+  }
+}
+
+/* The shared contact form, cut square for the bench. */
+.form input,
+.form textarea {
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: var(--cs-ink);
+  font-size: 1rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.form input:focus,
+.form textarea:focus {
+  box-shadow: 0 0 0 3px var(--cs-ink);
+}
+
+.form label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.form button[type="submit"] {
+  min-height: 3.5rem;
+  border-radius: 0;
+  padding-inline: 1.75rem;
+  background: var(--cs-on-accent);
+  color: var(--cs-accent);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.form [role="status"] {
+  border-radius: 0;
+  background: #fff;
+  color: var(--cs-ink);
+  font-size: 1.0625rem;
+}
+
+/* ---------- Close ---------- */
+
+.close {
+  padding-block: 10rem 11rem;
+  margin-top: -2rem;
+}
+
+.closeTitle {
+  font-size: clamp(2.25rem, 1.3rem + 4vw, 5rem);
+}
+
+.closeMain {
+  inset: 4rem auto 4.5rem -2%;
+  width: 106%;
+  height: calc(100% - 8.5rem);
+}
+
+.closeTop {
+  top: 1rem;
+  right: -6%;
+  width: 72%;
+  height: 6rem;
+}
+
+.closeBottom {
+  bottom: 1.5rem;
+  left: -4%;
+  width: 66%;
+  height: 6rem;
+}
+
+@media (min-width: 1024px) {
+  .close {
+    padding-block: 15rem 16rem;
+  }
+
+  .closeMain {
+    inset: 6rem auto 7rem -1%;
+    width: 101%;
+    height: calc(100% - 13rem);
+  }
+
+  .closeTop {
+    top: 2rem;
+    width: 55%;
+    height: 9rem;
+  }
+
+  .closeBottom {
+    bottom: 2.5rem;
+    left: 26%;
+    width: 52%;
+    height: 9.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
