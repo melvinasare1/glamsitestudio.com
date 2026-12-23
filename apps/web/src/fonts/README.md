@@ -37,6 +37,8 @@ the weight range in the file name.
 | `anybody-latin-300-900` | Anybody v13 (width axis 50–150%) | Side B |
 | `hanken-grotesk-latin-300-800` | Hanken Grotesk v12 | Side B, Take One |
 | `anybody-latin-300-800` | Anybody (width axis 50–150%) | Take One |
+| `averia-serif-libre-latin-700` | Averia Serif Libre, bold (Fontsource 5.3.1 build) | Soft Kiln |
+| `albert-sans-latin-100-900` | Albert Sans (Fontsource 5.3.1 build) | Soft Kiln |
 | `unbounded-latin-400-900` | Unbounded v12 | Fresh Pair |
 | `onest-latin-400-800` | Onest v11 | Fresh Pair |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |

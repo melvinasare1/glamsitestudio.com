@@ -84,6 +84,12 @@ Next in stage 2:
       `/demo/take-one`. A cinematic design (widescreen title card, contact
       sheet, opening credits), distinct from the rest; no schema additions.
       Catalogue row not yet applied
+- [x] Template "Soft Kiln" (nails), single-page:
+      `apps/web/src/templates/soft-kiln`, demo salon "Soft Kiln Nail Studio"
+      (Asheville) at `/demo/soft-kiln`. A ceramics-workshop design: the
+      owner's colors poured as wet glaze over matte clay, work on shelves,
+      maker's marks for the team; no schema additions. Catalogue row not yet
+      applied
 - [x] Template "Fresh Pair" (nails), single-page:
       `apps/web/src/templates/fresh-pair`, demo studio "Fresh Pair Nail Studio"
       (Los Angeles) at `/demo/fresh-pair`. A custom sneaker design studio:

@@ -9,6 +9,7 @@ import { LidoSite } from "./lido/LidoSite";
 import { LuxeSite } from "./luxe/LuxeSite";
 import { SalonSite } from "./salon/SalonSite";
 import { SideBSite } from "./side-b/SideBSite";
+import { SoftKilnSite } from "./soft-kiln/SoftKilnSite";
 import { StarterSite } from "./starter/StarterSite";
 import { SundownClubSite } from "./sundown-club/SundownClubSite";
 import { TakeOneSite } from "./take-one/TakeOneSite";
@@ -31,6 +32,7 @@ const SITE_COMPONENTS: Record<string, SiteComponent> = {
   luxe: LuxeSite,
   salon: SalonSite,
   "side-b": SideBSite,
+  "soft-kiln": SoftKilnSite,
   "sundown-club": SundownClubSite,
   "take-one": TakeOneSite,
   barber: StarterSite,
