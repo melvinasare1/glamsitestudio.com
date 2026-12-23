@@ -1854,6 +1854,163 @@ function colorStudyDemo(): SiteData {
   return data;
 }
 
+/**
+ * Side B demo: "Side B Hair Club", a fictional hair salon in the Bywater,
+ * New Orleans. Its services, prices, opening hours and salon policies are the
+ * Atelier demo's, re-keyed (less extensions and braiding, which this salon
+ * doesn't offer), so the demos never disagree on what a service costs. The
+ * team keeps that demo's names, roles and services; bios are rewritten
+ * without years or other claims, and there are no portraits on purpose, so no
+ * stock face stands in for a real stylist. Contact details are fictional (555
+ * number, .example email). Photos are free-licence Unsplash images (Unsplash
+ * License; Unsplash+ excluded) served from Unsplash's CDN, none shared with
+ * another demo. Facts and reviews are invented placeholders: the template
+ * labels them as samples wherever they show.
+ */
+function sideBDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#43163f", accentColor: "#8df5a6", font: "elegant", footerColor: "#170c1b" },
+    hero: {
+      tagline: "Hair salon in the Bywater, New Orleans",
+      headline: "Every head has its own rhythm.",
+      subheadline: "Cuts, color and styling for every texture, in a small room with the lights down and a record on.",
+      image: photo("1791397113350-8ab83407b4e9"),
+      ctaLabel: "Book a chair",
+    },
+    services: {
+      heading: "Tonight's set list",
+      intro: "Every appointment starts with a conversation and ends with a finish. If your hair needs more time than we planned, we'll agree the price with you before we start.",
+    },
+    gallery: {
+      heading: "Caught in the light",
+      images: [
+        { image: photo("1783013953489-2071000e35bc"), caption: "Soft, full curls cut to the collarbone" },
+        { image: photo("1779911915336-35c871d32fb5"), caption: "Honey blonde with a heavy bang" },
+        { image: photo("1797679058678-8f4077fd81f7"), caption: "Cornrows into a low bun" },
+        { image: photo("1775203033122-0c0f1220b9b1"), caption: "Long layers, all movement" },
+        { image: photo("1774379457574-692fd39c4315"), caption: "Copper curls, brushed out and shaped" },
+        { image: photo("1790644895971-08b44a4962da"), caption: "Locs, tied up and out of the way" },
+        { image: photo("1568038479111-87bf80659645"), caption: "Ash blonde with a lived-in root" },
+        { image: photo("1759354192456-71975b190c51"), caption: "A round shape on dense curls" },
+        { image: photo("1762291629616-3e2c044c79a0"), caption: "Loose waves, air-dried" },
+      ],
+    },
+    about: {
+      heading: "The side you play for yourself.",
+      body:
+        "Side A is the hit everyone knows. Side B is the one you keep coming back to.\n\n" +
+        "We're a small salon with a good stereo. We take our time, keep the lights low and listen before we pick up the scissors: how your hair falls when you leave it alone, what you do with it on a Tuesday, what you've always wanted to try.\n\n" +
+        "Coils, curls, waves, straight, gray, grown-out, freshly bleached. Bring it as it is. Talk the whole time or don't say a word. And if you want to choose the next record, you can.",
+      image: photo("1751133336386-c6a322ea4d35"),
+      facts: [
+        { value: "3 chairs", label: "so the room never gets loud" },
+        { value: "All textures", label: "from pin-straight to tight coils" },
+        { value: "Your pick", label: "choose a record when you sit down" },
+        { value: "Quiet is fine", label: "tell us when you book" },
+      ],
+    },
+    team: {
+      heading: "On the bill",
+      intro: "Book the person you love, or book the service and we'll match you with whoever suits it best.",
+    },
+    reviews: {
+      heading: "What people hum on the way out",
+      items: [
+        {
+          quote: "I asked for the same cut I always get. We talked for ten minutes and I left with the one I should have been getting all along.",
+          name: "Simone A.",
+          source: "Google",
+          rating: "5",
+        },
+        { quote: "Nobody rushed me and nobody made me small-talk. My curls have never sat this well.", name: "Theo L.", source: "Instagram" },
+        { quote: "Mira fixed two years of box dye without once making me feel bad about it.", name: "Carla V.", source: "Google", rating: "5" },
+      ],
+    },
+    faqs: {
+      heading: "Before you sit down",
+      items: [
+        {
+          question: "How should I wear my hair to the appointment?",
+          answer: "The way you usually do. For a dry curl cut, come with it clean, dry and loose, so we can see your pattern.",
+        },
+        {
+          question: "Do I need a patch test for color?",
+          answer: "Yes. Every color service needs a quick patch test at least 48 hours ahead. Stop by, or message us to arrange it.",
+        },
+        {
+          question: "I don't like to chat. Is that all right?",
+          answer: "Of course. Add a note when you book and we'll let the record do the talking.",
+        },
+        { question: "Do you take a deposit?", answer: "Only for appointments over two hours. It comes off your bill on the day." },
+        {
+          question: "What if I need to change my appointment?",
+          answer: "Use the link in your confirmation email. Changes are free up to 48 hours before your appointment.",
+        },
+      ],
+    },
+    visit: {
+      heading: "Find the door",
+      directions: "In the Bywater, on the corner with the plum-colored door. Street parking on the block, and a level entrance from the sidewalk.",
+      showMap: true,
+    },
+    contact: {
+      heading: "Drop us a line",
+      intro: "Not sure what to book, or planning a big change? Tell us about your hair and we'll write back.",
+      showForm: true,
+      instagram: "https://instagram.com/",
+      tiktok: "https://tiktok.com/",
+    },
+    booking: {
+      heading: "Your chair is under the light.",
+      body: "Pick a service, a stylist and a time. It takes about a minute.",
+      ctaLabel: "Book a chair",
+    },
+    seo: {
+      description: "Side B Hair Club is a hair salon in the Bywater, New Orleans: cuts, color and styling for every texture.",
+    },
+  };
+
+  // Services, prices, hours, team and policies: the Atelier demo's, re-keyed.
+  const base = atelierDemo();
+  const rekey = (id: string) => id.replace(/^at-/, "sb-");
+  const servicePhotos: Record<string, string> = {
+    "at-cut1": photo("1780071611689-55d7b5ace40a"),
+    "at-bl1": photo("1775900049268-e08103199101"),
+    "at-cu1": photo("1787652883101-cbf4dc92a9bb"),
+  };
+  const bios: Record<string, string> = {
+    "at-p1": "Cuts curls dry, shape first. Will ask what you do with your hair on an ordinary morning, and listen to the answer.",
+    "at-p2": "Paints color by hand and plans how it will grow out before the first stroke.",
+    "at-p3": "Rich brunettes, soft glosses and careful corrections. Likes a long plan more than a quick fix.",
+  };
+
+  const data: SiteData = {
+    business: demoBusiness("side-b", "Side B Hair Club", content),
+    categories: base.categories.filter((item) => item.id !== "at-ext").map((item) => ({ ...item, id: rekey(item.id) })),
+    services: base.services
+      .filter((item) => item.categoryId !== "at-ext")
+      .map((item) => ({
+        ...item,
+        id: rekey(item.id),
+        categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
+        imageUrl: servicePhotos[item.id] ?? "",
+      })),
+    staff: base.staff
+      .filter((item) => bios[item.id])
+      .map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id], photoUrl: "", serviceIds: item.serviceIds.map(rekey) })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@sidebhairclub.example";
+  data.business.phone = "(504) 555-0163";
+  data.business.address = { line1: "3118 Dauphine St", line2: "", city: "New Orleans, LA", postcode: "70117", country: "US" };
+  data.business.timezone = "America/Chicago";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "color-study": colorStudyDemo,
@@ -1862,6 +2019,7 @@ const DEMOS: Record<string, () => SiteData> = {
   lido: lidoDemo,
   luxe: luxeDemo,
   salon: salonDemo,
+  "side-b": sideBDemo,
   "sundown-club": sundownClubDemo,
   "hair-studio": hairStudioDemo,
   barber: barberDemo,

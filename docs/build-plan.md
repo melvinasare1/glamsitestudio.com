@@ -74,6 +74,11 @@ Next in stage 2:
       `/demo/color-study`. A colorist's mixing-bench design for color, blonding
       and corrective work, distinct from Atelier and the rest; no schema
       additions. Catalogue row not yet applied
+- [x] Template "Side B" (hair), single-page: `apps/web/src/templates/side-b`,
+      demo salon "Side B Hair Club" (New Orleans) at `/demo/side-b`. A
+      late-night listening room: plum, ink and cream, stage-lit photos and a
+      set list of services with an amplifier-style selector; no schema
+      additions. Catalogue row not yet applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

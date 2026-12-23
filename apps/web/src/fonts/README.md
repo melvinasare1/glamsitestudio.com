@@ -34,6 +34,8 @@ the weight range in the file name.
 | `outfit-latin-300-800` | Outfit v15 | Sundown Club |
 | `syne-latin-500-800` | Syne v24 | Color Study |
 | `instrument-sans-latin-400-700` | Instrument Sans v4 (width axis 75–100%) | Color Study |
+| `anybody-latin-300-900` | Anybody v13 (width axis 50–150%) | Side B |
+| `hanken-grotesk-latin-300-800` | Hanken Grotesk v12 | Side B |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 
