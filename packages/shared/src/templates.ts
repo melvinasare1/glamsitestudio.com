@@ -238,14 +238,11 @@ export function isLaunchTemplateId(value: unknown): value is string {
  * Templates owners can pick in the dashboard: the launch templates plus
  * extras not shown on the home page (apps/web's marketing pages keep their
  * own list). New sites still start on a launch template.
+ *
+ * Hair Studio is left out until it is finished; sites already on it keep it
+ * (the dashboard always allows a site's current template).
  */
-export const DASHBOARD_TEMPLATE_IDS = [
-  ...LAUNCH_TEMPLATE_IDS,
-  "curl-assembly",
-  "sundown-club",
-  "heavenly-massage",
-  "hair-studio",
-] as const;
+export const DASHBOARD_TEMPLATE_IDS = [...LAUNCH_TEMPLATE_IDS, "curl-assembly", "sundown-club", "heavenly-massage"] as const;
 
 export function isDashboardTemplateId(value: unknown): value is string {
   return typeof value === "string" && (DASHBOARD_TEMPLATE_IDS as readonly string[]).includes(value);

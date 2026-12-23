@@ -430,3 +430,15 @@ See `docs/booking-reliability-audit.md`.
   launch templates. Trigger: Hair Studio demo is ready to show off.
 - **No refunds of template purchases from the dashboard.** Refund in Stripe
   and delete the `template_purchases` row by hand. Trigger: first refund.
+
+## Hidden until finished (December 2026)
+
+- **Products and Orders are hidden in the dashboard.** The sidebar links are
+  gone and both pages return 404 while `STORE_ENABLED` in
+  `apps/dashboard/src/lib/store.ts` is false. The code and tables are
+  untouched. AI credits (shown beside Products) is hidden with them. Trigger:
+  the store is finished; set the flag to true.
+- **Hair Studio is out of the dashboard template list.** It is no longer in
+  `DASHBOARD_TEMPLATE_IDS`, so it can't be picked or bought; a site already on
+  it keeps working and its /demo page still loads. Trigger: the template is
+  finished; add it back to the list.
