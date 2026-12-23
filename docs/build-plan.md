@@ -107,6 +107,11 @@ Next in stage 2:
       wayfinding design: black signs, one painted line per service category
       and a booking arrow beside every service; no schema additions.
       Catalogue row not yet applied
+- [x] Template "Pivot" (nails), single-page:
+      `apps/web/src/templates/pivot`, demo nail studio "Pivot Nail Studio"
+      (Richmond, Virginia) at `/demo/pivot`. A movement-rehearsal-room design:
+      sweeping paths, measured grids and a restrained aubergine, citron and
+      warm-white palette; no schema additions. Catalogue row not yet applied
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

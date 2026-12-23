@@ -251,6 +251,23 @@ export const TEMPLATES: TemplateDefinition[] = [
     priceCents: 0,
   },
   {
+    id: "pivot",
+    name: "Pivot",
+    tagline: "A nail studio site with the pace and precision of a movement studio.",
+    description:
+      "A confident one-page site for independent nail studios. Sweeping path lines, measured grids and a sharp three-color palette turn the page into a place in motion, while the menu stays calm, clear and easy to book from.",
+    features: [
+      "A bold opening with a sweeping line that carries the eye into the page",
+      "Services, times and prices in a precise, easy-to-scan menu",
+      "Nail work in a gallery with varied crops and useful captions",
+      "Team, reviews, FAQs, visit details and booking in one page",
+    ],
+    sections: ["hero", "services", "gallery", "about", "team", "reviews", "faqs", "visit", "contact", "booking"],
+    businessTypes: ["nails"],
+    tier: "single-page",
+    priceCents: 0,
+  },
+  {
     id: "platform-eight",
     name: "Platform Eight",
     tagline: "A direct, city-smart nail studio site that's as clear as a good sign.",

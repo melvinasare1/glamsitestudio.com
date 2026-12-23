@@ -543,3 +543,17 @@ See `docs/booking-reliability-audit.md`.
 - **"Tap the arrow beside a service to book it" and "Not sure what to book?
   Ask us" are fixed template copy.** Trigger: an owner asks to change one; then
   it needs a shared schema field.
+
+## Deferred after the Pivot template
+
+- **Pivot isn't selectable in the dashboard yet.** Its catalogue row
+  (`20261223234000_pivot_template.sql`, position 17) hasn't been applied, and
+  picking a template without a row fails. Trigger: the owner approves it;
+  apply the migration to staging then production, then add `pivot` to
+  `DASHBOARD_TEMPLATE_IDS`.
+- **Pivot isn't on the marketing home page.** Trigger: same as Lido's.
+- **Pivot demo photos are hot-linked from Unsplash's CDN.** Trigger: when
+  stable self-hosted demo imagery is needed.
+- **Pivot's service menu, team, hours and reviews are illustrative sample
+  content based on the shared nail demo.** Trigger: a real Pivot pilot replaces
+  them.

@@ -16,6 +16,7 @@ import { SundownClubSite } from "./sundown-club/SundownClubSite";
 import { TakeOneSite } from "./take-one/TakeOneSite";
 import { HeavenlyMassageSite } from "./heavenly-massage/HeavenlyMassageSite";
 import { HairStudioSite } from "./hair-studio/HairStudioSite";
+import { PivotSite } from "./pivot/PivotSite";
 
 type SiteComponent = (props: { data: SiteData; demo?: boolean }) => React.ReactNode;
 
@@ -31,6 +32,7 @@ const SITE_COMPONENTS: Record<string, SiteComponent> = {
   lido: LidoSite,
   luxe: LuxeSite,
   "petal-press": PetalPressSite,
+  pivot: PivotSite,
   "platform-eight": PlatformEightSite,
   salon: SalonSite,
   "side-b": SideBSite,

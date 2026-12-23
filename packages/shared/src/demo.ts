@@ -2789,6 +2789,70 @@ function platformEightDemo(): SiteData {
   return data;
 }
 
+/** Pivot Nail Studio is a fictional movement-led nail studio in Richmond, VA. */
+function pivotDemo(): SiteData {
+  const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
+  const content: SiteContent = {
+    brand: { primaryColor: "#28142d", accentColor: "#d5ef55", font: "modern" },
+    hero: {
+      tagline: "NAIL STUDIO · RICHMOND, VA",
+      headline: "A good set changes your angle.",
+      subheadline: "Thoughtful nail care and considered color, made for wherever you’re headed next.",
+      image: `${photo("1604654894610-df63bc536371")}&w=1800&h=2000&fit=crop`,
+      ctaLabel: "Book an appointment",
+    },
+    services: { heading: "Find your next move.", intro: "A clean shape, a fresh color, or something all your own. Here’s where to start." },
+    gallery: {
+      heading: "The details make it.",
+      images: [
+        { image: photo("1632345031435-8727f6897d53"), caption: "Quiet color, precise shape" },
+        { image: photo("1610992015732-2449b76344bc"), caption: "A small shift in tone" },
+        { image: photo("1604902396830-aca29e19b067"), caption: "Gloss with a little edge" },
+        { image: photo("1607779097040-26e80aa78e66"), caption: "Soft chrome, clean lines" },
+        { image: photo("1519014816548-bf5fe059798b"), caption: "Color in good company" },
+        { image: photo("1619946928632-abba916a2ec2"), caption: "Made to move with you" },
+      ],
+    },
+    about: {
+      heading: "Good work has a rhythm.",
+      body: "Pivot is a neighborhood nail studio for people who like their details considered and their appointment easy.\n\nWe take time with the shape, keep the menu clear, and make space for the look you came in wanting. No rush, no guesswork, just good hands and a little room to move.",
+      facts: [{ value: "Richmond", label: "Virginia" }, { value: "One chair", label: "at a time" }],
+    },
+    team: { heading: "Meet your artists.", intro: "Good hands, good energy, and an eye for the little things." },
+    reviews: { heading: "In good company", items: [
+      { quote: "Exactly the shape I wanted, and the appointment felt like a real reset in the middle of my week.", name: "Taylor M.", source: "Google", rating: "5" },
+      { quote: "A thoughtful little studio. The color and finish were still perfect weeks later.", name: "Morgan L.", source: "Google", rating: "5" },
+      { quote: "Easy to book, lovely people, and the cleanest manicure I’ve had in ages.", name: "Jamie R.", source: "Instagram", rating: "5" },
+    ] },
+    faqs: { heading: "A few quick answers.", items: [
+      { question: "Do I need to book ahead?", answer: "Booking ahead is the best way to get the time you want. Choose a service online and we’ll take it from there." },
+      { question: "Can I bring a nail art reference?", answer: "Absolutely. Bring a photo or an idea and we’ll talk through timing and price before we begin." },
+      { question: "What if I need to change my appointment?", answer: "Use the link in your confirmation email or contact the studio and we’ll help you find another time." },
+    ] },
+    visit: { heading: "Make your way here", directions: "In the Fan District, a short walk from Broad Street.", showMap: true },
+    contact: { heading: "Say hello", intro: "Have a question about a service or a set you have in mind? Get in touch.", showForm: true, instagram: "https://instagram.com/" },
+    booking: { heading: "Ready when you are.", body: "Take a little time for yourself. We’ll take care of the details.", ctaLabel: "Book an appointment" },
+    seo: { description: "Pivot Nail Studio is an independent nail studio in Richmond, Virginia, offering manicures, pedicures, gel and nail art." },
+  };
+  const base = sundownClubDemo();
+  const rekey = (id: string) => id.replace(/^sc-/, "pv-");
+  const data: SiteData = {
+    business: demoBusiness("pivot", "Pivot Nail Studio", content),
+    categories: base.categories.map((item) => ({ ...item, id: rekey(item.id), name: item.id === "sc-extra" ? "Finishing touches" : item.name })),
+    services: base.services.map((item) => ({ ...item, id: rekey(item.id), categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId, imageUrl: "" })),
+    staff: base.staff.map((item, i) => ({ ...item, id: rekey(item.id), name: ["Riley Chen", "Alex Morgan", "Sam Ellis"][i] ?? item.name, role: ["Founder, nail artist", "Manicures and gel", "Pedicures and detail work"][i] ?? item.role, bio: ["Likes a clean silhouette, a good playlist and the tiniest line-work brush.", "Finds the right shape and color for the way you wear your hands.", "Makes a little care and a little extra time part of every visit."][i] ?? item.bio, photoUrl: "", serviceIds: item.serviceIds.map(rekey) })),
+    hours: base.hours,
+    products: [],
+  };
+  data.business.email = "hello@pivotnail.example";
+  data.business.phone = "(804) 555-0142";
+  data.business.address = { line1: "214 West Clay Street", line2: "", city: "Richmond, VA", postcode: "23220", country: "US" };
+  data.business.timezone = "America/New_York";
+  data.business.bookingUrl = "https://example.com/";
+  data.business.policiesText = base.business.policiesText;
+  return data;
+}
+
 const DEMOS: Record<string, () => SiteData> = {
   atelier: atelierDemo,
   "color-study": colorStudyDemo,
@@ -2796,6 +2860,7 @@ const DEMOS: Record<string, () => SiteData> = {
   exhibit: exhibitDemo,
   "fresh-pair": freshPairDemo,
   "petal-press": petalPressDemo,
+  pivot: pivotDemo,
   "platform-eight": platformEightDemo,
   lido: lidoDemo,
   luxe: luxeDemo,
