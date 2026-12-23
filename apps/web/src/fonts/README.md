@@ -37,6 +37,8 @@ the weight range in the file name.
 | `anybody-latin-300-900` | Anybody v13 (width axis 50–150%) | Side B |
 | `hanken-grotesk-latin-300-800` | Hanken Grotesk v12 | Side B, Take One |
 | `anybody-latin-300-800` | Anybody (width axis 50–150%) | Take One |
+| `unbounded-latin-400-900` | Unbounded v12 | Fresh Pair |
+| `onest-latin-400-800` | Onest v11 | Fresh Pair |
 | `bricolage-grotesque-latin-500-800` | Bricolage Grotesque v9 | Salon |
 | `fraunces-latin-500-600` (+ `-italic`) | Fraunces v38 | Salon |
 
