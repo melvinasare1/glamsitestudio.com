@@ -16,9 +16,11 @@ declare global {
 
 // Bless is everyone's account manager for now; revisit once we have more
 // than one person doing this (docs/follow-ups.md).
-const ACCOUNT_MANAGER_NAME = "Bless Asare";
+export const ACCOUNT_MANAGER_NAME = "Bless Asare";
+export const ACCOUNT_MANAGER_FIRST_NAME = ACCOUNT_MANAGER_NAME.split(" ")[0];
 
-export function AccountManagerPanel() {
+/** Opens the account manager chat; `unavailable` is true when the widget hasn't loaded. */
+export function useAccountManagerChat() {
   const [unavailable, setUnavailable] = useState(false);
 
   function openChat() {
@@ -31,6 +33,12 @@ export function AccountManagerPanel() {
     setUnavailable(false);
     maximize();
   }
+
+  return { unavailable, openChat };
+}
+
+export function AccountManagerPanel() {
+  const { unavailable, openChat } = useAccountManagerChat();
 
   return (
     <div className="flex flex-wrap items-center gap-4">
@@ -54,7 +62,7 @@ export function AccountManagerPanel() {
         ) : null}
       </div>
       <Button onClick={openChat} className="shrink-0">
-        <MessageCircleIcon /> Chat with {ACCOUNT_MANAGER_NAME.split(" ")[0]}
+        <MessageCircleIcon /> Chat with {ACCOUNT_MANAGER_FIRST_NAME}
       </Button>
     </div>
   );
