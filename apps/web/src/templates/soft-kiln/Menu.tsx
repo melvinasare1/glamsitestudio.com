@@ -5,7 +5,7 @@ export type MenuGroup = {
   id: string;
   name: string;
   photo: { src: string; alt: string } | null;
-  rows: { id: string; name: string; description: string; duration: string; price: string; href: string | null }[];
+  rows: { id: string; name: string; description: string; duration: string; price: string; unpriced: boolean; href: string | null }[];
 };
 
 /**
@@ -67,7 +67,7 @@ export function Menu({
                 {group.rows.map((row) => (
                   <li key={row.id} className={`${styles.row} border-b ${styles.rule} py-5`}>
                     <div className="flex items-baseline justify-between gap-6">
-                      <h4 className={`${styles.display} text-[1.4375rem] leading-[1.15] lg:text-[1.625rem]`}>
+                      <h4 className={`${styles.display} min-w-0 break-words text-[1.4375rem] leading-[1.15] lg:text-[1.625rem]`}>
                         {row.href ? (
                           <a href={row.href} {...externalProps(row.href)} className={styles.rowLink}>
                             <span className="sr-only">Book </span>
@@ -77,7 +77,12 @@ export function Menu({
                           row.name
                         )}
                       </h4>
-                      <p className={`${styles.display} shrink-0 whitespace-nowrap text-[1.4375rem] leading-[1.15] tabular-nums lg:text-[1.625rem]`}>{row.price}</p>
+                      {row.unpriced ? (
+                        // A phrase, not a figure: smaller, and free to wrap beside the name on phones.
+                        <p className="max-w-[45%] shrink-0 text-right font-semibold leading-snug">{row.price}</p>
+                      ) : (
+                        <p className={`${styles.display} shrink-0 whitespace-nowrap text-[1.4375rem] leading-[1.15] tabular-nums lg:text-[1.625rem]`}>{row.price}</p>
+                      )}
                     </div>
                     <p className={`mt-1.5 max-w-[36rem] pr-8 leading-relaxed ${quiet}`}>
                       <span className="font-semibold">{row.duration}</span>

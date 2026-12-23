@@ -121,6 +121,7 @@ export function SoftKilnSite({ data, demo = false }: { data: SiteData; demo?: bo
         description: service.description,
         duration: formatDuration(service.durationMinutes),
         price: service.priceCents === 0 ? "Free" : formatServicePrice(service, business.currency),
+        unpriced: service.priceCents == null,
         href: ownBooking && service.isBookable ? `${book}?service=${encodeURIComponent(service.id)}` : null,
       })),
     };
