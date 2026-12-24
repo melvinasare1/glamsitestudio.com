@@ -1,3 +1,22 @@
+## Staging and production · `20261223231500_fresh_pair_template`
+
+**What:** adds the `fresh-pair` row to `public.templates` (position 14),
+allowing businesses to select the Fresh Pair (custom-colorway one-page nail
+studio) template. Additive; no existing rows or business content are changed.
+Positions 10, 12, 13 and 15 are kept for Color Study, Take One, Soft Kiln and
+Petal Press, which are not applied yet.
+
+**File:** `supabase/migrations/20261223231500_fresh_pair_template.sql`
+(sha256 `49a8caae…9713a`, as merged in #89).
+**Undo:** `supabase/rollbacks/20261223231500_fresh_pair_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; 12 templates; history ended at `platform_eight_template` | Same |
+| Applied | 24 Dec 2026 02:09 UTC, history version `20261224020904` (`fresh_pair_template`), by Claude through the Supabase connection at the owner's request, from the repo file as-is | 24 Dec 2026 02:09 UTC, history version `20261224020911` (`fresh_pair_template`), same way, after staging verified |
+| Verified | `fresh-pair` present at position 14, `is_active` true, 13 templates | Same checks |
+
 ## Staging and production · `20261223234000_platform_eight_template`
 
 **What:** adds the `platform-eight` row to `public.templates` (position 16),

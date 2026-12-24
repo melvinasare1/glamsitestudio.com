@@ -94,7 +94,8 @@ Next in stage 2:
       `apps/web/src/templates/fresh-pair`, demo studio "Fresh Pair Nail Studio"
       (Los Angeles) at `/demo/fresh-pair`. A custom sneaker design studio:
       stitched panels, four switchable colorways, swatches read from each
-      photo; no schema additions. Catalogue row not yet applied
+      photo; no schema additions. Catalogue row applied to staging and
+      production
 - [x] Template "Petal Press" (nails), single-page:
       `apps/web/src/templates/petal-press`, demo nail studio "Petal Press Nail
       Studio" (Philadelphia) at `/demo/petal-press`. A botanical printmaking
