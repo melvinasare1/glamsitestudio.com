@@ -339,7 +339,7 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 ## Deferred after the Fresh Pair template
 
 - **Fresh Pair isn't in the dashboard list yet.** Owners can't save it until
-  its row is in `public.templates` (`20261223230000_fresh_pair_template`).
+  its row is in `public.templates` (`20261223231500_fresh_pair_template`).
   Trigger: the migration is applied to staging and production; then add
   `fresh-pair` to `DASHBOARD_TEMPLATE_IDS`, and to `LAUNCH_TEMPLATE_IDS` if new
   sites should start on it.
