@@ -1,3 +1,22 @@
+## Staging and production · `20261223234000_platform_eight_template`
+
+**What:** adds the `platform-eight` row to `public.templates` (position 16),
+allowing businesses to select the Platform Eight (transit-wayfinding one-page
+nail studio) template. Additive; no existing rows or business content are
+changed. Positions 10 and 12 to 15 are kept for Color Study, Take One, Soft
+Kiln, Fresh Pair and Petal Press, which are not applied yet.
+
+**File:** `supabase/migrations/20261223234000_platform_eight_template.sql`
+(sha256 `ee779361…026e6a`, as merged in #90).
+**Undo:** `supabase/rollbacks/20261223234000_platform_eight_template.down.sql`.
+Revert the application code first.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Row absent; 11 templates; history ended at `side_b_template` | Same |
+| Applied | 24 Dec 2026 01:35 UTC, history version `20261224013513` (`platform_eight_template`), by Claude through the Supabase connection at the owner's request, from the repo file as-is | 24 Dec 2026 01:35 UTC, history version `20261224013522` (`platform_eight_template`), same way, after staging verified |
+| Verified | `platform-eight` present at position 16, `is_active` true, 12 templates | Same checks |
+
 ## Staging and production · `20261223190000_side_b_template`
 
 **What:** adds the `side-b` row to `public.templates` (position 11),
