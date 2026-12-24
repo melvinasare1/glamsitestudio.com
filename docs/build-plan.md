@@ -106,7 +106,7 @@ Next in stage 2:
       Eight Nail Studio" (Queens) at `/demo/platform-eight`. A transit
       wayfinding design: black signs, one painted line per service category
       and a booking arrow beside every service; no schema additions.
-      Catalogue row not yet applied
+      Catalogue row applied to staging and production
 - [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on

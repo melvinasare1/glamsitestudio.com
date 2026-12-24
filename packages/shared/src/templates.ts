@@ -361,7 +361,7 @@ export function isLaunchTemplateId(value: unknown): value is string {
  * Hair Studio is left out until it is finished; sites already on it keep it
  * (the dashboard always allows a site's current template).
  */
-export const DASHBOARD_TEMPLATE_IDS = [...LAUNCH_TEMPLATE_IDS, "curl-assembly", "sundown-club", "side-b", "heavenly-massage"] as const;
+export const DASHBOARD_TEMPLATE_IDS = [...LAUNCH_TEMPLATE_IDS, "curl-assembly", "sundown-club", "side-b", "platform-eight", "heavenly-massage"] as const;
 
 export function isDashboardTemplateId(value: unknown): value is string {
   return typeof value === "string" && (DASHBOARD_TEMPLATE_IDS as readonly string[]).includes(value);
