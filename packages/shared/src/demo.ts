@@ -100,6 +100,7 @@ function product(
     description: "",
     category: "",
     priceCents,
+    deliveryFeeCents: 0,
     currency: "USD",
     thumbnailUrl: "",
     spinFrames: [],

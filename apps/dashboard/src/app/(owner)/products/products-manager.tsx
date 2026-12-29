@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { previewSources } from "@/lib/image-sources";
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
-import { formatMoney } from "@glamsite/shared/format";
+import { currencySymbol, formatMoney } from "@glamsite/shared/format";
 import type { Product } from "@glamsite/shared/types";
 import { ImageInput } from "@/components/editor/image-input";
 import { EmptyState, Field, Panel } from "@/components/page";
@@ -33,6 +33,7 @@ function toDraft(product: Product | null): ProductInput {
     description: product?.description ?? "",
     category: product?.category ?? "",
     price: centsToInput(product?.priceCents ?? null),
+    deliveryFee: centsToInput(product?.deliveryFeeCents || null),
     thumbnailUrl: product?.thumbnailUrl ?? "",
     spinFrames: product?.spinFrames ?? [],
     details: product?.details ?? [],
@@ -92,6 +93,7 @@ export function ProductsManager({
                   <p className="font-medium">{product.name}</p>
                   <p className="text-sm text-muted-foreground">
                     {formatMoney(product.priceCents, currency)}
+                    {product.deliveryFeeCents ? ` · ${formatMoney(product.deliveryFeeCents, currency)} delivery` : " · Free delivery"}
                     {product.category ? ` · ${product.category}` : ""}
                   </p>
                 </div>
@@ -171,8 +173,15 @@ export function ProductsManager({
                 <Field id="prd-category" label="Category" description="Optional, e.g. Wigs, Extensions, Hair care.">
                   <Input id="prd-category" maxLength={80} value={draft.category} onChange={(event) => set("category", event.target.value)} />
                 </Field>
-                <Field id="prd-price" label={`Price`} description="e.g. 49.99">
+                <Field id="prd-price" label={`Price (${currencySymbol(currency)})`} description="e.g. 49.99">
                   <Input id="prd-price" inputMode="decimal" value={draft.price} placeholder="49.99" onChange={(event) => set("price", event.target.value)} />
+                </Field>
+                <Field
+                  id="prd-delivery"
+                  label={`Delivery fee (${currencySymbol(currency)})`}
+                  description="One fee for this product, charged once per order however many are bought. Leave empty for free delivery."
+                >
+                  <Input id="prd-delivery" inputMode="decimal" value={draft.deliveryFee} placeholder="4.50" onChange={(event) => set("deliveryFee", event.target.value)} />
                 </Field>
                 <Field id="prd-description" label="Description" description="Optional. Shown on the product page.">
                   <Textarea id="prd-description" maxLength={600} value={draft.description} onChange={(event) => set("description", event.target.value)} />

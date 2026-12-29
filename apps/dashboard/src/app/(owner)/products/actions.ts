@@ -16,6 +16,8 @@ export type ProductInput = {
   description: string;
   category: string;
   price: string;
+  /** Empty means free delivery. */
+  deliveryFee: string;
   thumbnailUrl: string;
   spinFrames: string[];
   details: ProductDetail[];
@@ -39,11 +41,15 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult> {
   const price = parsePrice(input.price);
   if (!price.ok || price.cents == null) return fail("Enter the price as a number, like 45 or 45.50.");
 
+  const deliveryFee = parsePrice(input.deliveryFee);
+  if (!deliveryFee.ok) return fail("Enter the delivery fee as a number, like 5 or 4.50, or leave it empty for free delivery.");
+
   const row = {
     name,
     description: input.description.trim().slice(0, 600),
     category: input.category.trim().slice(0, 80),
     price_cents: price.cents,
+    delivery_fee_cents: deliveryFee.cents ?? 0,
     currency: ctx.business.currency,
     thumbnail_url: input.thumbnailUrl.trim().slice(0, 2000),
     spin_frames: (Array.isArray(input.spinFrames) ? input.spinFrames : [])

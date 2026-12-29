@@ -1,3 +1,4 @@
+import { sitePath } from "@glamsite/shared/domain";
 import { formatAddress, formatDuration, formatServicePrice, groupServices, hoursByDay } from "@glamsite/shared/format";
 import { reviewRating, sectionFlag, sectionItems, sectionText } from "@glamsite/shared/site-content";
 import { visibleSections } from "@glamsite/shared/templates";
@@ -189,6 +190,7 @@ export function SalonSite({ data, demo = false }: { data: SiteData; demo?: boole
             products={products}
             currency={business.currency}
             businessSlug={business.slug}
+            checkoutHref={sitePath(business.slug, "/shop/checkout")}
             demo={demo}
           />
         ) : null}

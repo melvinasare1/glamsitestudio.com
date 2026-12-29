@@ -81,6 +81,12 @@ export async function POST(request: NextRequest) {
         }
         break;
       }
+      case "checkout.session.async_payment_succeeded": {
+        // A shop order paid by a slower method (e.g. bank debit) after its page finished.
+        const session = event.data.object as Stripe.Checkout.Session;
+        if (session.metadata?.orderId) await confirmOrderPayment(session);
+        break;
+      }
       case "customer.subscription.updated":
       case "customer.subscription.deleted":
         await syncSubscription(event.data.object as Stripe.Subscription);

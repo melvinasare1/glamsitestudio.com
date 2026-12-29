@@ -67,7 +67,8 @@ test("salon payments are direct charges on the salon's account and keep the 1% p
   assert.deepEqual(salonPaymentIntentData(5000), { application_fee_amount: 50 });
   for (const path of ["apps/web/src/lib/booking.ts", "apps/web/src/lib/shop.ts"]) {
     const source = repo(path);
-    assert.match(source, /payment_intent_data: salonPaymentIntentData\(/, path);
+    // Alone, or spread first into a larger object (shop orders add where to deliver).
+    assert.match(source, /payment_intent_data: (?:\{\s*\.\.\.)?salonPaymentIntentData\(/, path);
     assert.match(source, /onSalonAccount\(connectAccountId/, path);
     // A destination charge would make us the merchant of record again.
     assert.doesNotMatch(source, /transfer_data|on_behalf_of/, path);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { MAX_ITEM_QUANTITY } from "@glamsite/shared/checkout";
 
 export type CartItem = {
   productId: string;
@@ -41,9 +42,12 @@ function writeCart(slug: string, cart: Cart): void {
 /** A business-scoped cart backed by localStorage. Not shared state across tabs beyond the storage event. */
 export function useCart(slug: string) {
   const [cart, setCart] = useState<Cart>(EMPTY);
+  // False until this browser's saved basket has been read, so a page can tell "empty" from "not loaded yet".
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setCart(readCart(slug));
+    setReady(true);
     function onStorage(event: StorageEvent) {
       if (event.key === storageKey(slug)) setCart(readCart(slug));
     }
@@ -64,7 +68,7 @@ export function useCart(slug: string) {
       setCart((prev) => {
         const existing = prev.items.find((row) => row.productId === item.productId);
         const items = existing
-          ? prev.items.map((row) => (row.productId === item.productId ? { ...row, quantity: row.quantity + 1 } : row))
+          ? prev.items.map((row) => (row.productId === item.productId ? { ...row, quantity: Math.min(MAX_ITEM_QUANTITY, row.quantity + 1) } : row))
           : [...prev.items, { ...item, quantity: 1 }];
         const next = { items };
         writeCart(slug, next);
@@ -80,7 +84,7 @@ export function useCart(slug: string) {
         const items =
           quantity <= 0
             ? prev.items.filter((row) => row.productId !== productId)
-            : prev.items.map((row) => (row.productId === productId ? { ...row, quantity } : row));
+            : prev.items.map((row) => (row.productId === productId ? { ...row, quantity: Math.min(MAX_ITEM_QUANTITY, quantity) } : row));
         const next = { items };
         writeCart(slug, next);
         return next;
@@ -93,5 +97,5 @@ export function useCart(slug: string) {
 
   const subtotalCents = cart.items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
 
-  return { items: cart.items, add, setQuantity, clear, subtotalCents };
+  return { items: cart.items, ready, add, setQuantity, clear, subtotalCents };
 }

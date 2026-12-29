@@ -1,16 +1,17 @@
 import { orderFromRow, orderItemFromRow } from "@glamsite/shared/mappers";
+import { templateShowsSection } from "@glamsite/shared/templates";
 import { createClient } from "@glamsite/shared/supabase/server";
 import { PageBody, PageHeader } from "@/components/page";
 import { requireBusiness } from "@/lib/business";
-import { STORE_ENABLED } from "@/lib/store";
 import { notFound } from "next/navigation";
 import { OrdersManager } from "./orders-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrdersPage() {
-  if (!STORE_ENABLED) notFound();
   const { business } = await requireBusiness();
+  // Only templates with a shop sell products.
+  if (!templateShowsSection(business.templateId, "shop")) notFound();
   const supabase = await createClient();
   const [orders, items] = await Promise.all([
     supabase.from("orders").select("*").eq("business_id", business.id).order("created_at", { ascending: false }),

@@ -7,6 +7,7 @@
     "./billing": "./src/billing.ts",
     "./billing-sync": "./src/billing-sync.ts",
     "./booking": "./src/booking.ts",
+    "./checkout": "./src/checkout.ts",
     "./credits": "./src/credits.ts",
     "./credits-sync": "./src/credits-sync.ts",
     "./template-purchases": "./src/template-purchases.ts",
