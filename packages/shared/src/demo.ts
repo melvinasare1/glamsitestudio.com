@@ -308,15 +308,15 @@ function salonDemo(): SiteData {
     products: [
       product("pr1", "Bob wig", 4999, 0, {
         category: "Wigs",
-        thumbnailUrl: "/templates/hair-studio/bob/look.webp",
+        thumbnailUrl: "/templates/salon/shop-bob.webp",
         modelUrl: "/models/wigs/bob/wig.glb",
       }),
       product("pr2", "Long wave wig", 6999, 1, {
         category: "Wigs",
-        thumbnailUrl: "/templates/hair-studio/long-wave/look.webp",
+        thumbnailUrl: "/templates/salon/shop-long-wave.webp",
         modelUrl: "/models/wigs/long-wave/wig.glb",
       }),
-      product("pr3", "Silk press spray", 1499, 2, { category: "Hair care", thumbnailUrl: "/templates/hair-studio/lace-tint.webp" }),
+      product("pr3", "Silk press spray", 1499, 2, { category: "Hair care", thumbnailUrl: "/templates/salon/shop-spray.webp" }),
     ],
   };
 }
