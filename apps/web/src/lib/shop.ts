@@ -196,14 +196,18 @@ async function settleEarlierOrder(
   }
   if (unchanged) return { order: { id: order.id, sessionId } };
 
-  const { error: cancelError } = await admin
+  // Only cancel the order as it was read above: if another request has since given it a new payment page, that page can still be paid.
+  const cancel = admin
     .from("orders")
     .update({ status: "cancelled" })
     .eq("id", order.id)
     .eq("business_id", business.id)
     .eq("status", "pending");
+  const { data: cancelled, error: cancelError } = await (
+    sessionId ? cancel.eq("stripe_checkout_session_id", sessionId) : cancel.is("stripe_checkout_session_id", null)
+  ).select("id");
   if (cancelError) throw cancelError;
-  return {};
+  return cancelled?.length ? {} : { saving: true };
 }
 
 function sameDetails(order: Order, details: CheckoutDetails): boolean {
