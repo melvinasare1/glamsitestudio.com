@@ -341,6 +341,7 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
                 {showDetails ? (
                   <div>
                     <h3>Contact</h3>
+                    {!showForm && text("contact", "intro") ? <p className={styles.quiet}>{text("contact", "intro")}</p> : null}
                     <ul className={styles.contactLinks}>
                       {phoneHref ? (
                         <li>

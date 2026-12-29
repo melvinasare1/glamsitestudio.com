@@ -14,9 +14,9 @@ function NewTabNote({ href }: { href: string }) {
   return opensInNewTab(href) ? <span className="sr-only"> (opens in a new tab)</span> : null;
 }
 
-export function BookButton({ href, label, className = "" }: { href: string; label: string; className?: string }) {
+export function BookButton({ href, label, className = "", onClick }: { href: string; label: string; className?: string; onClick?: () => void }) {
   return (
-    <a href={href} {...externalProps(href)} className={`${styles.button} ${className}`}>
+    <a href={href} {...externalProps(href)} onClick={onClick} className={`${styles.button} ${className}`}>
       {label}
       <NewTabNote href={href} />
     </a>

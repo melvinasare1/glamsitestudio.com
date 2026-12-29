@@ -93,7 +93,7 @@ export function Header({
               ))}
             </nav>
           ) : null}
-          <BookButton href={bookHref} label={bookLabel.length > 18 ? "Book now" : bookLabel} className={styles.headerBook} />
+          <BookButton href={bookHref} label={bookLabel.length > 18 ? "Book now" : bookLabel} className={styles.headerBook} onClick={() => setOpen(false)} />
           {links.length ? (
             <button
               ref={toggleRef}
