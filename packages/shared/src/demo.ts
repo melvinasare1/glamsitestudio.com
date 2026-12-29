@@ -331,13 +331,34 @@ function salonDemo(): SiteData {
     products: [
       product("pr1", "Bob wig", 4999, 0, {
         category: "Wigs",
+        description: "Sleek, straight and cut to the collarbone.",
         thumbnailUrl: "/templates/salon/shop-bob.webp",
       }),
       product("pr2", "Long wave wig", 6999, 1, {
         category: "Wigs",
+        description: "Soft, full waves that fall to the waist.",
         thumbnailUrl: "/templates/salon/shop-long-wave.webp",
       }),
-      product("pr3", "Silk press spray", 1499, 2, { category: "Hair care", thumbnailUrl: "/templates/salon/shop-spray.webp" }),
+      product("pr3", "Everyday shampoo", 1800, 2, {
+        category: "Hair care",
+        description: "A gentle wash for every texture.",
+        thumbnailUrl: "/templates/salon/shop-shampoo.webp",
+      }),
+      product("pr4", "Scalp & hair oil", 2200, 3, {
+        category: "Hair care",
+        description: "A few drops for shine and a dry scalp.",
+        thumbnailUrl: "/templates/salon/shop-oil.webp",
+      }),
+      product("pr5", "Repair mask", 2600, 4, {
+        category: "Hair care",
+        description: "Ten minutes, once a week, for thirsty ends.",
+        thumbnailUrl: "/templates/salon/shop-mask.webp",
+      }),
+      product("pr6", "Wooden comb set", 2400, 5, {
+        category: "Tools",
+        description: "Wide teeth to detangle, fine teeth to finish.",
+        thumbnailUrl: "/templates/salon/shop-combs.webp",
+      }),
     ],
   };
 }

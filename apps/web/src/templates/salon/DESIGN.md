@@ -136,5 +136,7 @@ are used by the demo. The first two groups are free-licence Unsplash photos:
 1713180760639 (hero), 1626383137804 (interior), 1761819921345 (twists),
 1613730317928 (cornrows), 1709675154074 (afro), 1662850886700 (curls). The older
 `hero.jpg`, `about.jpg` and `gallery-1` to `4` stay in case a saved site still
-points at them. `shop-*.webp` are the product pictures, also free-licence Unsplash photos; the
-Hair Studio pictures are never used here.
+points at them. `shop-*.webp` are the product pictures, also free-licence
+Unsplash photos: 1648827966041 (bob), 1745975980824 (long wave), 1704307068094
+(shampoo), 1608571424266 (oil), 1631438414076 (mask), 1634082983637 (combs).
+The Hair Studio pictures are never used here.

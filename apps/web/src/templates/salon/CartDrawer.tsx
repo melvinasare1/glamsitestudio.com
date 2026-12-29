@@ -15,12 +15,15 @@ export function CartDrawer({
   cart,
   currency,
   businessSlug,
+  demo = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   cart: ReturnType<typeof useCart>;
   currency: string;
   businessSlug: string;
+  /** A template preview: the basket works, but there is no business to pay. */
+  demo?: boolean;
 }) {
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,9 +108,14 @@ export function CartDrawer({
             <span>{formatMoney(cart.subtotalCents, currency)}</span>
           </div>
           {error ? <p role="alert" className="mt-2 text-sm font-medium text-[var(--sl-ink)]">{error}</p> : null}
+          {demo ? (
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--sl-muted)]">
+              This is a demo, so checkout is switched off. On your live site, clients pay here and the money goes straight to your Stripe account.
+            </p>
+          ) : null}
           <button
             type="button"
-            disabled={cart.items.length === 0 || checkingOut}
+            disabled={demo || cart.items.length === 0 || checkingOut}
             onClick={checkout}
             className="mt-4 w-full rounded-full bg-[var(--sl-dark)] min-h-12 px-5 py-3 font-semibold text-[var(--sl-dark-ink)] disabled:opacity-50"
           >
