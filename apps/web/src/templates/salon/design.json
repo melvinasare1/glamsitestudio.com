@@ -48,7 +48,7 @@
   "interaction": {
     "door": "ajar at 24deg, swings open once on load, 40deg on hover",
     "prices": "category filter; category links clear it; Book per service",
-    "dialogs": "native dialog for basket and 3D try-on",
+    "dialogs": "native dialog for the basket",
     "menu": "disclosure under the header",
     "faqs": "native details",
     "hours": "today is marked",

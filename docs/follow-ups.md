@@ -182,19 +182,16 @@ when its trigger is hit, or when we decide to. Keep resolved items, marked done.
 
 ---
 
-## Deferred during the retail/3D try-on add-on
+## Deferred during the retail add-on
 
 - **No `product_variants` table (colour/length options).** `products` has a
   single price and no variant dimension; `order_items` snapshots directly
   against a product. Trigger: the first product that actually needs more
   than one price/option (e.g. a wig sold in several lengths) — add the table
   then, rather than guessing its shape now.
-- **No GLB upload in the dashboard.** A product's `model_url` is a plain
-  text field pointing at a file an artist already placed under
-  `apps/web/public/models/wigs/<slug>/wig.glb` (see `docs/3d-asset-spec.md`).
-  There's no upload-and-validate UI, and no per-business Storage bucket for
-  3D assets yet. Trigger: the first business owner who needs to add their
-  own wig model without a developer doing it by hand.
+- **`products.model_url` is unused.** The 3D try-on viewer and its models were
+  removed on 2026-12-29, and nothing reads or writes the column now. Trigger:
+  the next migration that touches `products` can drop it.
 
 ---
 

@@ -63,7 +63,7 @@ rules or tints. The map is greyscale so it stays inside the palette.
 | Hero (`hero`) | ivory | Headline, photo and door as three rooms (5:5:2), then today's hours, address and category links |
 | About (`about`) | ivory | Words 5, photo 7; facts as small rooms below |
 | Prices (`services`) | ink | Heading and category buttons stay in view on the left; every price on the right |
-| Shop (`shop`) | ivory | Products as adjoining rooms, 3D try-on, basket |
+| Shop (`shop`) | ivory | Products as adjoining rooms, basket |
 | Team (`team`) | ivory | A directory of large names; photo rooms if anyone has a photo |
 | Gallery (`gallery`) | ivory | Photos wall to wall in rows of two and three, uneven widths |
 | Reviews (`reviews`) | ink | Rooms that scroll sideways when there are more than fit |
@@ -95,7 +95,7 @@ Sections that are hidden or empty are left out, along with their links.
   filter first, so it always lands. Each service has a Book link; on our own
   booking page it opens with that service chosen (`?service=`). With online
   booking off, those links are left out.
-- **Basket and try-on:** native modal `<dialog>`s (`Modal.tsx`), so focus,
+- **Basket:** a native modal `<dialog>` (`Modal.tsx`), so focus,
   Escape and the inert page come from the browser. Hair Studio shares
   `CartDrawer`; check it when changing either file.
 - **Menu:** closes on a choice, Escape, a tap outside, or tabbing out, and

@@ -10,9 +10,8 @@ import type { ContactDetails } from "./ContactSheet";
 
 /**
  * Hair Studio: a one-screen wig try-on shop. The page is the shop: every
- * wig, worn in its product photo, stands on a turning ring (a wig with a
- * real 3D model can also be opened in 3D), and "The pieces" panel sells that wig plus
- * the shop's other products as a complete look. Booking and contact are
+ * wig, worn in its product photo, stands on a turning ring, and "The pieces"
+ * panel sells that wig plus the shop's other products as a complete look. Booking and contact are
  * header links, not scrolled sections.
  *
  * Warm ivory ground and near-black ink by default. The owner's main colour
