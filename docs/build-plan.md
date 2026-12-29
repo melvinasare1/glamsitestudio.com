@@ -51,7 +51,8 @@ Next in stage 2:
       shared A/B page styles
 - [x] Template 1 "Luxe" (hair), single-page size: `apps/web/src/templates/luxe`,
       demo at `/demo/luxe`, now the default template and the landing page preview.
-      Schema additions: hero tagline, optional review star rating
+      Schema additions: hero tagline, optional review star rating.
+      Redesigned December 2026 around "the parting" (see its `DESIGN.md`)
 - [x] Template "Exhibit" (hair), single-page: `apps/web/src/templates/exhibit`,
       demo salon "Section" at `/demo/exhibit`. A gallery-show design, distinct
       from Atelier; no schema additions. Catalogue row on staging and production
@@ -108,7 +109,7 @@ Next in stage 2:
       wayfinding design: black signs, one painted line per service category
       and a booking arrow beside every service; no schema additions.
       Catalogue row applied to staging and production
-- [ ] Luxe demo photos: about, team (3) and gallery (4+), from the photo list
+- [ ] Luxe demo photos: team (3). About and gallery (5) are done
 - [ ] Luxe full-site size (after the Prices, Booking and Contact A/B designs)
 - [ ] Vercel projects and environment variables, then test the full flow on
       a preview deployment

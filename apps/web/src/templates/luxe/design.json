@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T00:00:00Z",
+  "title": "Design System: Luxe",
+  "scope": "src/templates/luxe only; not the whole web app.",
+  "northStar": "A private hair house, built around the parting: one precise off-center line that the page falls either side of.",
+  "extensions": {
+    "colorMeta": {
+      "espresso": { "role": "primary", "displayName": "Espresso", "canonical": "var(--lx-main)", "source": "owner main color, default #2a1e16" },
+      "champagne": { "role": "accent", "displayName": "Champagne", "canonical": "var(--lx-accent)", "source": "owner accent color, default #d4af7c" },
+      "cream": { "role": "neutral", "displayName": "Warm Cream", "canonical": "var(--lx-cream)", "source": "fixed #f8f5ee" },
+      "ink": { "role": "text", "displayName": "Text on Cream", "canonical": "var(--lx-ink)", "source": "main color if 7:1 on cream, otherwise espresso" },
+      "button": { "role": "action", "displayName": "Book Button and Line", "canonical": "var(--lx-button)", "source": "accent if 1.8:1 against its ground, otherwise the ground's text color" }
+    },
+    "photoColorRule": "Hair photography may hold any color; the interface stays within the three colors and their thinned tints.",
+    "motion": [
+      { "name": "parting", "value": "headline halves from translateX(3vw / -3vw), 1100ms; line scaleY(0) to 1, 1200ms; cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Hero entrance from 768px, once; shows the idea of the page." },
+      { "name": "press", "value": "transform: scale(0.98) 160ms", "purpose": "Book buttons on :active." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "colors": { "espresso": "#2a1e16", "champagne": "#d4af7c", "cream": "#f8f5ee" },
+  "typography": {
+    "display": { "fontFamily": "Playfair, Georgia, serif", "fontWeight": 400, "fontSize": "clamp(3.375rem, 15vw, 8rem) phone; clamp(5rem, 9.4vw, 10rem) from 768px", "tracking": "-0.035em", "lineHeight": 0.94 },
+    "headline": { "fontFamily": "Playfair, Georgia, serif", "fontWeight": 400, "fontSize": "clamp(2.5rem, 1.7rem + 3vw, 4.5rem)", "tracking": "-0.02em", "lineHeight": 1.02 },
+    "body": { "fontFamily": "Instrument Sans, system-ui, sans-serif", "fontSize": "1.0625rem", "lineHeight": 1.6 },
+    "price": { "fontFamily": "Instrument Sans, system-ui, sans-serif", "fontSize": "1.125rem", "fontWeight": 600, "fontFeature": "tabular-nums" },
+    "note": { "fontFamily": "Instrument Sans, system-ui, sans-serif", "fontSize": "0.875rem", "use": "sample notes only; the smallest text" }
+  },
+  "shapes": {
+    "radius": "0",
+    "parting": "1px vertical line at 36% of the page column; hero, price list and close",
+    "surfaces": "flat espresso, champagne and cream fields; no cards or shadows"
+  },
+  "spacing": {
+    "gutter": "clamp(20px, 4.2vw, 64px)",
+    "section": "clamp(80px, 10vw, 152px) vertical",
+    "container": "1536px",
+    "header": "72px"
+  },
+  "interaction": {
+    "booking": "in the header at every size, the hero, each bookable service (with its service id on our own booking page) and the close",
+    "gallery": "horizontal rail: swipe, arrow keys, arrow buttons from 1024px",
+    "prices": "category filter, aria-pressed buttons",
+    "menu": "full sheet below 1024px, focus held, Escape closes",
+    "faqs": "native details disclosures",
+    "contact": "shared enquiry form, phone, email, WhatsApp, optional map",
+    "reducedMotion": "hero entrance and smooth scrolling are disabled"
+  },
+  "sections": ["header", "hero", "gallery", "about", "services", "team", "reviews", "faqs", "visit+contact", "booking", "footer"]
+}

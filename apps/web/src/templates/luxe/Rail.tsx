@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import styles from "./luxe.module.css";
 
 /**
- * A row of cards that scrolls sideways (swipe on phones, arrows on larger
- * screens). Arrows only appear when there is more to see.
+ * The gallery: heading and arrows on one side of the parting, photos sliding
+ * out from the other. Swipe on phones, arrows or arrow keys elsewhere. The
+ * arrows only appear when there is more to see.
  */
-export function Rail({ label, children }: { label: string; children: React.ReactNode }) {
+export function Rail({ label, intro, children }: { label: string; intro: React.ReactNode; children: React.ReactNode }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -36,31 +38,28 @@ export function Rail({ label, children }: { label: string; children: React.React
     const list = listRef.current;
     if (!list) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    list.scrollBy({ left: direction * list.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
+    list.scrollBy({ left: direction * list.clientWidth * 0.6, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const arrow =
-    "absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--lx-line)] bg-[var(--lx-cream)] text-[var(--lx-ink)] shadow-sm transition hover:bg-white md:flex";
-
   return (
-    <div className="relative">
-      <ul
-        ref={listRef}
-        aria-label={label}
-        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
-      >
+    <div className={styles.gallery}>
+      <div className={styles.galleryIntro}>
+        {intro}
+        {canPrev || canNext ? (
+          <div className={styles.arrows}>
+            <button type="button" onClick={() => scroll(-1)} aria-label="Previous photos" aria-disabled={!canPrev}>
+              <ArrowLeft className="size-5" aria-hidden />
+            </button>
+            <button type="button" onClick={() => scroll(1)} aria-label="More photos" aria-disabled={!canNext}>
+              <ArrowRight className="size-5" aria-hidden />
+            </button>
+          </div>
+        ) : null}
+      </div>
+      {/* Focusable so the keyboard can scroll it. */}
+      <ul ref={listRef} aria-label={label} tabIndex={0} className={styles.rail}>
         {children}
       </ul>
-      {canPrev ? (
-        <button type="button" onClick={() => scroll(-1)} aria-label="Previous" className={`${arrow} -left-5`}>
-          <ChevronLeft className="size-5" aria-hidden />
-        </button>
-      ) : null}
-      {canNext ? (
-        <button type="button" onClick={() => scroll(1)} aria-label="Next" className={`${arrow} -right-5`}>
-          <ChevronRight className="size-5" aria-hidden />
-        </button>
-      ) : null}
     </div>
   );
 }

@@ -1,62 +1,66 @@
 "use client";
 
 import { useState } from "react";
+import { externalProps } from "./parts";
+import styles from "./luxe.module.css";
 
-export type PriceGroup = {
+export type PriceRow = {
   id: string;
   name: string;
-  rows: { id: string; name: string; description: string; duration: string; price: string }[];
+  description: string;
+  duration: string;
+  price: string;
+  /** Where Book goes for this service, or null when it can't be booked online. */
+  href: string | null;
 };
+export type PriceGroup = { id: string; name: string; rows: PriceRow[] };
 
-/** The full price list with a tab per category ("All services" first). */
-export function PriceList({ groups }: { groups: PriceGroup[] }) {
+/**
+ * The price list, one block per category. The categories double as a filter:
+ * a list beside the prices on wide screens, a swipeable row above them on
+ * phones.
+ */
+export function PriceList({ groups, intro }: { groups: PriceGroup[]; intro: React.ReactNode }) {
   const [active, setActive] = useState("all");
-  const showTabs = groups.length > 1;
-  const rows = groups.flatMap((group) => (active === "all" || active === group.id ? group.rows : []));
-  const tabs = [{ id: "all", name: "All services" }, ...groups.map(({ id, name }) => ({ id, name }))];
+  const shown = groups.filter((group) => active === "all" || active === group.id);
+  const filters = [{ id: "all", name: "All services" }, ...groups.map(({ id, name }) => ({ id, name }))];
 
   return (
-    <div className="mt-10 rounded-xl border border-[var(--lx-line)] bg-white/60 p-3 md:p-4">
-      {showTabs ? (
-        <div
-          role="group"
-          aria-label="Filter services"
-          className="flex gap-1 overflow-x-auto rounded-full border border-[var(--lx-line)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {tabs.map((tab) => {
-            const selected = tab.id === active;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setActive(tab.id)}
-                className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition md:flex-1 ${
-                  selected
-                    ? "bg-[var(--lx-dark)] text-[var(--lx-dark-ink)]"
-                    : "text-[var(--lx-muted)] hover:bg-[var(--lx-beige)]/60"
-                }`}
-              >
-                {tab.name}
+    <div className={styles.prices}>
+      <div className={styles.pricesIntro}>
+        {intro}
+        {groups.length > 1 ? (
+          <div role="group" aria-label="Filter services" className={styles.filters}>
+            {filters.map((filter) => (
+              <button key={filter.id} type="button" aria-pressed={filter.id === active} onClick={() => setActive(filter.id)}>
+                {filter.name}
               </button>
-            );
-          })}
-        </div>
-      ) : null}
-      <ul className="mt-2 divide-y divide-[var(--lx-line)]">
-        {rows.map((row) => (
-          <li key={row.id} className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 px-3 py-4 md:grid-cols-[1fr_10rem_8rem] md:px-4">
-            <div>
-              <p className="font-medium">{row.name}</p>
-              {row.description ? <p className="mt-1 text-sm text-[var(--lx-muted)]">{row.description}</p> : null}
-            </div>
-            <p className="col-start-1 row-start-2 text-sm text-[var(--lx-muted)] md:col-start-2 md:row-start-1">
-              {row.duration}
-            </p>
-            <p className="col-start-2 row-start-1 text-right font-semibold md:col-start-3">{row.price}</p>
-          </li>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <div className={styles.menu}>
+        {shown.map((group) => (
+          <section key={group.id} aria-label={group.name} className={styles.menuGroup}>
+            {groups.length > 1 ? <h3>{group.name}</h3> : null}
+            <ul>
+              {group.rows.map((row) => (
+                <li key={row.id} className={styles.service}>
+                  <p className={styles.serviceName}>{row.name}</p>
+                  {row.description ? <p className={styles.serviceNote}>{row.description}</p> : null}
+                  <p className={styles.servicePrice}>{row.price}</p>
+                  <p className={styles.serviceTime}>{row.duration}</p>
+                  {row.href ? (
+                    <a href={row.href} {...externalProps(row.href)} aria-label={`Book ${row.name}`} className={styles.serviceBook}>
+                      Book
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

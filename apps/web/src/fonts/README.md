@@ -18,8 +18,7 @@ the weight range in the file name.
 | `manrope-latin-400-800` | Manrope v23 | Marketing pages |
 | `instrument-serif-latin-400` (+ `-italic`) | Instrument Serif v5 | Marketing pages, Hair Studio, Heavenly Massage |
 | `inter-latin-400-600` | Inter v20 | Hair Studio, Salon |
-| `montserrat-latin-400-600` | Montserrat v31 | Luxe |
-| `playfair-display-latin-400-600` (+ `-italic`) | Playfair Display v40 | Luxe |
+| `playfair-latin-400` | Playfair v10 (optical size axis) | Luxe |
 | `gloock-latin-400` | Gloock v8 | Atelier |
 | `archivo-latin-100-900` | Archivo v25 (width axis 62–125%) | Atelier |
 | `familjen-grotesk-latin-400-700` | Familjen Grotesk v11 | Exhibit |
@@ -33,7 +32,7 @@ the weight range in the file name.
 | `yellowtail-latin-400` | Yellowtail v25 | Sundown Club |
 | `outfit-latin-300-800` | Outfit v15 | Sundown Club |
 | `syne-latin-500-800` | Syne v24 | Color Study |
-| `instrument-sans-latin-400-700` | Instrument Sans v4 (width axis 75–100%) | Color Study |
+| `instrument-sans-latin-400-700` | Instrument Sans v4 (width axis 75–100%) | Color Study, Luxe |
 | `anybody-latin-300-900` | Anybody v13 (width axis 50–150%) | Side B |
 | `hanken-grotesk-latin-300-800` | Hanken Grotesk v12 | Side B, Take One |
 | `anybody-latin-300-800` | Anybody (width axis 50–150%) | Take One |

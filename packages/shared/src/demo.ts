@@ -123,6 +123,13 @@ function weekHours(open: string, close: string, days: Weekday[]): OpeningHours[]
   }));
 }
 
+/**
+ * Luxe demo: "Luxe Hair Studio", a fictional London salon for textured hair.
+ * The photos are AI-generated pictures of fictional women; the "look" photos
+ * are crops of the Hair Studio demo's portraits (docs/hair-studio-demo-photos.md).
+ * The facts and reviews are invented placeholders: the template labels them as
+ * samples wherever they show.
+ */
 function luxeDemo(): SiteData {
   const content: SiteContent = {
     brand: { primaryColor: "#2a1e16", accentColor: "#d4af7c", font: "elegant" },
@@ -131,6 +138,7 @@ function luxeDemo(): SiteData {
       headline: "Healthy hair, confident you",
       subheadline: "Silk presses, braids, colour, wigs and more. Expert care for textured hair.",
       image: "/templates/luxe/hero.webp",
+      mobileImage: "/templates/luxe/hero-phone.webp",
       ctaLabel: "Book now",
     },
     about: {
@@ -138,12 +146,26 @@ function luxeDemo(): SiteData {
       image: "/templates/luxe/about.webp",
       body:
         "Luxe Hair Studio is a London salon specialising in textured hair. We create beautiful, healthy hair through expert technique, quality products and a premium salon experience, so you leave feeling like the best version of yourself.",
+      facts: [
+        { value: "3A to 4C", label: "Natural, relaxed and textured hair" },
+        { value: "Included", label: "A consultation with every service" },
+        { value: "48 hours", label: "Notice to move or cancel" },
+      ],
     },
     services: { heading: "Price list", intro: "Prices include a consultation. Longer or thicker hair may cost more." },
     team: { heading: "Meet the team" },
-    gallery: { heading: "Our work", images: [] },
+    gallery: {
+      heading: "Our work",
+      images: [
+        { image: "/templates/luxe/look-braids.webp", caption: "Knotless braids, waist length" },
+        { image: "/templates/luxe/look-afro.webp", caption: "Shaped and defined 4C afro" },
+        { image: "/templates/luxe/look-bob.webp", caption: "Silk press with a blunt cut" },
+        { image: "/templates/luxe/look-pixie.webp", caption: "Honey blonde pixie" },
+        { image: "/templates/luxe/look-long-wave.webp", caption: "Long body wave install" },
+      ],
+    },
     reviews: {
-      heading: "Real results, real people",
+      heading: "What clients say",
       items: [
         {
           quote: "The best salon in London! My silk press always looks amazing and lasts for weeks.",
@@ -189,7 +211,7 @@ function luxeDemo(): SiteData {
     visit: { heading: "Visit us", directions: "Five minutes from Seven Sisters station.", showMap: true },
     contact: {
       heading: "Get in touch",
-      showForm: false,
+      showForm: true,
       instagram: "https://instagram.com/",
       tiktok: "https://tiktok.com/",
       facebook: "https://facebook.com/",
@@ -212,12 +234,12 @@ function luxeDemo(): SiteData {
       category("c5", "Treatments", 4),
     ],
     services: [
-      service("s1", "c1", "Silk press", 90, 6500, 0),
+      service("s1", "c1", "Silk press", 90, 6500, 0, { description: "Washed, blown out and pressed smooth, with heat protection throughout." }),
       service("s2", "c1", "Wash & blow dry", 60, 4000, 1),
-      service("s3", "c2", "Knotless braids", 240, 12000, 0, { priceIsFrom: true }),
+      service("s3", "c2", "Knotless braids", 240, 12000, 0, { priceIsFrom: true, description: "Light at the root and gentle on edges. Braiding hair included." }),
       service("s4", "c2", "Box braids", 240, 11000, 1, { priceIsFrom: true }),
-      service("s5", "c3", "Full colour", 120, 9500, 0, { priceIsFrom: true }),
-      service("s6", "c4", "Wig install", 120, 8500, 0),
+      service("s5", "c3", "Full colour", 120, 9500, 0, { priceIsFrom: true, description: "One even shade from root to tip." }),
+      service("s6", "c4", "Wig install", 120, 8500, 0, { description: "Fitted, cut and styled. Bring your own unit or buy one in the salon." }),
       service("s7", "c5", "Deep conditioning treatment", 30, 3000, 0),
     ],
     staff: [
