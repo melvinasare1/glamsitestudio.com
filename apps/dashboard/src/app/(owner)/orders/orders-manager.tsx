@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { addressLines, countryName } from "@glamsite/shared/checkout";
 import { formatMoney } from "@glamsite/shared/format";
 import type { Order, OrderItem, OrderStatus } from "@glamsite/shared/types";
 import { EmptyState, Panel } from "@/components/page";
@@ -82,7 +83,22 @@ export function OrdersManager({
                 </SheetDescription>
               </SheetHeader>
               <div className="grid gap-5 px-4">
-                {selected.clientEmail ? <p className="text-sm text-muted-foreground">{selected.clientEmail}</p> : null}
+                {selected.clientEmail || selected.clientPhone ? (
+                  <div className="text-sm text-muted-foreground">
+                    {selected.clientEmail ? <p className="break-words">{selected.clientEmail}</p> : null}
+                    {selected.clientPhone ? <p>{selected.clientPhone}</p> : null}
+                  </div>
+                ) : null}
+                {selected.deliveryAddress.line1 ? (
+                  <div className="text-sm">
+                    <p className="font-medium">Deliver to</p>
+                    <address className="mt-1 break-words not-italic text-muted-foreground">
+                      {addressLines(selected.deliveryAddress, countryName(selected.deliveryAddress.country)).map((line, index) => (
+                        <span key={index} className="block">{line}</span>
+                      ))}
+                    </address>
+                  </div>
+                ) : null}
                 <ul className="divide-y divide-black/5 rounded-xl border border-black/5">
                   {selectedItems.map((item) => (
                     <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
@@ -94,6 +110,12 @@ export function OrdersManager({
                     </li>
                   ))}
                 </ul>
+                {selected.deliveryCents ? (
+                  <div className="flex items-center justify-between text-sm">
+                    <span>Delivery</span>
+                    <span>{formatMoney(selected.deliveryCents, selected.currency)}</span>
+                  </div>
+                ) : null}
                 <div className="flex items-center justify-between text-sm font-medium">
                   <span>Total</span>
                   <span>{formatMoney(selected.totalCents, selected.currency)}</span>

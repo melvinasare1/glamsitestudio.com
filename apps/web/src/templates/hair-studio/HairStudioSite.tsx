@@ -1,3 +1,4 @@
+import { sitePath } from "@glamsite/shared/domain";
 import { formatAddress, hoursByDay } from "@glamsite/shared/format";
 import { isSectionEnabled, sectionFlag, sectionText } from "@glamsite/shared/site-content";
 import { templateShowsSection } from "@glamsite/shared/templates";
@@ -81,6 +82,7 @@ export function HairStudioSite({ data, demo = false }: { data: SiteData; demo?: 
       <HairStudioShop
         businessName={business.name}
         businessSlug={business.slug}
+        checkoutHref={sitePath(business.slug, "/shop/checkout")}
         logoUrl={sectionText(content, "brand", "logo")}
         announcement={hero ? sectionText(content, "hero", "tagline") : ""}
         headline={hero ? sectionText(content, "hero", "headline", "Find your look.") : "Find your look."}

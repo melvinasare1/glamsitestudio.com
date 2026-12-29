@@ -47,13 +47,15 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pr
 
   const { order, items, business } = loaded;
   const pending = order.status === "pending";
+  // Replaced by a later attempt, or cancelled by the salon: never thank someone for it.
+  const cancelled = order.status === "cancelled";
 
   return (
     <BookingFrame business={business} homeHref={sitePath(business.slug, "/")}>
-      <ClearCartOnLoad slug={business.slug} />
+      {cancelled ? null : <ClearCartOnLoad slug={business.slug} />}
       <section className="mx-auto max-w-xl py-4 md:py-10">
         <h1 className="font-[family-name:var(--font-heading)] text-4xl leading-tight md:text-5xl">
-          {pending ? "Confirming your order…" : "Thank you for your order"}
+          {cancelled ? "This order was cancelled" : pending ? "Confirming your order…" : "Thank you for your order"}
         </h1>
         {pending ? (
           <p className="mt-4 text-[#6e6468]">This usually only takes a moment. Refresh the page if it doesn&apos;t update.</p>
@@ -62,14 +64,21 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pr
         <ul className="mt-8 divide-y divide-[#ece6e3] border-y border-[#ece6e3] text-[15px]">
           {items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-3">
-              <div>
-                <p className="font-medium">{item.nameSnapshot}</p>
+              <div className="min-w-0">
+                <p className="break-words font-medium">{item.nameSnapshot}</p>
                 <p className="text-[#6e6468]">Qty {item.quantity}</p>
               </div>
-              <p className="font-medium">{formatMoney(item.priceCentsSnapshot * item.quantity, order.currency)}</p>
+              <p className="shrink-0 font-medium">{formatMoney(item.priceCentsSnapshot * item.quantity, order.currency)}</p>
             </li>
           ))}
         </ul>
+        {/* Orders from before the checkout page have no address, and were never quoted delivery. */}
+        {order.deliveryAddress.line1 ? (
+          <div className="mt-4 flex items-center justify-between text-[15px]">
+            <span>Delivery</span>
+            <span>{order.deliveryCents ? formatMoney(order.deliveryCents, order.currency) : "Free"}</span>
+          </div>
+        ) : null}
         <div className="mt-4 flex items-center justify-between text-[15px] font-medium">
           <span>Total</span>
           <span>{formatMoney(order.totalCents, order.currency)}</span>

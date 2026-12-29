@@ -27,10 +27,10 @@ import { usePathname } from "next/navigation";
 import { NavMain, type NavSection } from "@/components/nav-main";
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
 import { usesAiCredits } from "@glamsite/shared/credits";
+import { templateShowsSection } from "@glamsite/shared/templates";
 import { useBusiness } from "@/lib/business-context";
-import { STORE_ENABLED } from "@/lib/store";
 
-// Hidden while the store is unfinished; see lib/store.ts.
+// Only for templates with a shop.
 const STORE_URLS = new Set(["/products", "/orders"]);
 
 const SECTIONS: NavSection[] = [
@@ -75,11 +75,12 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { business, siteUrl, pendingCount } = useBusiness();
 
   // AI credits sit under Products, for templates that make AI looks.
+  const hasShop = templateShowsSection(business.templateId, "shop");
   const aiCredits = usesAiCredits(business.templateId);
   const sections = SECTIONS.map((section) => ({
     ...section,
     items: section.items.flatMap((item) => {
-      if (!STORE_ENABLED && STORE_URLS.has(item.url)) return [];
+      if (!hasShop && STORE_URLS.has(item.url)) return [];
       if (item.url === "/appointments") return [{ ...item, badge: pendingCount }];
       if (item.url === "/products" && aiCredits) return [item, { title: "AI credits", url: "/ai-credits", icon: SparklesIcon }];
       return [item];

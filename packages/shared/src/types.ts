@@ -12,6 +12,12 @@ export type Address = {
   country: string;
 };
 
+/** Where a product order is sent. */
+export type DeliveryAddress = Address & {
+  /** State, province, county or region. */
+  region: string;
+};
+
 export type Business = {
   id: string;
   ownerId: string;
@@ -384,6 +390,8 @@ export type Product = {
   description: string;
   category: string;
   priceCents: number;
+  /** Charged once per order for this product, whatever the quantity. 0 = free delivery. */
+  deliveryFeeCents: number;
   currency: string;
   thumbnailUrl: string;
   /** 360° photo spin: ordered frame URLs, frame 0 facing front, then clockwise in even steps. Empty if none. */
@@ -405,8 +413,14 @@ export type Order = {
   businessId: string;
   clientName: string;
   clientEmail: string;
+  /** Optional at checkout; empty if not given. */
+  clientPhone: string;
+  /** All empty on orders placed before delivery details were collected. */
+  deliveryAddress: DeliveryAddress;
   status: OrderStatus;
   subtotalCents: number;
+  /** Included in totalCents. */
+  deliveryCents: number;
   totalCents: number;
   currency: string;
   stripeCheckoutSessionId: string | null;

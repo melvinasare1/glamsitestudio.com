@@ -18,6 +18,7 @@ export function ShopSection({
   products,
   currency,
   businessSlug,
+  checkoutHref,
   demo = false,
 }: {
   heading: string;
@@ -25,6 +26,7 @@ export function ShopSection({
   products: Product[];
   currency: string;
   businessSlug: string;
+  checkoutHref: string;
   demo?: boolean;
 }) {
   const [cartOpen, setCartOpen] = useState(false);
@@ -105,7 +107,7 @@ export function ShopSection({
         ))}
       </ul>
 
-      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} cart={cart} currency={currency} businessSlug={businessSlug} demo={demo} />
+      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} cart={cart} currency={currency} checkoutHref={checkoutHref} demo={demo} />
     </section>
   );
 }

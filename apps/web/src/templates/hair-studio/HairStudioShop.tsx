@@ -18,11 +18,12 @@ const SWIPE_PX = 40;
 /**
  * The whole Hair Studio page: header, the ring of looks, and the pieces
  * panel. Cart and checkout are the same as the Salon shop section
- * (useCart + CartDrawer → /api/shop/checkout); only the layout differs.
+ * (useCart + CartDrawer → /shop/checkout); only the layout differs.
  */
 export function HairStudioShop({
   businessName,
   businessSlug,
+  checkoutHref,
   logoUrl,
   announcement,
   headline,
@@ -39,6 +40,7 @@ export function HairStudioShop({
 }: {
   businessName: string;
   businessSlug: string;
+  checkoutHref: string;
   logoUrl: string;
   announcement: string;
   headline: string;
@@ -299,7 +301,7 @@ export function HairStudioShop({
       ) : null}
 
       {demo ? null : (
-        <CartDrawer open={cartOpen} onOpenChange={setCartOpen} cart={cart} currency={currency} businessSlug={businessSlug} />
+        <CartDrawer open={cartOpen} onOpenChange={setCartOpen} cart={cart} currency={currency} checkoutHref={checkoutHref} />
       )}
       {demoNote ? (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setDemoNote(false)}>
