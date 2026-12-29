@@ -17,7 +17,6 @@ export type ProductInput = {
   category: string;
   price: string;
   thumbnailUrl: string;
-  modelUrl: string;
   spinFrames: string[];
   details: ProductDetail[];
   isActive: boolean;
@@ -47,7 +46,6 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult> {
     price_cents: price.cents,
     currency: ctx.business.currency,
     thumbnail_url: input.thumbnailUrl.trim().slice(0, 2000),
-    model_url: input.modelUrl.trim().slice(0, 2000) || null,
     spin_frames: (Array.isArray(input.spinFrames) ? input.spinFrames : [])
       .filter((url) => typeof url === "string" && /^https?:\/\//.test(url) && url.length <= 2000)
       .slice(0, MAX_SPIN_FRAMES),

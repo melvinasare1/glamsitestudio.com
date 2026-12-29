@@ -2,24 +2,16 @@
 
 /* eslint-disable @next/next/no-img-element -- storage URLs at unknown sizes */
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { ShoppingBagIcon, X } from "lucide-react";
+import { ShoppingBagIcon } from "lucide-react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { Product } from "@glamsite/shared/types";
 import { useCart } from "@/lib/cart";
 import { imageSources } from "../media";
 import { CartDrawer } from "./CartDrawer";
-import { Modal } from "./Modal";
 import { h2, h3, muted, room } from "./parts";
 import styles from "./salon.module.css";
 
-// Three.js needs a browser, so keep it out of the server bundle entirely.
-const TryOnViewer = dynamic(
-  () => import("@/components/try-on/TryOnViewer").then((mod) => mod.TryOnViewer),
-  { ssr: false }
-);
-
-/** The shop room: every product on one shelf, with the 3D try-on for wigs and a basket that checks out to the business. */
+/** The shop room: every product on one shelf, and a basket that checks out to the business. */
 export function ShopSection({
   heading,
   intro,
@@ -35,7 +27,6 @@ export function ShopSection({
   businessSlug: string;
   demo?: boolean;
 }) {
-  const [tryOn, setTryOn] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [added, setAdded] = useState<Product | null>(null);
   // The demo preview has no real business behind it, so there's nothing to check out against.
@@ -93,33 +84,24 @@ export function ShopSection({
                 </div>
                 {product.description ? <p className={`mt-2 line-clamp-3 leading-relaxed ${muted}`}>{product.description}</p> : null}
               </div>
-              {product.modelUrl || !demo ? (
-                <div className="flex flex-wrap gap-2">
-                  {demo ? null : (
-                    <button
-                      type="button"
-                      data-tone="solid"
-                      onClick={() => {
-                        cart.add({
-                          productId: product.id,
-                          name: product.name,
-                          priceCents: product.priceCents,
-                          thumbnailUrl: product.thumbnailUrl,
-                        });
-                        setAdded(product);
-                      }}
-                      className={`${styles.btn} min-w-[9.5rem]`}
-                    >
-                      {added?.id === product.id ? "Added" : "Add to basket"}
-                    </button>
-                  )}
-                  {product.modelUrl ? (
-                    <button type="button" onClick={() => setTryOn(product)} aria-label={`Try on ${product.name} in 3D`} className={styles.btn}>
-                      Try it on
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
+              {demo ? null : (
+                <button
+                  type="button"
+                  data-tone="solid"
+                  onClick={() => {
+                    cart.add({
+                      productId: product.id,
+                      name: product.name,
+                      priceCents: product.priceCents,
+                      thumbnailUrl: product.thumbnailUrl,
+                    });
+                    setAdded(product);
+                  }}
+                  className={`${styles.btn} min-w-[9.5rem] self-start`}
+                >
+                  {added?.id === product.id ? "Added" : "Add to basket"}
+                </button>
+              )}
             </div>
           </li>
         ))}
@@ -128,23 +110,6 @@ export function ShopSection({
       {demo ? null : (
         <CartDrawer open={cartOpen} onOpenChange={setCartOpen} cart={cart} currency={currency} businessSlug={businessSlug} />
       )}
-
-      {tryOn ? (
-        <Modal kind="viewer" labelledBy="sl-tryon-title" onClose={() => setTryOn(null)}>
-          <div className="p-5">
-            <div className="mb-3 flex items-center justify-between gap-4">
-              <h3 id="sl-tryon-title" className={h3}>
-                {tryOn.name}
-              </h3>
-              <button type="button" onClick={() => setTryOn(null)} aria-label="Close try-on" className="-mr-2 flex size-11 shrink-0 items-center justify-center">
-                <X className="size-6" aria-hidden />
-              </button>
-            </div>
-            <TryOnViewer wigUrl={tryOn.modelUrl} className="!rounded-none" />
-            <p className={`mt-3 text-center text-[0.9375rem] ${muted}`}>Drag to turn the head.</p>
-          </div>
-        </Modal>
-      ) : null}
     </section>
   );
 }

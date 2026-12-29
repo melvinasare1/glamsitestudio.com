@@ -53,7 +53,7 @@ export function CartDrawer({
   }
 
   return (
-    <Modal kind="drawer" labelledBy="sl-basket-title" onClose={() => onOpenChange(false)}>
+    <Modal labelledBy="sl-basket-title" onClose={() => onOpenChange(false)}>
       <div className="flex h-full flex-col p-5">
         <div className="mb-4 flex items-center justify-between">
           <h3 id="sl-basket-title" className="font-[family-name:var(--sl-heading)] text-2xl font-semibold text-[var(--sl-ink)]">Your basket</h3>

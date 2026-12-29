@@ -218,7 +218,6 @@ export function productFromRow(row: Row): Product {
     priceCents: int(row.price_cents),
     currency: str(row.currency, "GBP"),
     thumbnailUrl: str(row.thumbnail_url),
-    modelUrl: strOrNull(row.model_url),
     spinFrames: Array.isArray(row.spin_frames) ? row.spin_frames.filter((url): url is string => typeof url === "string" && url !== "") : [],
     details: productDetails(row.details),
     isActive: bool(row.is_active, true),

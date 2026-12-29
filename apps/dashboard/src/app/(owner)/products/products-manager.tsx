@@ -34,7 +34,6 @@ function toDraft(product: Product | null): ProductInput {
     category: product?.category ?? "",
     price: centsToInput(product?.priceCents ?? null),
     thumbnailUrl: product?.thumbnailUrl ?? "",
-    modelUrl: product?.modelUrl ?? "",
     spinFrames: product?.spinFrames ?? [],
     details: product?.details ?? [],
     isActive: product?.isActive ?? true,
@@ -99,7 +98,6 @@ export function ProductsManager({
                 <div className="flex gap-1.5">
                   {!product.isActive ? <Badge variant="outline">Draft</Badge> : null}
                   {product.spinFrames.length ? <Badge variant="outline">360°</Badge> : null}
-                  {product.modelUrl ? <Badge variant="outline">3D try-on</Badge> : null}
                 </div>
                 <div className="flex gap-0.5">
                   <Button
@@ -245,13 +243,6 @@ export function ProductsManager({
                       </Button>
                     ) : null}
                   </div>
-                </Field>
-                <Field
-                  id="prd-model"
-                  label="3D try-on model path"
-                  description="Optional. A path like /models/wigs/bob/wig.glb, placed there by whoever prepared the 3D asset. See docs/3d-asset-spec.md."
-                >
-                  <Input id="prd-model" value={draft.modelUrl} placeholder="/models/wigs/bob/wig.glb" onChange={(event) => set("modelUrl", event.target.value)} />
                 </Field>
                 <label className="flex items-center justify-between gap-4 text-sm">
                   Show on my site

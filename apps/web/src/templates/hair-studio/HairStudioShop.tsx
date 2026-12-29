@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
-import { ArrowLeftIcon, ArrowRightIcon, BoxIcon, ShoppingBagIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ShoppingBagIcon } from "lucide-react";
 import { lookImage, splitLooks } from "@glamsite/shared/shop";
 import type { Product } from "@glamsite/shared/types";
 import { useCart } from "@/lib/cart";
@@ -12,12 +11,6 @@ import { LookDetail } from "./LookDetail";
 import { LookRing } from "./LookRing";
 import { PiecesPanel } from "./PiecesPanel";
 import { logoSources } from "../logo";
-
-// Three.js needs a browser, so keep it out of the server bundle entirely; it
-// only loads when someone opens "View in 3D".
-const TryOnViewer = dynamic(() => import("@/components/try-on/TryOnViewer").then((mod) => mod.TryOnViewer), {
-  ssr: false,
-});
 
 /** Horizontal drag, in pixels, that counts as a swipe to the next look. */
 const SWIPE_PX = 40;
@@ -73,13 +66,11 @@ export function HairStudioShop({
   const active = count ? ((position % count) + count) % count : 0;
   const look = looks[active] ?? null;
 
-  const [viewing3d, setViewing3d] = useState(false);
   // Detail mode: the front wig alone on the stage, as a 360° spin. Changing look keeps it open.
   const [detailOpen, setDetailOpen] = useState(false);
 
   const go = useCallback((delta: number) => {
     setPosition((value) => value + delta);
-    setViewing3d(false);
   }, []);
 
   /** Jump to a look by index, the short way round the ring. */
@@ -98,10 +89,7 @@ export function HairStudioShop({
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-      if (event.key === "Escape") {
-        setViewing3d(false);
-        setDetailOpen(false);
-      }
+      if (event.key === "Escape") setDetailOpen(false);
       if (event.key === "ArrowRight") go(1);
       if (event.key === "ArrowLeft") go(-1);
     }
@@ -230,32 +218,6 @@ export function HairStudioShop({
               ) : (
                 <LookRing looks={ringLooks} position={position} onSelect={selectCard} onOpen={() => !swiped.current && setDetailOpen(true)} />
               )}
-              {look?.modelUrl ? (
-                <button
-                  type="button"
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onClick={() => setViewing3d(true)}
-                  className="absolute bottom-4 right-4 z-[200] inline-flex items-center gap-2 rounded-full bg-[var(--hs-ground)]/90 px-4 py-2 text-sm font-medium shadow-sm backdrop-blur hover:bg-[var(--hs-ground)]"
-                >
-                  <BoxIcon className="size-4" aria-hidden />
-                  View in 3D
-                </button>
-              ) : null}
-              {viewing3d && look?.modelUrl ? (
-                <div className="absolute inset-0 z-[300] flex items-center justify-center bg-[var(--hs-ground)] p-4" onPointerDown={(event) => event.stopPropagation()}>
-                  <div className="relative h-full max-h-full w-auto" style={{ aspectRatio: "3 / 4" }}>
-                    <TryOnViewer wigUrl={look.modelUrl} className="h-full" />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setViewing3d(false)}
-                    aria-label="Close 3D view"
-                    className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full border border-[var(--hs-line)] bg-[var(--hs-ground)] hover:border-[var(--hs-ink)]"
-                  >
-                    <XIcon className="size-4" aria-hidden />
-                  </button>
-                </div>
-              ) : null}
             </div>
           ) : (
             <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-[var(--hs-muted)]">

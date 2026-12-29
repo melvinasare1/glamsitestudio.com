@@ -11,13 +11,11 @@ import styles from "./salon.module.css";
 export function Modal({
   labelledBy,
   onClose,
-  kind,
   className = "",
   children,
 }: {
   labelledBy: string;
   onClose: () => void;
-  kind: "drawer" | "viewer";
   className?: string;
   children: React.ReactNode;
 }) {
@@ -37,7 +35,7 @@ export function Modal({
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
-      className={`${styles.dialog} ${styles[kind]} ${className}`}
+      className={`${styles.dialog} ${styles.drawer} ${className}`}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

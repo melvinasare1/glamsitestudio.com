@@ -277,7 +277,7 @@ export const TEMPLATES: TemplateDefinition[] = [
       "Every section: services, team, gallery, FAQs and more",
       "Works for one stylist or a full team",
       "Online booking built in",
-      "Optional shop section with 3D wig try-on",
+      "Optional shop section for wigs and hair care",
     ],
     // Only template with the retail shop section for now -- see ALL_PAGE_SECTIONS.
     sections: ["hero", "about", "services", "shop", "team", "gallery", "reviews", "faqs", "visit", "contact", "booking"],
@@ -307,7 +307,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     name: "Hair Studio",
     tagline: "A full-screen try-on shop for wigs.",
     description:
-      "For salons that sell wigs. The whole page is the shop: your wigs stand on a turning ring, each worn by a real person in its product photo. Clients turn through them, add care products to complete the look and check out. Wigs with a 3D model can also be viewed in 3D. Booking and contact stay one click away.",
+      "For salons that sell wigs. The whole page is the shop: your wigs stand on a turning ring, each worn by a real person in its product photo. Clients turn through them, add care products to complete the look and check out. Booking and contact stay one click away.",
     features: [
       "Your wigs on a turning ring, worn by real people",
       "AI turns your wig photos into models wearing them, with a 360° spin",
