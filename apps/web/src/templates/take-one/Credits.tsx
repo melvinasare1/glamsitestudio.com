@@ -1,4 +1,4 @@
-import { Photo, Slug, h2, quiet } from "./parts";
+import { Photo, SampleNote, Slug, h2, quiet } from "./parts";
 import styles from "./takeone.module.css";
 
 export type Person = { id: string; name: string; role: string; bio: string; photo: string; specialities: string[] };
@@ -8,7 +8,7 @@ export type Person = { id: string; name: string; role: string; bio: string; phot
  * line down the middle of the screen. A person's photo sits under their role;
  * without one the credit stands on its own, with no empty placeholder.
  */
-export function Credits({ heading, intro, people }: { heading: string; intro: string; people: Person[] }) {
+export function Credits({ heading, intro, people, sample }: { heading: string; intro: string; people: Person[]; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className={`${styles.room} py-20 md:py-28`}>
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
@@ -18,6 +18,7 @@ export function Credits({ heading, intro, people }: { heading: string; intro: st
             {heading}
           </h2>
           {intro ? <p className={`mx-auto mt-5 max-w-[34rem] text-[1.125rem] leading-[1.6] ${quiet}`}>{intro}</p> : null}
+          <SampleNote demo={sample} className="mt-4">Sample team and photos, shown for this demo.</SampleNote>
         </div>
 
         <ul className="mt-14 grid gap-14 md:mt-20 md:gap-16">

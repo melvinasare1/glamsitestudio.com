@@ -233,7 +233,7 @@ export function SideBSite({ data, demo = false }: { data: SiteData; demo?: boole
           />
         ) : null}
 
-        {showTeam ? <Lineup heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} /> : null}
+        {showTeam ? <Lineup heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} sample={demo} /> : null}
 
         {showReviews ? <Words heading={text("reviews", "heading", "Kind words")} reviews={reviews} sample={sample("reviews")} /> : null}
 

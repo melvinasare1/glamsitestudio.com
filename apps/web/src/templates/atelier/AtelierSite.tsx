@@ -340,6 +340,7 @@ export function AtelierSite({ data, demo = false }: { data: SiteData; demo?: boo
             heading={text("team", "heading", "Meet the team")}
             intro={text("team", "intro")}
             people={people}
+            sample={demo}
             bookHref={book}
           />
         ) : null}

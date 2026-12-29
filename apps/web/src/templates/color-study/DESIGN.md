@@ -110,7 +110,7 @@ online booking, those per-row links are left out.
 - Don't turn the menu into tabs, or put swatch chips beside category names:
   that is Atelier's shade chart.
 - Don't add template-only content fields.
-- Don't use stock faces for team members.
+- The demo's team portraits are sample photos and say so; a real site shows only the owner's own photos, or initials.
 
 ## Differences from the nearest templates
 

@@ -86,6 +86,16 @@ function person(id: string, name: string, role: string, bio: string, position: n
   };
 }
 
+/**
+ * A sample team portrait: a free-licence Unsplash photo of a real person,
+ * cropped around the face so it survives small and round frames. Source and
+ * licence of each are in docs/team-photos.md; templates label them as samples
+ * and real sites never borrow them (template-images.ts).
+ */
+function teamPhoto(id: string): string {
+  return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&ar=4:5&w=1200&q=80`;
+}
+
 function product(
   id: string,
   name: string,
@@ -323,9 +333,9 @@ function salonDemo(): SiteData {
       service("s7", "c3", "Scalp treatment", 30, 3000, 1),
     ],
     staff: [
-      person("p1", "Nadia", "Founder & colourist", "Lived-in colour, with a soft spot for warm brunettes.", 0),
-      person("p2", "Esi", "Senior stylist", "Textured hair, braids and silk presses that move.", 1),
-      person("p3", "Grace", "Stylist", "Precision cuts and long-lasting blow dries.", 2),
+      { ...person("p1", "Nadia", "Founder & colourist", "Lived-in colour, with a soft spot for warm brunettes.", 0), photoUrl: teamPhoto("1630939687530-241d630735df") },
+      { ...person("p2", "Esi", "Senior stylist", "Textured hair, braids and silk presses that move.", 1), photoUrl: teamPhoto("1770419252442-1485fd76cdb2") },
+      { ...person("p3", "Grace", "Stylist", "Precision cuts and long-lasting blow dries.", 2), photoUrl: teamPhoto("1521146764736-56c929d59c83") },
     ],
     hours: [...weekHours("09:00", "18:00", [1, 2, 4]), ...weekHours("10:00", "20:00", [3]), ...weekHours("09:00", "17:00", [5])],
     products: [
@@ -382,8 +392,8 @@ function barberDemo(): SiteData {
       service("s6", "c2", "Cut & beard combo", 60, 3500, 2),
     ],
     staff: [
-      person("p1", "Dee", "Owner", "Twelve years behind the chair.", 0),
-      person("p2", "Kofi", "Barber", "Fades and designs.", 1),
+      { ...person("p1", "Dee", "Owner", "Twelve years behind the chair.", 0), photoUrl: teamPhoto("1654155427842-a4a249bf693e") },
+      { ...person("p2", "Kofi", "Barber", "Fades and designs.", 1), photoUrl: teamPhoto("1522529599102-193c0d76b5b6") },
     ],
     hours: [...weekHours("09:00", "19:00", [0, 1, 2, 3, 4]), ...weekHours("08:00", "18:00", [5]), ...weekHours("10:00", "16:00", [6])],
     products: [],
@@ -1501,14 +1511,13 @@ function curlAssemblyDemo(): SiteData {
 
 /**
  * Sundown Club demo: "Sundown Club", a fictional nail studio in Palm Springs,
- * California. Everything here is sample content: the services and prices are
- * a plausible nail menu written for the demo (no real studio's price list),
- * contact details are fictional (555 number, .example email), and the facts
- * and reviews are invented placeholders that the template labels as samples
- * wherever they show. The team has no photos on purpose: the template shows
- * initials, so no stock face stands in for a real nail tech. Photos are
- * free-licence Unsplash images (Unsplash License; Unsplash+ excluded) served
- * from Unsplash's CDN, none shared with another demo.
+ * California. Everything here is sample content: the services and prices are a
+ * plausible nail menu written for the demo (no real studio's price list),
+ * contact details are fictional (555 number, .example email), and the facts and
+ * reviews are invented placeholders that the template labels as samples
+ * wherever they show. Team portraits are sample photos, labelled as such.
+ * Photos are free-licence Unsplash images (Unsplash License; Unsplash+
+ * excluded) served from Unsplash's CDN, none shared with another demo.
  */
 function sundownClubDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -1688,14 +1697,17 @@ function sundownClubDemo(): SiteData {
     staff: [
       {
         ...person("sc-p1", "Marisol Vega", "Founder · Nail art", "Started painting cherries on friends' nails in high school and never stopped. Happiest with a tiny brush and a big idea.", 0),
+        photoUrl: teamPhoto("1662850886700-4ec19bd30d11"),
         serviceIds: ["sc-a2", "sc-g1", "sc-a4"],
       },
       {
         ...person("sc-p2", "Dee Carter", "Pedicures & classics", "Runs the pedicure loungers like a well-kept pool deck. Known for the longest massages in the studio.", 1),
+        photoUrl: teamPhoto("1706951413911-a4477e18ccd5"),
         serviceIds: ["sc-p1", "sc-p3", "sc-m1"],
       },
       {
         ...person("sc-p3", "Kim Tran", "Gel & extensions", "Builds gel sets that last and shapes them to suit your hands. Ask about soft square.", 2),
+        photoUrl: teamPhoto("1600481176431-47ad2ab2745d"),
         serviceIds: ["sc-g1", "sc-g2", "sc-m2"],
       },
     ],
@@ -1715,14 +1727,13 @@ function sundownClubDemo(): SiteData {
 /**
  * Color Study demo: "Color Study", a fictional color salon in Minneapolis.
  *
- * Services, prices, team names, hours and policies are the Atelier demo's
- * (the shared hair salon sample data), less the categories a color salon
- * wouldn't list. Contact details are fictional (555 number, .example email).
- * Facts only restate the demo's own data; reviews are invented placeholders
- * the template labels as samples. The team has no photos on purpose: the
- * template shows initials, so no stock face stands in for a real colorist.
- * Photos are free-license Unsplash images (Unsplash License; Unsplash+
- * excluded) served from Unsplash's CDN, none shared with another demo.
+ * Services, prices, team names, hours and policies are the Atelier demo's (the
+ * shared hair salon sample data), less the categories a color salon wouldn't
+ * list. Contact details are fictional (555 number, .example email). Facts only
+ * restate the demo's own data; reviews are invented placeholders the template
+ * labels as samples. Team portraits are sample photos, labelled as such. Photos
+ * are free-license Unsplash images (Unsplash License; Unsplash+ excluded)
+ * served from Unsplash's CDN, none shared with another demo.
  */
 function colorStudyDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -1864,6 +1875,11 @@ function colorStudyDemo(): SiteData {
 
   // Yewande's Atelier services are mostly curl cuts, which this menu doesn't list.
   const more: Record<string, string[]> = { "at-p1": ["at-cut4", "at-cut1", "at-ca3"] };
+  const portraits: Record<string, string> = {
+    "at-p1": teamPhoto("1656473031961-9d5d9ee19f40"),
+    "at-p2": teamPhoto("1628266857311-f759c7a73bc6"),
+    "at-p3": teamPhoto("1552699611-e2c208d5d9cf"),
+  };
 
   const data: SiteData = {
     ...source,
@@ -1876,7 +1892,7 @@ function colorStudyDemo(): SiteData {
     staff: team.flatMap(([id, role, bio], position) =>
       source.staff
         .filter((item) => item.id === id)
-        .map((item) => ({ ...item, id: rekey(id), role, bio, position, photoUrl: "", serviceIds: (more[id] ?? item.serviceIds).map(rekey).filter((service) => listed.has(service)) }))
+        .map((item) => ({ ...item, id: rekey(id), role, bio, position, photoUrl: portraits[id] ?? "", serviceIds: (more[id] ?? item.serviceIds).map(rekey).filter((service) => listed.has(service)) }))
     ),
   };
   data.business.email = "hello@colorstudy.example";
@@ -1889,17 +1905,17 @@ function colorStudyDemo(): SiteData {
 }
 
 /**
- * Side B demo: "Side B Hair Club", a fictional hair salon in the Bywater,
- * New Orleans. Its services, prices, opening hours and salon policies are the
+ * Side B demo: "Side B Hair Club", a fictional hair salon in the Bywater, New
+ * Orleans. Its services, prices, opening hours and salon policies are the
  * Atelier demo's, re-keyed (less extensions and braiding, which this salon
- * doesn't offer), so the demos never disagree on what a service costs. The
- * team keeps that demo's names, roles and services; bios are rewritten
- * without years or other claims, and there are no portraits on purpose, so no
- * stock face stands in for a real stylist. Contact details are fictional (555
- * number, .example email). Photos are free-licence Unsplash images (Unsplash
- * License; Unsplash+ excluded) served from Unsplash's CDN, none shared with
- * another demo. Facts and reviews are invented placeholders: the template
- * labels them as samples wherever they show.
+ * doesn't offer), so the demos never disagree on what a service costs. The team
+ * keeps that demo's names, roles and services; bios are rewritten without years
+ * or other claims, and the portraits are sample photos, labelled as such.
+ * Contact details are fictional (555 number, .example email). Photos are
+ * free-licence Unsplash images (Unsplash License; Unsplash+ excluded) served
+ * from Unsplash's CDN, none shared with another demo. Facts and reviews are
+ * invented placeholders: the template labels them as samples wherever they
+ * show.
  */
 function sideBDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -2018,6 +2034,11 @@ function sideBDemo(): SiteData {
     "at-p2": "Paints color by hand and plans how it will grow out before the first stroke.",
     "at-p3": "Rich brunettes, soft glosses and careful corrections. Likes a long plan more than a quick fix.",
   };
+  const portraits: Record<string, string> = {
+    "at-p1": teamPhoto("1589156191108-c762ff4b96ab"),
+    "at-p2": teamPhoto("1489424731084-a5d8b219a5bb"),
+    "at-p3": teamPhoto("1607746882042-944635dfe10e"),
+  };
 
   const data: SiteData = {
     business: demoBusiness("side-b", "Side B Hair Club", content),
@@ -2032,7 +2053,7 @@ function sideBDemo(): SiteData {
       })),
     staff: base.staff
       .filter((item) => bios[item.id])
-      .map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id], photoUrl: "", serviceIds: item.serviceIds.map(rekey) })),
+      .map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id], photoUrl: portraits[item.id] ?? "", serviceIds: item.serviceIds.map(rekey) })),
     hours: base.hours,
     products: [],
   };
@@ -2046,14 +2067,14 @@ function sideBDemo(): SiteData {
 }
 
 /**
- * Take One demo: "Take One Hair Studio", a fictional salon in Atlanta,
- * Georgia. Services, prices, hours, team and policies are the Atelier demo's,
- * re-keyed. Everything else is sample content: contact details are fictional
- * (555 number, .example email), and the facts and reviews are invented
- * placeholders that the template labels as samples wherever they show. The
- * team has no photos on purpose, so no stock face stands in for a stylist.
- * Photos are free-licence Unsplash images (Unsplash License; Unsplash+
- * excluded) served from Unsplash's CDN, none shared with another demo.
+ * Take One demo: "Take One Hair Studio", a fictional salon in Atlanta, Georgia.
+ * Services, prices, hours, team and policies are the Atelier demo's, re-keyed.
+ * Everything else is sample content: contact details are fictional (555 number,
+ * .example email), and the facts and reviews are invented placeholders that the
+ * template labels as samples wherever they show. Team portraits are sample
+ * photos, labelled as such. Photos are free-licence Unsplash images (Unsplash
+ * License; Unsplash+ excluded) served from Unsplash's CDN, none shared with
+ * another demo.
  */
 function takeOneDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -2177,6 +2198,12 @@ function takeOneDemo(): SiteData {
     "at-p1": "Cuts curls dry, shape first, and keeps Saturdays for curl cuts.",
     "at-p2": "Hand-painted color that grows out softly.",
   };
+  const portraits: Record<string, string> = {
+    "at-p1": teamPhoto("1531123897727-8f129e1688ce"),
+    "at-p2": teamPhoto("1578432133819-d2ef4bb97cf5"),
+    "at-p3": teamPhoto("1667053508464-eb11b394df83"),
+    "at-p4": teamPhoto("1512361436605-a484bdb34b5f"),
+  };
 
   const data: SiteData = {
     business: demoBusiness("take-one", "Take One Hair Studio", content),
@@ -2191,7 +2218,7 @@ function takeOneDemo(): SiteData {
       ...item,
       id: rekey(item.id),
       bio: bios[item.id] ?? item.bio,
-      photoUrl: "",
+      photoUrl: portraits[item.id] ?? "",
       serviceIds: item.serviceIds.map(rekey),
     })),
     hours: base.hours,
@@ -2209,15 +2236,14 @@ function takeOneDemo(): SiteData {
 /**
  * Soft Kiln demo: "Soft Kiln Nail Studio", a fictional nail studio in
  * Asheville, North Carolina. Its services, times, prices, opening hours, team
- * names and policies are the Sundown Club demo's (the shared nail studio
- * sample data), re-keyed. Only wording that belongs to that swim club is
- * plainer here, and builder gel is called structured gel. Contact details are
- * fictional (sample street, 555 number, .example email). Facts only restate
- * the demo's own data; reviews are invented placeholders the template labels
- * as samples. The team has no photos on purpose: the template shows stamped
- * initials, so no stock face stands in for a real nail tech. Photos are
- * free-licence Unsplash images (Unsplash License; Unsplash+ excluded) served
- * from Unsplash's CDN, none shared with another demo.
+ * names and policies are the Sundown Club demo's (the shared nail studio sample
+ * data), re-keyed. Only wording that belongs to that swim club is plainer here,
+ * and builder gel is called structured gel. Contact details are fictional
+ * (sample street, 555 number, .example email). Facts only restate the demo's
+ * own data; reviews are invented placeholders the template labels as samples.
+ * Team portraits are sample photos, labelled as such. Photos are free-licence
+ * Unsplash images (Unsplash License; Unsplash+ excluded) served from Unsplash's
+ * CDN, none shared with another demo.
  */
 function softKilnDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -2350,13 +2376,18 @@ function softKilnDemo(): SiteData {
     "sc-p2": "Unhurried classics, for hands and feet. Known for the longest massages in the studio.",
     "sc-p3": "Builds gel that lasts and shapes it to suit your hands. Ask about soft square.",
   };
+  const portraits: Record<string, string> = {
+    "sc-p1": teamPhoto("1758600434473-b8694347de49"),
+    "sc-p2": teamPhoto("1784651989032-b55410f21e52"),
+    "sc-p3": teamPhoto("1589525231707-f2de2428f59c"),
+  };
 
   const data: SiteData = {
     ...source,
     business: demoBusiness("soft-kiln", "Soft Kiln Nail Studio", content),
     categories: source.categories.map((item) => ({ ...item, id: rekey(item.id), name: item.id === "sc-gel" ? "Structured gel" : item.id === "sc-extra" ? "Extras" : item.name })),
     services: source.services.map((item) => ({ ...item, imageUrl: "", ...wording[item.id], id: rekey(item.id), categoryId: item.categoryId ? rekey(item.categoryId) : null })),
-    staff: source.staff.map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id] ?? item.bio, serviceIds: item.serviceIds.map(rekey) })),
+    staff: source.staff.map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id] ?? item.bio, photoUrl: portraits[item.id] ?? "", serviceIds: item.serviceIds.map(rekey) })),
   };
   data.business.email = "hello@softkiln.example";
   data.business.phone = "(828) 555-0142";
@@ -2369,14 +2400,13 @@ function softKilnDemo(): SiteData {
 
 /**
  * Fresh Pair demo: "Fresh Pair Nail Studio", a fictional nail studio in Los
- * Angeles, California. The menu, prices, times, team names and hours come
- * from the Sundown Club demo (our one nail menu), with its resort names
- * swapped for plain ones, so no new prices are made up here. The address is
- * not a real street, the phone is a 555 number and the email is .example;
- * facts and reviews are placeholders the template labels as samples. The
- * team has no photos on purpose, so no stock face stands in for a nail tech.
- * Photos are free-license Unsplash images (Unsplash+ excluded), none shared
- * with another demo.
+ * Angeles, California. The menu, prices, times, team names and hours come from
+ * the Sundown Club demo (our one nail menu), with its resort names swapped for
+ * plain ones, so no new prices are made up here. The address is not a real
+ * street, the phone is a 555 number and the email is .example; facts and
+ * reviews are placeholders the template labels as samples. Team portraits are
+ * sample photos, labelled as such. Photos are free-license Unsplash images
+ * (Unsplash+ excluded), none shared with another demo.
  */
 function freshPairDemo(): SiteData {
   const base = sundownClubDemo();
@@ -2486,6 +2516,11 @@ function freshPairDemo(): SiteData {
     "sc-p2": "Clean shapes, careful cuticle work and a finish that sits perfectly flat. Start here for the classics.",
     "sc-p3": "Builds extensions to suit your hands, not just the photo. Ask about soft squares.",
   };
+  const portraits: Record<string, string> = {
+    "sc-p1": teamPhoto("1642836421686-d0365124b4cc"),
+    "sc-p2": teamPhoto("1757649734013-705dd6456c02"),
+    "sc-p3": teamPhoto("1534751516642-a1af1ef26a56"),
+  };
 
   const data: SiteData = {
     business: demoBusiness("fresh-pair", "Fresh Pair Nail Studio", content),
@@ -2497,7 +2532,7 @@ function freshPairDemo(): SiteData {
       categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
       imageUrl: servicePhotos[item.id] ?? "",
     })),
-    staff: base.staff.map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id] ?? item.bio, serviceIds: item.serviceIds.map(rekey) })),
+    staff: base.staff.map((item) => ({ ...item, id: rekey(item.id), bio: bios[item.id] ?? item.bio, photoUrl: portraits[item.id] ?? "", serviceIds: item.serviceIds.map(rekey) })),
     hours: base.hours,
     products: [],
   };
@@ -2512,15 +2547,14 @@ function freshPairDemo(): SiteData {
 
 /**
  * Petal Press demo: "Petal Press Nail Studio", a fictional nail studio in
- * Philadelphia. Services, prices, times, hours, team names and policies are
- * the Sundown Club demo's (the shared nail studio sample data), re-keyed;
- * only its resort wording is swapped for plain names. Everything else is
- * sample content: contact details are fictional (555 number, .example email),
- * and the facts and reviews are invented placeholders that the template labels
- * as samples wherever they show. The team has no photos on purpose, so no
- * stock face stands in for a nail artist. Photos are free-license Unsplash
- * images (Unsplash License; Unsplash+ excluded) served from Unsplash's CDN,
- * none shared with another demo.
+ * Philadelphia. Services, prices, times, hours, team names and policies are the
+ * Sundown Club demo's (the shared nail studio sample data), re-keyed; only its
+ * resort wording is swapped for plain names. Everything else is sample content:
+ * contact details are fictional (555 number, .example email), and the facts and
+ * reviews are invented placeholders that the template labels as samples
+ * wherever they show. Team portraits are sample photos, labelled as such.
+ * Photos are free-license Unsplash images (Unsplash License; Unsplash+
+ * excluded) served from Unsplash's CDN, none shared with another demo.
  */
 function petalPressDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -2649,6 +2683,11 @@ function petalPressDemo(): SiteData {
     "sc-p2": { role: "Pedicures and classics", bio: "Neat edges, even color and the longest foot massage in the studio." },
     "sc-p3": { role: "Gel and extensions", bio: "Builds gel sets that last and shapes them to suit your hands. Ask about soft square." },
   };
+  const portraits: Record<string, string> = {
+    "sc-p1": teamPhoto("1623717217554-72ca676de535"),
+    "sc-p2": teamPhoto("1607569708758-0270aa4651bd"),
+    "sc-p3": teamPhoto("1589553009868-c7b2bb474531"),
+  };
 
   const data: SiteData = {
     business: demoBusiness("petal-press", "Petal Press Nail Studio", content),
@@ -2660,7 +2699,7 @@ function petalPressDemo(): SiteData {
       categoryId: item.categoryId ? rekey(item.categoryId) : item.categoryId,
       imageUrl: servicePhotos[item.id] ?? "",
     })),
-    staff: base.staff.map((item) => ({ ...item, ...people[item.id], id: rekey(item.id), serviceIds: item.serviceIds.map(rekey) })),
+    staff: base.staff.map((item) => ({ ...item, ...people[item.id], photoUrl: portraits[item.id] ?? "", id: rekey(item.id), serviceIds: item.serviceIds.map(rekey) })),
     hours: base.hours,
     products: [],
   };
@@ -2674,18 +2713,17 @@ function petalPressDemo(): SiteData {
 }
 
 /**
- * Platform Eight demo: "Platform Eight Nail Studio", a fictional nail studio
- * in Queens, New York.
+ * Platform Eight demo: "Platform Eight Nail Studio", a fictional nail studio in
+ * Queens, New York.
  *
- * Services, prices, durations, hours, team names and policies are the
- * Sundown Club demo's (the shared nail studio sample data), with its
- * swim-club service names made plain. Contact details are fictional (an
- * "Example Avenue" address, a 555 number, a .example email). Facts only
- * restate the demo's own data; reviews are invented placeholders the template
- * labels as samples. The team has no photos on purpose, so no stock face
- * stands in for a real nail tech. Photos are free-license Unsplash images
- * (Unsplash License; Unsplash+ excluded) served from Unsplash's CDN, none
- * shared with another demo.
+ * Services, prices, durations, hours, team names and policies are the Sundown
+ * Club demo's (the shared nail studio sample data), with its swim-club service
+ * names made plain. Contact details are fictional (an "Example Avenue" address,
+ * a 555 number, a .example email). Facts only restate the demo's own data;
+ * reviews are invented placeholders the template labels as samples. Team
+ * portraits are sample photos, labelled as such. Photos are free-license
+ * Unsplash images (Unsplash License; Unsplash+ excluded) served from Unsplash's
+ * CDN, none shared with another demo.
  */
 function platformEightDemo(): SiteData {
   const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop`;
@@ -2792,6 +2830,11 @@ function platformEightDemo(): SiteData {
     "sc-p2": "Keeps the pedicure chairs running on time, and never rushes the massage.",
     "sc-p3": "Builds gel sets that last and shapes them to suit your hands.",
   };
+  const portraits: Record<string, string> = {
+    "sc-p1": teamPhoto("1595085610896-fb31cfd5d4b7"),
+    "sc-p2": teamPhoto("1611695434369-a8f5d76ceb7b"),
+    "sc-p3": teamPhoto("1521227889351-bf6f5b2e4e37"),
+  };
 
   const data: SiteData = {
     business: demoBusiness("platform-eight", "Platform Eight Nail Studio", content),
@@ -2808,7 +2851,7 @@ function platformEightDemo(): SiteData {
       id: rekey(item.id),
       role: roles[item.id] ?? item.role,
       bio: bios[item.id] ?? item.bio,
-      photoUrl: "",
+      photoUrl: portraits[item.id] ?? "",
       serviceIds: item.serviceIds.map(rekey),
     })),
     hours: base.hours,

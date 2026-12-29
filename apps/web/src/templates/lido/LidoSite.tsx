@@ -311,7 +311,7 @@ export function LidoSite({ data, demo = false }: { data: SiteData; demo?: boolea
 
         {showGallery ? <Gallery heading={text("gallery", "heading", "Our work")} items={work} instagram={text("contact", "instagram")} /> : null}
 
-        {showTeam ? <Team heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} bookHref={book} /> : null}
+        {showTeam ? <Team heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} sample={demo} bookHref={book} /> : null}
 
         {showReviews ? <Words heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={sample("reviews")} /> : null}
 

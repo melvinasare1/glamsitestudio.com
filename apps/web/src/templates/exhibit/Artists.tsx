@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Photo, TextLink, container, h2, mono } from "./parts";
+import { Photo, SampleNote, TextLink, container, h2, mono } from "./parts";
 import styles from "./exhibit.module.css";
 import { capPhoneDensity } from "../media";
 
@@ -24,11 +24,13 @@ export function Artists({
   intro,
   people,
   bookHref,
+  sample,
 }: {
   heading: string;
   intro: string;
   people: Artist[];
   bookHref: string;
+  sample: boolean;
 }) {
   const [active, setActive] = useState(0);
   const withPhotos = people.some((person) => person.photo);
@@ -41,6 +43,7 @@ export function Artists({
           {heading}
         </h2>
         {intro ? <p className="max-w-[40ch] text-[1.0625rem] leading-relaxed opacity-80 md:col-span-5">{intro}</p> : null}
+        <SampleNote demo={sample} className="md:col-span-12">Sample team and photos, shown for this demo.</SampleNote>
       </div>
 
       <div className={`${container} mt-12 grid gap-x-6 md:mt-16 lg:grid-cols-12`}>

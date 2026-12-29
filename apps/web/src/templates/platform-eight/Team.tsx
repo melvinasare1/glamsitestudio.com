@@ -1,10 +1,10 @@
-import { Marker, Photo, container, h2, quiet, type Line } from "./parts";
+import { Marker, Photo, SampleNote, container, h2, quiet, type Line } from "./parts";
 import styles from "./platform.module.css";
 
 export type Person = { id: string; name: string; role: string; bio: string; photo: string; lines: Line[] };
 
 /** The team, each with the lines they work, using the same markers as the prices. */
-export function Team({ heading, intro, people }: { heading: string; intro: string; people: Person[] }) {
+export function Team({ heading, intro, people, sample }: { heading: string; intro: string; people: Person[]; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className="bg-[var(--p8-enamel)] py-16 md:py-24">
       <div className={container}>
@@ -14,6 +14,7 @@ export function Team({ heading, intro, people }: { heading: string; intro: strin
           </h2>
           {intro ? <p className="max-w-[32rem] text-[1.125rem] leading-[1.55] lg:col-span-5">{intro}</p> : null}
         </div>
+        <SampleNote demo={sample} className="mt-4">Sample team and photos, shown for this demo.</SampleNote>
         <ul className="mt-10 border-t-4 border-[var(--p8-ink)] md:mt-14">
           {people.map((person) => (
             <li key={person.id} className={styles.person}>

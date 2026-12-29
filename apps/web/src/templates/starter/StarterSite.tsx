@@ -131,6 +131,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
           {sectionText(content, "team", "intro") ? (
             <p className="mt-4 max-w-2xl opacity-80">{sectionText(content, "team", "intro")}</p>
           ) : null}
+          {demo ? <p className="mt-4 text-sm opacity-70">Sample team and photos, shown for this demo.</p> : null}
           <ul className="mt-10 grid gap-8 sm:grid-cols-2 md:grid-cols-3">
             {staff.map((person) => (
               <li key={person.id}>

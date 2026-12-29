@@ -201,7 +201,7 @@ export function FreshPairSite({ data, demo = false }: { data: SiteData; demo?: b
           <Services heading={text("services", "heading", "Services & prices")} intro={text("services", "intro")} groups={groups} bookLabel={ctaLabel} askHref={askHref} />
         ) : null}
         {showAbout ? <Story heading={text("about", "heading", "About the studio")} body={aboutBody} image={text("about", "image")} facts={facts} sample={sample("about")} /> : null}
-        {showTeam ? <Team heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} /> : null}
+        {showTeam ? <Team heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} sample={demo} /> : null}
         {showReviews ? <Reviews heading={text("reviews", "heading", "Kind words")} reviews={reviews} sample={sample("reviews")} /> : null}
         {showFaqs ? <Questions heading={text("faqs", "heading", "Good to know")} items={faqs} askHref={askHref} /> : null}
         {showVisit ? (
