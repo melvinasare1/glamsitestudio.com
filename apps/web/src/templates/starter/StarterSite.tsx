@@ -142,7 +142,7 @@ export function StarterSite({ data, demo = false }: { data: SiteData; demo?: boo
                       alt={person.name}
                       fill
                       sizes={capPhoneDensity("(min-width: 768px) 33vw, 50vw")}
-                      className="object-cover"
+                      className="object-cover object-[50%_20%]"
                     />
                   </div>
                 ) : (
