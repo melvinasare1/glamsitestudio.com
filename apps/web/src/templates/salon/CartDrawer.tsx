@@ -14,6 +14,7 @@ export function CartDrawer({
   cart,
   currency,
   checkoutHref,
+  demo = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -21,6 +22,8 @@ export function CartDrawer({
   currency: string;
   /** The site's checkout page: sitePath(slug, "/shop/checkout"). */
   checkoutHref: string;
+  /** A template preview: the basket works, but there is no business to pay. */
+  demo?: boolean;
 }) {
   if (!open) return null;
 
@@ -76,7 +79,20 @@ export function CartDrawer({
             <span>Subtotal</span>
             <span>{formatMoney(cart.subtotalCents, currency)}</span>
           </div>
-          {cart.items.length > 0 ? (
+          {demo ? (
+            <>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--sl-muted)]">
+                This is a demo, so checkout is switched off. On your live site, clients pay here and the money goes straight to your Stripe account.
+              </p>
+              <button
+                type="button"
+                disabled
+                className="mt-4 min-h-12 w-full rounded-full bg-[var(--sl-dark)] px-5 py-3 font-semibold text-[var(--sl-dark-ink)] disabled:opacity-50"
+              >
+                Checkout
+              </button>
+            </>
+          ) : cart.items.length > 0 ? (
             <a
               href={checkoutHref}
               className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--sl-dark)] px-5 py-3 font-semibold text-[var(--sl-dark-ink)]"
