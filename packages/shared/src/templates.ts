@@ -58,7 +58,7 @@ export const TEMPLATES: TemplateDefinition[] = [
       "Online booking built in",
     ],
     // Single page: contact, hours and map share one block near the end.
-    sections: ["hero", "about", "services", "team", "gallery", "reviews", "faqs", "contact", "visit", "booking"],
+    sections: ["hero", "gallery", "about", "services", "team", "reviews", "faqs", "contact", "visit", "booking"],
     businessTypes: ["salon"],
     tier: "single-page",
     priceCents: 0,
