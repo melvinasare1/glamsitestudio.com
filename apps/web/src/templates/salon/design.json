@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System: Salon",
+  "scope": "src/templates/salon only; not the whole web app.",
+  "northStar": "The House Plan: the floor plan of a neighbourhood beauty house, with adjoining rooms, thin ink walls and one terracotta front door.",
+  "colors": {
+    "ink": "#17140f",
+    "terracotta": "#c1502e",
+    "ivory": "#faf6ef"
+  },
+  "colorSources": {
+    "ink": "owner primary colour; text falls back to the default under 7:1 on ivory",
+    "terracotta": "owner accent colour; falls back to the primary, then ink, when it can't be told from ivory",
+    "ivory": "fixed"
+  },
+  "opacities": {
+    "mutedText": "ink 74% on ivory; 82% in dark rooms",
+    "rule": "ink 20% on ivory; 32% in dark rooms",
+    "imageGround": "ink 6% on ivory"
+  },
+  "typography": {
+    "h1": {
+      "fontFamily": "var(--sl-heading)",
+      "fontSize": "clamp(3rem, 1.6rem + 4.6vw, 6rem); clamp(2.25rem, 1.6rem + 2.4vw, 3.75rem) past 44 characters; capped by longest word",
+      "lineHeight": 0.98,
+      "letterSpacing": "-0.03em"
+    },
+    "h2": {
+      "fontFamily": "var(--sl-heading)",
+      "fontSize": "clamp(2.25rem, 1.7rem + 2vw, 3.5rem)",
+      "lineHeight": 1.08,
+      "letterSpacing": "-0.022em"
+    },
+    "body": {
+      "fontFamily": "var(--sl-font-sans)",
+      "fontSize": "1rem to 1.25rem"
+    }
+  },
+  "shape": {
+    "rooms": "square, 1px ink walls, no shadow",
+    "handles": "fully round, at least 44px tall"
+  },
+  "layout": {
+    "hero": "5:5:2 from lg; photo and door share a row on phones",
+    "spine": "1:2 from lg",
+    "maxWidth": "1760px"
+  },
+  "interaction": {
+    "door": "ajar at 24deg, swings open once on load, 40deg on hover",
+    "prices": "category filter; category links clear it; Book per service",
+    "dialogs": "native dialog for basket and 3D try-on",
+    "menu": "disclosure under the header",
+    "faqs": "native details",
+    "hours": "today is marked",
+    "reducedMotion": "door rests ajar; all animation and transitions off"
+  },
+  "sections": ["header", "hero", "about", "services", "shop", "team", "gallery", "reviews", "faqs", "visit", "contact", "booking", "footer"]
+}

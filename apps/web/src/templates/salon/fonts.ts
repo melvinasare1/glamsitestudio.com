@@ -5,7 +5,8 @@ import localFont from "next/font/local";
  * brand-font choice), distinct from Luxe and Heavenly Massage (both Playfair
  * Display). Fraunces covers the "elegant" choice with its own distinct serif
  * so owners who pick it get genuinely different headings, not a relabelled
- * version of the default. Inter for body copy throughout.
+ * version of the default. Instrument Sans for body copy throughout: plainer than
+ * the headings, but with the same slightly squared shapes.
  *
  * Self-hosted (see src/fonts/README.md): Vercel builds can't reliably
  * download fonts from Google Fonts.
@@ -34,12 +35,12 @@ export const salonSerif = localFont({
 });
 
 export const salonSans = localFont({
-  src: "../../fonts/inter-latin-400-600.woff2",
+  src: "../../fonts/instrument-sans-latin-400-700.woff2",
   variable: "--sl-font-sans",
-  weight: "400 600",
+  weight: "400 700",
   style: "normal",
   display: "swap",
   // Every site bundles every template, so preloading would fetch all their fonts. Unpreloaded, a page downloads only the fonts it uses.
   preload: false,
-  fallback: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+  fallback: ["Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"],
 });

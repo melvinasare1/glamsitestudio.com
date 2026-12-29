@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import styles from "./salon.module.css";
 
 /**
- * A row of cards that scrolls sideways (swipe on phones, arrows on larger
- * screens). Arrows only appear when there is more to see.
+ * A row of rooms that scrolls sideways: swipe on phones, arrows on larger
+ * screens. The arrows only appear when there is more to see.
  */
-export function Rail({ label, children }: { label: string; children: React.ReactNode }) {
+export function Rail({ label, header, children }: { label: string; header: React.ReactNode; children: React.ReactNode }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -38,29 +39,31 @@ export function Rail({ label, children }: { label: string; children: React.React
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.scrollBy({ left: direction * list.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
   };
-
-  const arrow =
-    "absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--sl-line)] bg-[var(--sl-cream)] text-[var(--sl-ink)] shadow-sm transition hover:-translate-y-[calc(50%+2px)] hover:bg-white md:flex";
+  const scrolls = canPrev || canNext;
 
   return (
-    <div className="relative">
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-6 px-5 py-12 md:px-8 lg:px-10 lg:py-14">
+        <div>{header}</div>
+        {scrolls ? (
+          <div className="hidden gap-2 md:flex">
+            <button type="button" onClick={() => scroll(-1)} disabled={!canPrev} aria-label="Previous reviews" className={`${styles.btn} !px-3`}>
+              <ArrowLeft className="size-5" aria-hidden />
+            </button>
+            <button type="button" onClick={() => scroll(1)} disabled={!canNext} aria-label="More reviews" className={`${styles.btn} !px-3`}>
+              <ArrowRight className="size-5" aria-hidden />
+            </button>
+          </div>
+        ) : null}
+      </div>
       <ul
         ref={listRef}
         aria-label={label}
-        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        tabIndex={scrolls ? 0 : undefined}
+        className={`${styles.strip} flex snap-x snap-mandatory overflow-x-auto border-t border-[var(--sl-band-line)] -outline-offset-4`}
       >
         {children}
       </ul>
-      {canPrev ? (
-        <button type="button" onClick={() => scroll(-1)} aria-label="Previous" className={`${arrow} -left-5`}>
-          <ChevronLeft className="size-5" aria-hidden />
-        </button>
-      ) : null}
-      {canNext ? (
-        <button type="button" onClick={() => scroll(1)} aria-label="Next" className={`${arrow} -right-5`}>
-          <ChevronRight className="size-5" aria-hidden />
-        </button>
-      ) : null}
-    </div>
+    </>
   );
 }
