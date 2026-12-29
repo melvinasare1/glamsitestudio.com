@@ -1,56 +1,28 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- storage URLs at unknown sizes */
-import { useState } from "react";
 import { X } from "lucide-react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { useCart } from "@/lib/cart";
 import { imageSources } from "../media";
 import { Modal } from "./Modal";
 
-/** The basket and checkout. Hair Studio uses this too, so it only reads the --sl-* colours both set. */
+/** The basket, leading to the shared checkout page. Hair Studio uses this too, so it only reads the --sl-* colours both set. */
 export function CartDrawer({
   open,
   onOpenChange,
   cart,
   currency,
-  businessSlug,
+  checkoutHref,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   cart: ReturnType<typeof useCart>;
   currency: string;
-  businessSlug: string;
+  /** The site's checkout page: sitePath(slug, "/shop/checkout"). */
+  checkoutHref: string;
 }) {
-  const [checkingOut, setCheckingOut] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   if (!open) return null;
-
-  async function checkout() {
-    setError(null);
-    setCheckingOut(true);
-    try {
-      const response = await fetch("/api/shop/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          slug: businessSlug,
-          items: cart.items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok || !data.url) {
-        setError(data.error ?? "Couldn't start checkout. Please try again.");
-        return;
-      }
-      window.location.href = data.url;
-    } catch {
-      setError("Couldn't start checkout. Please try again.");
-    } finally {
-      setCheckingOut(false);
-    }
-  }
 
   return (
     <Modal labelledBy="sl-basket-title" onClose={() => onOpenChange(false)}>
@@ -104,15 +76,14 @@ export function CartDrawer({
             <span>Subtotal</span>
             <span>{formatMoney(cart.subtotalCents, currency)}</span>
           </div>
-          {error ? <p role="alert" className="mt-2 text-sm font-medium text-[var(--sl-ink)]">{error}</p> : null}
-          <button
-            type="button"
-            disabled={cart.items.length === 0 || checkingOut}
-            onClick={checkout}
-            className="mt-4 w-full rounded-full bg-[var(--sl-dark)] min-h-12 px-5 py-3 font-semibold text-[var(--sl-dark-ink)] disabled:opacity-50"
-          >
-            {checkingOut ? "Starting checkout…" : "Checkout"}
-          </button>
+          {cart.items.length > 0 ? (
+            <a
+              href={checkoutHref}
+              className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--sl-dark)] px-5 py-3 font-semibold text-[var(--sl-dark-ink)]"
+            >
+              Checkout
+            </a>
+          ) : null}
         </div>
       </div>
     </Modal>

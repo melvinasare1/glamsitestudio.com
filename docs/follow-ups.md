@@ -481,11 +481,17 @@ See `docs/booking-reliability-audit.md`.
 
 ## Hidden until finished (December 2026)
 
-- **Products and Orders are hidden in the dashboard.** The sidebar links are
-  gone and both pages return 404 while `STORE_ENABLED` in
-  `apps/dashboard/src/lib/store.ts` is false. The code and tables are
-  untouched. AI credits (shown beside Products) is hidden with them. Trigger:
-  the store is finished; set the flag to true.
+- ~~**Products and Orders are hidden in the dashboard.**~~ Done with the shared
+  product checkout: both pages (and AI credits, shown beside Products on Hair
+  Studio) appear for templates with a shop section, and return 404 on others.
+- **Owners aren't emailed about a new product order.** They see it in Orders
+  and in Stripe. Trigger: the first shop taking real orders.
+- **An owner can cancel a pending order whose payment page is still open.** If
+  the client then pays, the order stays cancelled and the webhook only logs
+  it, so the owner has to refund in Stripe. Fix by expiring the Checkout
+  session in `setOrderStatus`. Trigger: the first shop taking real orders.
+- **Products can be ordered to any country**, for the same delivery fee.
+  Trigger: an owner who only delivers locally, or needs a fee per country.
 - **Hair Studio is out of the dashboard template list.** It is no longer in
   `DASHBOARD_TEMPLATE_IDS`, so it can't be picked or bought; a site already on
   it keeps working and its /demo page still loads. Trigger: the template is

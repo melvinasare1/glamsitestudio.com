@@ -121,7 +121,8 @@ removed with MoMo billing in stage 2.
   `application_fee_amount` (`salonPaymentIntentData()`), computed by
   `platformFeeCents()` in `packages/shared/src/billing.ts` from
   `PLATFORM_FEE_BPS` (default 100 = 1%) — change the rate by updating the
-  env var, no redeploy needed. Refunds give the fee back
+  env var, no redeploy needed. On a shop order it is taken on the total,
+  delivery included. Refunds give the fee back
   (`refundSalonPayment`). Changed from destination charges on 7 Dec 2026.
 - Connect webhook setup: salon payment events (`checkout.session.completed`
   for bookings and shop orders, `charge.dispute.created`) and Express
@@ -163,7 +164,9 @@ removed with MoMo billing in stage 2.
   an Account endpoint (`checkout.session.completed`,
   `customer.subscription.updated`/`.deleted`) and a Connect endpoint
   (`checkout.session.completed`, `charge.dispute.created`, `account.updated`,
-  `payout.failed`). Signing secrets are in the `glamsitestudio.com` Vercel
+  `payout.failed`). The Connect one should also send
+  `checkout.session.async_payment_succeeded` (not added yet): without it, a
+  shop order paid by a slow method such as bank debit stays pending. Signing secrets are in the `glamsitestudio.com` Vercel
   project's production env (`STRIPE_WEBHOOK_SECRET`,
   `STRIPE_CONNECT_WEBHOOK_SECRET`) — env vars only take effect on a
   project's *next* deployment, not retroactively on one already running.

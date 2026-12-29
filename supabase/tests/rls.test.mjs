@@ -585,5 +585,44 @@ check("an unknown business status is rejected", Boolean(badStatus));
   check("the currency confirmation rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
 }
 
+{
+  // Product orders: delivery details stay with their own salon, and one checkout has one open order.
+  const bizA = "10000000-0000-0000-0000-00000000000a";
+  const bizB = "10000000-0000-0000-0000-00000000000b";
+  const key = "70000000-0000-0000-0000-000000000001";
+  const order = (biz, status = "pending") => `insert into public.orders
+    (business_id, status, subtotal_cents, total_cents, checkout_key, client_phone, delivery_line1, delivery_city, delivery_postcode, delivery_country)
+    values ('${biz}', '${status}', 4999, 4999, '${key}', '020 7946 0000', '1 Test Road', 'London', 'N1 1AA', 'GB')`;
+  await db.query(order(bizA));
+  check("one checkout can't have two open orders", Boolean(await rejects(() => db.query(order(bizA)))));
+  check("another salon's checkout is unaffected", !(await rejects(() => db.query(order(bizB)))));
+  await db.query(`update public.orders set status = 'cancelled' where business_id = '${bizA}' and checkout_key = '${key}'`);
+  check("a checkout can start again once its open order is cancelled", !(await rejects(() => db.query(order(bizA)))));
+  check("an order from before checkout details is still valid", !(await rejects(() =>
+    db.query(`insert into public.orders (business_id, subtotal_cents, total_cents) values ('${bizA}', 100, 100), ('${bizA}', 100, 100)`))));
+  check("a product's delivery fee starts free and can't be negative", (await db.query(
+    "select bool_and(delivery_fee_cents = 0) as ok from public.products")).rows[0].ok && Boolean(await rejects(() =>
+    db.query("update public.products set delivery_fee_cents = -1"))));
+  check("a delivery country must be a two-letter code", Boolean(await rejects(() =>
+    db.query(`insert into public.orders (business_id, subtotal_cents, total_cents, delivery_country) values ('${bizA}', 1, 1, 'England')`))));
+
+  await as("authenticated", A, async () => {
+    const rows = await db.query("select business_id, delivery_line1 from public.orders");
+    check("owner A reads delivery details of own orders only", rows.rows.length === 4 && rows.rows.every((r) => r.business_id === bizA));
+    check("owner A cannot create orders", Boolean(await rejects(() => db.query(order(bizA, "paid")))));
+  });
+  await as("anon", null, async () => {
+    check("anon cannot read orders", Boolean(await rejects(() => db.query("select delivery_line1 from public.orders"))));
+  });
+
+  const down = readFileSync(new URL("../rollbacks/20261229120000_order_delivery_details.down.sql", import.meta.url), "utf8");
+  const up = readFileSync(new URL("20261229120000_order_delivery_details.sql", migrationsDir), "utf8");
+  await db.exec("begin");
+  const downFailed = await rejects(() => db.exec(down));
+  const upFailed = await rejects(() => db.exec(up));
+  await db.exec("rollback");
+  check("the order delivery details rollback runs and the migration reapplies after it", !downFailed && !upFailed, downFailed ?? upFailed ?? "");
+}
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

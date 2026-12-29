@@ -1,3 +1,21 @@
+## Not applied yet · `20261229120000_order_delivery_details`
+
+**What:** additive, for the shared product checkout. `products` gains
+`delivery_fee_cents` (one fee per product, 0 = free). `orders` gains
+`delivery_cents`, `client_phone`, the delivery address
+(`delivery_line1` … `delivery_country`) and `checkout_key`, with a partial
+unique index so one checkout can't have two open orders. Existing rows keep
+working through defaults; existing grants and RLS cover the new columns.
+
+**File:** `supabase/migrations/20261229120000_order_delivery_details.sql`
+(sha256 `e21f7ac8…632d35`).
+**Undo:** `supabase/rollbacks/20261229120000_order_delivery_details.down.sql`.
+Revert the application code first. It deletes every order's delivery address
+and every product's delivery fee.
+
+**Order matters:** apply to staging, then production, *before* the code that
+uses it is deployed there. Without it, checkout and saving a product fail.
+
 ## Staging and production · `20261223231500_fresh_pair_template`
 
 **What:** adds the `fresh-pair` row to `public.templates` (position 14),
