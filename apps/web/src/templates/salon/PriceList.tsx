@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { h2, muted } from "./parts";
 import styles from "./salon.module.css";
 
@@ -35,15 +36,25 @@ export function PriceList({ heading, intro, groups }: { heading: string; intro: 
   const tabs = [{ id: "all", name: "All" }, ...groups.map(({ id, name }) => ({ id, name }))];
 
   useEffect(() => {
-    // A link to a category that the filter is hiding: show everything, then go there.
-    const onHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+    // Show every category before scrolling to the one that was asked for, in case the filter hides it.
+    const reveal = (hash: string) => {
+      const id = decodeURIComponent(hash.slice(1));
       if (!groups.some((group) => groupAnchor(group.id) === id)) return;
-      setActive("all");
-      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+      flushSync(() => setActive("all"));
+      document.getElementById(id)?.scrollIntoView();
+    };
+    const onHash = () => reveal(window.location.hash);
+    // Following the same link twice doesn't change the hash, so the click has to be caught too.
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+      if (link) reveal(link.getAttribute("href") ?? "");
     };
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      document.removeEventListener("click", onClick);
+    };
   }, [groups]);
 
   const choose = (id: string) => {
