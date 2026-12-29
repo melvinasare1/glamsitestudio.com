@@ -2,10 +2,13 @@
 
 /* eslint-disable @next/next/no-img-element -- storage URLs at unknown sizes */
 import { useState } from "react";
+import { X } from "lucide-react";
 import { formatMoney } from "@glamsite/shared/format";
 import type { useCart } from "@/lib/cart";
 import { imageSources } from "../media";
+import { Modal } from "./Modal";
 
+/** The basket and checkout. Hair Studio uses this too, so it only reads the --sl-* colours both set. */
 export function CartDrawer({
   open,
   onOpenChange,
@@ -50,43 +53,43 @@ export function CartDrawer({
   }
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={() => onOpenChange(false)}>
-      <div className="flex h-full w-full max-w-sm flex-col bg-white p-5" onClick={(event) => event.stopPropagation()}>
+    <Modal kind="drawer" labelledBy="sl-basket-title" onClose={() => onOpenChange(false)}>
+      <div className="flex h-full flex-col p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-[family-name:var(--sl-heading)] text-lg font-semibold text-[var(--sl-ink)]">Your basket</h3>
-          <button type="button" onClick={() => onOpenChange(false)} aria-label="Close" className="text-[var(--sl-muted)] hover:text-[var(--sl-ink)]">
-            ✕
+          <h3 id="sl-basket-title" className="font-[family-name:var(--sl-heading)] text-2xl font-semibold text-[var(--sl-ink)]">Your basket</h3>
+          <button type="button" onClick={() => onOpenChange(false)} aria-label="Close basket" className="-mr-2 flex size-11 items-center justify-center">
+            <X className="size-6" aria-hidden />
           </button>
         </div>
 
         {cart.items.length === 0 ? (
-          <p className="text-sm text-[var(--sl-muted)]">Your basket is empty.</p>
+          <p className="flex-1 text-[var(--sl-muted)]">Your basket is empty.</p>
         ) : (
           <ul className="flex-1 space-y-4 overflow-y-auto">
             {cart.items.map((item) => (
               <li key={item.productId} className="flex items-center gap-3">
-                <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-[var(--sl-accent-soft)]">
-                  {item.thumbnailUrl ? <img {...imageSources(item.thumbnailUrl, 56)} alt="" decoding="async" className="h-full w-full object-cover" /> : null}
+                <div className="size-14 shrink-0 overflow-hidden bg-[var(--sl-accent-soft)]">
+                  {item.thumbnailUrl ? <img {...imageSources(item.thumbnailUrl, 56)} alt="" decoding="async" className="h-full w-full object-cover object-top" /> : null}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[var(--sl-ink)]">{item.name}</p>
+                  <p className="line-clamp-2 font-medium leading-snug text-[var(--sl-ink)]">{item.name}</p>
                   <p className="text-sm text-[var(--sl-muted)]">{formatMoney(item.priceCents, currency)}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    aria-label="Decrease quantity"
+                    aria-label={`Remove one ${item.name}`}
                     onClick={() => cart.setQuantity(item.productId, item.quantity - 1)}
-                    className="flex size-7 items-center justify-center rounded-full border border-[var(--sl-line)] text-[var(--sl-ink)]"
+                    className="flex size-11 items-center justify-center rounded-full border border-[var(--sl-line)] text-[var(--sl-ink)]"
                   >
                     −
                   </button>
-                  <span className="w-4 text-center text-sm">{item.quantity}</span>
+                  <span className="w-6 text-center tabular-nums" aria-live="polite">{item.quantity}</span>
                   <button
                     type="button"
-                    aria-label="Increase quantity"
+                    aria-label={`Add one ${item.name}`}
                     onClick={() => cart.setQuantity(item.productId, item.quantity + 1)}
-                    className="flex size-7 items-center justify-center rounded-full border border-[var(--sl-line)] text-[var(--sl-ink)]"
+                    className="flex size-11 items-center justify-center rounded-full border border-[var(--sl-line)] text-[var(--sl-ink)]"
                   >
                     +
                   </button>
@@ -97,21 +100,21 @@ export function CartDrawer({
         )}
 
         <div className="mt-4 border-t border-[var(--sl-line)] pt-4">
-          <div className="flex items-center justify-between text-sm font-medium text-[var(--sl-ink)]">
+          <div className="flex items-center justify-between text-lg font-semibold text-[var(--sl-ink)]">
             <span>Subtotal</span>
             <span>{formatMoney(cart.subtotalCents, currency)}</span>
           </div>
-          {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
+          {error ? <p role="alert" className="mt-2 text-sm font-medium text-[var(--sl-ink)]">{error}</p> : null}
           <button
             type="button"
             disabled={cart.items.length === 0 || checkingOut}
             onClick={checkout}
-            className="mt-4 w-full rounded-full bg-[var(--sl-dark)] px-5 py-3 text-sm font-semibold text-[var(--sl-dark-ink)] disabled:opacity-50"
+            className="mt-4 w-full rounded-full bg-[var(--sl-dark)] min-h-12 px-5 py-3 font-semibold text-[var(--sl-dark-ink)] disabled:opacity-50"
           >
             {checkingOut ? "Starting checkout…" : "Checkout"}
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

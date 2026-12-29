@@ -1,0 +1,338 @@
+/* Salon: "The House Plan". See DESIGN.md. Walls are straight, handles are round. */
+
+.root {
+  --wall: 1px solid var(--sl-ink);
+  --rule: 1px solid var(--sl-line);
+  color: var(--sl-ink);
+  background: var(--sl-cream);
+}
+
+/* In-page links glide; the browser does it, so wheel and touch scrolling stay native. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+.root :is(a, button, summary, input, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- Rooms ---------- */
+
+.section {
+  border-bottom: var(--wall);
+  scroll-margin-top: var(--sl-header);
+}
+
+.band {
+  --wall: 1px solid var(--sl-band-line);
+  --rule: 1px solid var(--sl-band-line);
+  --sl-muted: var(--sl-band-muted);
+  --sl-line: var(--sl-band-line);
+  background: var(--sl-dark);
+  color: var(--sl-dark-ink);
+}
+
+/* The spine: one wall a third of the way across that every split section shares. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .split > * + * {
+    border-left: var(--wall);
+  }
+  .splitFlip {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* Rooms side by side under one wall. Each draws its own top and left wall; the overhang is clipped. */
+.rooms {
+  display: grid;
+  border-top: var(--wall);
+  overflow: hidden;
+}
+.rooms > * {
+  position: relative;
+  min-width: 0;
+  margin: -1px 0 0 -1px;
+  border-top: var(--wall);
+  border-left: var(--wall);
+}
+
+/* ---------- Type ---------- */
+
+.display {
+  font-family: var(--sl-heading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.title {
+  font-family: var(--sl-heading);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* A headline sized to its room, and never wider than its longest word allows. */
+.fit {
+  container-type: inline-size;
+}
+.fit > * {
+  font-size: min(var(--fit-max), calc(100cqw / (var(--fit-word) * 0.56)));
+}
+
+/* ---------- The front door ---------- */
+
+.doorway {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: inherit;
+  perspective: 1100px;
+  background: var(--sl-doorway);
+  overflow: hidden;
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--sl-door);
+  color: var(--sl-on-door);
+  transform-origin: 0 50%;
+  transform: rotateY(24deg);
+  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: ajar 900ms cubic-bezier(0.23, 1, 0.32, 1) 250ms backwards;
+}
+
+@keyframes ajar {
+  from {
+    transform: rotateY(0deg);
+  }
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: var(--sl-on-door);
+  color: var(--sl-door);
+}
+
+.root .doorway:focus-visible {
+  outline: 3px solid var(--sl-on-door);
+  outline-offset: -8px;
+}
+
+.doorway:active .leaf {
+  transform: rotateY(30deg);
+  transition-duration: 120ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .doorway:hover .leaf {
+    transform: rotateY(40deg);
+  }
+}
+
+/* ---------- Handles: everything you press is round ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn[data-tone="door"] {
+  border-color: var(--sl-door);
+  background: var(--sl-door);
+  color: var(--sl-on-door);
+}
+.btn[data-tone="solid"],
+.btn[aria-pressed="true"] {
+  border-color: var(--sl-ink);
+  background: var(--sl-ink);
+  color: var(--sl-cream);
+}
+.band .btn[aria-pressed="true"] {
+  border-color: var(--sl-dark-ink);
+  background: var(--sl-dark-ink);
+  color: var(--sl-dark);
+}
+.btn[disabled] {
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:not([data-tone]):not([aria-pressed="true"]):hover {
+    background: var(--sl-ink);
+    color: var(--sl-cream);
+  }
+  .band .btn:not([data-tone]):not([aria-pressed="true"]):hover {
+    background: var(--sl-dark-ink);
+    color: var(--sl-dark);
+  }
+  .btn[data-tone]:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 160ms ease-out;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+.quiet {
+  text-decoration-color: transparent;
+}
+
+/* ---------- Pieces ---------- */
+
+.strip {
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.plus {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+details[open] > summary .plus {
+  transform: rotate(45deg);
+}
+
+.map {
+  filter: grayscale(1);
+}
+
+/* The shared contact form, in this template's walls and handles. */
+.form label {
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.form form {
+  gap: 1.25rem;
+}
+.form :is(input, textarea) {
+  min-height: 3rem;
+  border-radius: 0;
+  border-color: color-mix(in srgb, var(--sl-ink) 55%, transparent);
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.form button {
+  min-height: 3rem;
+  padding-inline: 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.form p[role="status"] {
+  border-radius: 0;
+  font-size: 1rem;
+}
+
+/* ---------- Dialogs ---------- */
+
+.dialog {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--sl-ink);
+  background: var(--sl-cream, #fff);
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+html:has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(26rem, 100vw);
+  height: 100dvh;
+}
+.drawer[open] {
+  animation: slide 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: min(26rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .drawer[open] {
+    animation: none;
+  }
+  .leaf,
+  .btn,
+  .plus,
+  .link {
+    transition: none;
+  }
+  .doorway:hover .leaf,
+  .doorway:active .leaf {
+    transform: rotateY(24deg);
+  }
+  .btn:active {
+    transform: none;
+  }
+}

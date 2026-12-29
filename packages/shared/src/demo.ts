@@ -239,15 +239,20 @@ function salonDemo(): SiteData {
     hero: {
       tagline: "Hair salon · Crouch End, London",
       headline: "Healthy hair, beautifully done",
-      subheadline: "Colour, cuts and silk presses in the heart of Crouch End.",
-      image: "/templates/salon/hero.jpg",
+      subheadline: "Colour, cuts and silk presses for every texture, in the heart of Crouch End.",
+      image: "/templates/salon/house-hero.webp",
       ctaLabel: "Book an appointment",
     },
     about: {
       heading: "A calm space for great hair",
       body:
-        "We opened Maison Bloom in 2019 to give North London a salon that takes time over every client. Our stylists specialise in natural and textured hair, lived-in colour and cuts that grow out well.",
-      image: "/templates/salon/about.jpg",
+        "Maison Bloom is a neighbourhood salon that takes its time. We talk before we pick up the scissors: how your hair behaves, how long you want to spend on it, and what you'd like it to do.\n\nFrom fine and straight to tightly coiled, every texture is welcome in every chair.",
+      image: "/templates/salon/house-interior.webp",
+      facts: [
+        { value: "Every texture", label: "Straight, wavy, curly and coily" },
+        { value: "Talk first", label: "A consultation with every appointment" },
+        { value: "Patch tested", label: "Before any colour service" },
+      ],
     },
     services: { heading: "Services & prices", intro: "Every appointment starts with a consultation." },
     shop: { heading: "Shop", intro: "Take the salon home with you, or try a wig on before you buy." },
@@ -255,19 +260,19 @@ function salonDemo(): SiteData {
     gallery: {
       heading: "Recent work",
       images: [
-        { image: "/templates/salon/gallery-1.jpg", caption: "Full head colour" },
-        { image: "/templates/salon/gallery-2.jpg", caption: "Balayage finish" },
-        { image: "/templates/salon/gallery-3.jpg", caption: "Protective styling" },
-        { image: "/templates/salon/gallery-4.jpg", caption: "Precision cut" },
-        { image: "/templates/salon/gallery-5.jpg", caption: "Colour & gloss" },
+        { image: "/templates/salon/work-twists.webp", caption: "Twists with painted ends" },
+        { image: "/templates/salon/work-cornrows.webp", caption: "Cornrows" },
+        { image: "/templates/salon/gallery-5.jpg", caption: "Copper colour and gloss" },
+        { image: "/templates/salon/work-afro.webp", caption: "Shaped afro" },
+        { image: "/templates/salon/work-curls.webp", caption: "Curl cut" },
       ],
     },
     reviews: {
       heading: "Kind words",
       items: [
-        { quote: "Best silk press I've ever had. It lasted two weeks.", name: "Amara O.", source: "Google" },
-        { quote: "Finally a salon that knows curly hair. Booking again already.", name: "Leah M.", source: "Instagram" },
-        { quote: "Warm, relaxed and my colour is exactly what I asked for.", name: "Sophie T.", source: "Google" },
+        { quote: "Best silk press I've ever had. It lasted two weeks.", name: "Amara O.", source: "Sample review" },
+        { quote: "Finally a salon that knows curly hair. Booking again already.", name: "Leah M.", source: "Sample review" },
+        { quote: "Warm, relaxed and my colour is exactly what I asked for.", name: "Sophie T.", source: "Sample review" },
       ],
     },
     faqs: {
@@ -295,15 +300,23 @@ function salonDemo(): SiteData {
       service("s7", "c3", "Scalp treatment", 30, 3000, 1),
     ],
     staff: [
-      person("p1", "Nadia", "Founder & colourist", "Fifteen years of colour, with a soft spot for warm brunettes.", 0),
-      person("p2", "Esi", "Senior stylist", "Textured hair specialist and silk press queen.", 1),
+      person("p1", "Nadia", "Founder & colourist", "Lived-in colour, with a soft spot for warm brunettes.", 0),
+      person("p2", "Esi", "Senior stylist", "Textured hair, braids and silk presses that move.", 1),
       person("p3", "Grace", "Stylist", "Precision cuts and long-lasting blow dries.", 2),
     ],
     hours: [...weekHours("09:00", "18:00", [1, 2, 4]), ...weekHours("10:00", "20:00", [3]), ...weekHours("09:00", "17:00", [5])],
     products: [
-      product("pr1", "Bob wig", 4999, 0, { category: "Wigs", modelUrl: "/models/wigs/bob/wig.glb" }),
-      product("pr2", "Long wave wig", 6999, 1, { category: "Wigs", modelUrl: "/models/wigs/long-wave/wig.glb" }),
-      product("pr3", "Silk press spray", 1499, 2, { category: "Hair care" }),
+      product("pr1", "Bob wig", 4999, 0, {
+        category: "Wigs",
+        thumbnailUrl: "/templates/hair-studio/bob/look.webp",
+        modelUrl: "/models/wigs/bob/wig.glb",
+      }),
+      product("pr2", "Long wave wig", 6999, 1, {
+        category: "Wigs",
+        thumbnailUrl: "/templates/hair-studio/long-wave/look.webp",
+        modelUrl: "/models/wigs/long-wave/wig.glb",
+      }),
+      product("pr3", "Silk press spray", 1499, 2, { category: "Hair care", thumbnailUrl: "/templates/hair-studio/lace-tint.webp" }),
     ],
   };
 }
