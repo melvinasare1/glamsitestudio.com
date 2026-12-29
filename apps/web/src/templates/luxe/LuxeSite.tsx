@@ -244,8 +244,9 @@ export function LuxeSite({ data, demo = false }: { data: SiteData; demo?: boolea
           <section id="team" className={`${styles.section} ${styles.ruled}`}>
             <div className={styles.container}>
               <h2 className={styles.h2}>{text("team", "heading", "Meet the team")}</h2>
+              {demo && anyPortrait ? <SampleNote>Sample photos</SampleNote> : null}
               {text("team", "intro") ? <p className={styles.lede}>{text("team", "intro")}</p> : null}
-              <ul className={`${styles.team} ${people.length === 1 ? styles.teamOne : ""}`}>
+              <ul className={`${styles.team} ${people.length === 1 ? styles.teamOne : people.length === 3 ? styles.teamThree : ""}`}>
                 {people.map((person) => (
                   <li key={person.id}>
                     {person.photoUrl ? (

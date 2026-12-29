@@ -111,6 +111,21 @@ Checked at 320, 390, 768, 1024, 1440 and 1920px.
 ## Demo
 
 "Luxe Hair Studio" is fictional. The hero and About photos are the originals,
-with a phone crop of the hero. The five gallery photos are crops of the Hair
-Studio demo's AI-generated portraits of fictional women
-(`docs/hair-studio-demo-photos.md`).
+with a phone crop of the hero. The gallery and team are crops of free Unsplash
+photos, kept in `apps/web/public/templates/luxe/`:
+
+| File | Unsplash photo |
+| --- | --- |
+| `work-braids` | `1709672262859-68cb9b39ae4f` |
+| `work-cornrows` | `1613730317928-246094cb6a82` |
+| `work-afro` | `1748290880596-2a2c80530bc0` |
+| `work-waves` | `1645736279976-59f8fd22720c` |
+| `work-low-bun` | `1535997018565-142937b9e38d` |
+| `work-curls` | `1767884022291-3c4f75cd7833` |
+| `team-ama` | `1508002366005-75a695ee2d17` |
+| `team-esi` | `1783013953311-b694da1bf26c` |
+| `team-nia` | `1785088602176-468cf253fa5b` |
+
+The people pictured have nothing to do with the salon, so the demo labels both
+sections as sample photos. The team's names and roles are invented, and an
+owner's site never borrows the team.

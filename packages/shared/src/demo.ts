@@ -125,8 +125,9 @@ function weekHours(open: string, close: string, days: Weekday[]): OpeningHours[]
 
 /**
  * Luxe demo: "Luxe Hair Studio", a fictional London salon for textured hair.
- * The photos are AI-generated pictures of fictional women; the "look" photos
- * are crops of the Hair Studio demo's portraits (docs/hair-studio-demo-photos.md).
+ * The hero and About photos are AI-generated pictures of fictional women. The
+ * gallery and team photos are free Unsplash photos, listed in the template's
+ * DESIGN.md.
  * The facts and reviews are invented placeholders: the template labels them as
  * samples wherever they show.
  */
@@ -157,11 +158,12 @@ function luxeDemo(): SiteData {
     gallery: {
       heading: "Our work",
       images: [
-        { image: "/templates/luxe/look-braids.webp", caption: "Knotless braids, waist length" },
-        { image: "/templates/luxe/look-afro.webp", caption: "Shaped and defined 4C afro" },
-        { image: "/templates/luxe/look-bob.webp", caption: "Silk press with a blunt cut" },
-        { image: "/templates/luxe/look-pixie.webp", caption: "Honey blonde pixie" },
-        { image: "/templates/luxe/look-long-wave.webp", caption: "Long body wave install" },
+        { image: "/templates/luxe/work-braids.webp", caption: "Waist-length braids" },
+        { image: "/templates/luxe/work-cornrows.webp", caption: "Fine cornrows" },
+        { image: "/templates/luxe/work-afro.webp", caption: "Shaped natural afro" },
+        { image: "/templates/luxe/work-waves.webp", caption: "Long layered waves" },
+        { image: "/templates/luxe/work-low-bun.webp", caption: "Sleek low bun" },
+        { image: "/templates/luxe/work-curls.webp", caption: "Defined curls" },
       ],
     },
     reviews: {
@@ -243,9 +245,9 @@ function luxeDemo(): SiteData {
       service("s7", "c5", "Deep conditioning treatment", 30, 3000, 0),
     ],
     staff: [
-      person("p1", "Ama", "Founder & stylist", "Passionate about healthy hair and creating styles that make you feel confident.", 0),
-      person("p2", "Esi", "Braider", "Specialising in knotless braids, protective styles and natural hair care.", 1),
-      person("p3", "Nia", "Colourist", "Expert in colour, custom treatments and hair transformations.", 2),
+      { ...person("p1", "Ama", "Founder & stylist", "Passionate about healthy hair and creating styles that make you feel confident.", 0), photoUrl: "/templates/luxe/team-ama.webp" },
+      { ...person("p2", "Esi", "Braider", "Specialising in knotless braids, protective styles and natural hair care.", 1), photoUrl: "/templates/luxe/team-esi.webp" },
+      { ...person("p3", "Nia", "Colourist", "Expert in colour, custom treatments and hair transformations.", 2), photoUrl: "/templates/luxe/team-nia.webp" },
     ],
     hours: [...weekHours("09:00", "19:00", [1, 2, 3, 4]), ...weekHours("09:00", "17:00", [5])],
     products: [],

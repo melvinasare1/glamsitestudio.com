@@ -783,6 +783,13 @@
     max-width: 480px;
   }
 }
+@media (min-width: 768px) {
+  /* Three people share one row, so nobody is left alone on a second. */
+  .teamThree {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 40px);
+  }
+}
 
 /* ---------- Reviews ---------- */
 
