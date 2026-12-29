@@ -114,4 +114,4 @@ is off with reduced motion.
 
 - Don't put services in cards or behind tabs.
 - Don't add trains, tickets, turnstiles, maps or station tiles.
-- Don't put a stock face beside a team member or a review.
+- Don't put a stock face beside a review. The demo's team portraits are sample photos and say so; a real site shows only the owner's own photos, or none.

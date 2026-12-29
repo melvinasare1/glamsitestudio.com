@@ -85,7 +85,7 @@ export function Team({ heading, intro, people, sample }: { heading: string; intr
       </h2>
       {intro ? <p className="mt-4 max-w-[46ch] whitespace-pre-line text-[1.0625rem] leading-relaxed">{intro}</p> : null}
       <SampleNote show={sample} className="mt-4">
-        Sample team, for this demo.
+        Sample team and photos, shown for this demo.
       </SampleNote>
     </>
   );

@@ -79,7 +79,7 @@ are their links.
   and go to the contact section.
 - **Brand font:** "elegant" keeps Unbounded, "modern" sets headings in Onest
   800, "soft" in the shared rounded face.
-- Don't show stock faces as team members. No photo means initials.
+- The demo's team portraits are sample photos and say so; a real site shows only the owner's own photos, or initials.
 - Don't add blobs, gradients, a shoe illustration or a product grid.
 
 ## Motion

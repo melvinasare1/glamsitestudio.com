@@ -120,7 +120,7 @@ along with their nav link and directory plate.
 - Keep prices in the sign face with tabular figures and "From" when the data
   says so.
 - Keep demo facts and reviews labeled as samples (`SampleNote`).
-- Show initials, not stock faces, when a team member has no photo.
+- The demo's team portraits are sample photos and say so; a real site shows only the owner's own photos, or initials.
 
 ## Don't
 

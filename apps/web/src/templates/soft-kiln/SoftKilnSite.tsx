@@ -231,7 +231,7 @@ export function SoftKilnSite({ data, demo = false }: { data: SiteData; demo?: bo
           <Story heading={text("about", "heading", "The studio")} body={aboutBody} image={text("about", "image")} name={business.name} facts={facts} demo={sample("about")} />
         ) : null}
 
-        {showTeam ? <Makers heading={text("team", "heading", "The team")} intro={text("team", "intro")} people={people} /> : null}
+        {showTeam ? <Makers heading={text("team", "heading", "The team")} intro={text("team", "intro")} people={people} sample={demo} /> : null}
 
         {showReviews ? <Words heading={text("reviews", "heading", "From our clients")} reviews={reviews} demo={sample("reviews")} /> : null}
 

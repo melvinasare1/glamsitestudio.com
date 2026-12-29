@@ -1,4 +1,4 @@
-import { Mark, Photo, container, initials, quiet } from "./parts";
+import { Mark, Photo, SampleNote, container, initials, quiet } from "./parts";
 import styles from "./kiln.module.css";
 
 export type Person = { id: string; name: string; role: string; bio: string; photo: string; specialities: string[] };
@@ -7,7 +7,7 @@ export type Person = { id: string; name: string; role: string; bio: string; phot
  * The team, each with a maker's mark: their initials pressed into the clay
  * with their own stamp. A portrait takes the stamp's place when there is one.
  */
-export function Makers({ heading, intro, people }: { heading: string; intro: string; people: Person[] }) {
+export function Makers({ heading, intro, people, sample }: { heading: string; intro: string; people: Person[]; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className={`${styles.clay} py-20 md:py-28 lg:py-32`}>
       <div className={container}>
@@ -17,6 +17,7 @@ export function Makers({ heading, intro, people }: { heading: string; intro: str
           </h2>
           {intro ? <p className="max-w-[34rem] self-end text-[1.125rem] leading-relaxed lg:col-span-5">{intro}</p> : null}
         </div>
+        <SampleNote demo={sample} className="mt-4">Sample team and photos, shown for this demo.</SampleNote>
         <ul className="mt-12 grid gap-x-14 gap-y-12 md:grid-cols-2 lg:mt-16 lg:grid-cols-3">
           {people.map((person, index) => (
             <li key={person.id} className="grid grid-cols-[auto_1fr] items-start gap-x-6 md:block">

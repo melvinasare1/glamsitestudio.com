@@ -206,7 +206,7 @@ export function PlatformEightSite({ data, demo = false }: { data: SiteData; demo
           <About heading={text("about", "heading", "About us")} body={aboutBody} image={text("about", "image")} name={business.name} facts={facts} demo={sample("about")} />
         ) : null}
 
-        {showTeam ? <Team heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} /> : null}
+        {showTeam ? <Team heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} sample={demo} /> : null}
 
         {showReviews ? <Reviews heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={sample("reviews")} /> : null}
 

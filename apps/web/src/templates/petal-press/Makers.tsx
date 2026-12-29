@@ -1,15 +1,15 @@
 import { Bloom } from "./Print";
 import { PLANTING, inkStyle, type Inking } from "./look";
-import { Photo, container, h2, initials } from "./parts";
+import { Photo, SampleNote, container, h2, initials } from "./parts";
 import styles from "./petal.module.css";
 
 export type Maker = { id: string; name: string; role: string; bio: string; photo: string; specialities: string[] };
 
 /**
  * The team. Someone without a photo gets their own printing block instead: a
- * flower with their initials at its heart, never a stock face.
+ * flower with their initials at its heart.
  */
-export function Makers({ heading, intro, people, inks }: { heading: string; intro: string; people: Maker[]; inks: Inking[] }) {
+export function Makers({ heading, intro, people, inks, sample }: { heading: string; intro: string; people: Maker[]; inks: Inking[]; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className="pb-20 pt-4 md:pb-28">
       <div className={container}>
@@ -17,6 +17,7 @@ export function Makers({ heading, intro, people, inks }: { heading: string; intr
           {heading}
         </h2>
         {intro ? <p className="mt-5 max-w-[38rem] text-[1.125rem] leading-[1.6]">{intro}</p> : null}
+        <SampleNote show={sample} className="mt-4">Sample team and photos, shown for this demo.</SampleNote>
         <ul className={`mt-10 grid gap-x-8 gap-y-12 md:mt-14 ${people.length > 1 ? "sm:grid-cols-2" : "max-w-[26rem]"} ${people.length > 2 ? "lg:grid-cols-3" : ""}`}>
           {people.map((person, index) => {
             const inking = inks[(index + 3) % inks.length];

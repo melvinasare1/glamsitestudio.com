@@ -286,8 +286,8 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
 - **Side B demo photos are hot-linked from Unsplash's CDN** (free licence,
   Unsplash+ excluded, none shared with another demo). Same trigger as
   Atelier's.
-- **The demo team has no photos on purpose**, so no stock face stands in for a
-  stylist. Trigger: a real salon supplies team photos.
+- **The demo team photos are samples** (see `docs/team-photos.md`). Trigger: a
+  real salon supplies team photos.
 
 ## Deferred after the Sundown Club template
 
@@ -305,9 +305,8 @@ Keep resolved items in place and mark them done, so we don't rediscover them.
   There was no nail studio demo to borrow from, so they are plausible sample
   values in USD, not a real studio's price list. Trigger: a real nail studio's
   price list replaces them.
-- **The demo team has no photos on purpose**: the template shows initials on
-  a coloured disc, so no stock face stands in for a nail tech. Trigger: a real
-  studio supplies team photos.
+- **The demo team photos are samples** (see `docs/team-photos.md`). Trigger: a
+  real studio supplies team photos.
 - **Section kickers ("About the club", "Guest reviews", "Questions"…) and the
   hero's "This way to…" are fixed template copy**, like Exhibit's "What we
   do". Trigger: an owner asks to rename one; then it needs a shared schema

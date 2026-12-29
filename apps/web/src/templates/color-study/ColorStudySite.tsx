@@ -206,7 +206,7 @@ export function ColorStudySite({ data, demo = false }: { data: SiteData; demo?: 
           <About heading={text("about", "heading", "How we work")} body={aboutBody} image={text("about", "image")} name={business.name} facts={facts} sample={sample("about")} pink={PINK} />
         ) : null}
 
-        {showTeam ? <Team heading={text("team", "heading", "Who you'll see")} intro={text("team", "intro")} people={people} pigments={pigments} /> : null}
+        {showTeam ? <Team heading={text("team", "heading", "Who you'll see")} intro={text("team", "intro")} people={people} sample={demo} pigments={pigments} /> : null}
 
         {showFaqs ? <Answers heading={text("faqs", "heading", "Good to know")} items={faqs} askHref={askHref} /> : null}
 

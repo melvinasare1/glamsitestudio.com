@@ -104,5 +104,5 @@ only the timeline's progress line still follows the scroll.
 
 - Don't add clapperboards, film reels, sprocket holes, red carpets, stars,
   countdown leaders or a "REC" light.
-- Don't put a stock face beside a review or a stylist's name.
+- Don't put a stock face beside a review. The demo's team portraits are sample photos and say so; a real site shows only the owner's own photos, or none.
 - Don't add numbers to scenes, or a second accent colour.

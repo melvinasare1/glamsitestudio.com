@@ -223,7 +223,7 @@ export function TakeOneSite({ data, demo = false }: { data: SiteData; demo?: boo
           />
         ) : null}
 
-        {showTeam ? <Credits heading={text("team", "heading", "The team")} intro={text("team", "intro")} people={people} /> : null}
+        {showTeam ? <Credits heading={text("team", "heading", "The team")} intro={text("team", "intro")} people={people} sample={demo} /> : null}
 
         {showReviews ? <Subtitles heading={text("reviews", "heading", "Kind words")} reviews={reviews} demo={sample("reviews")} /> : null}
 

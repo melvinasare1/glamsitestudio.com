@@ -1,10 +1,10 @@
-import { Photo, container, h2, initials, quiet } from "./parts";
+import { Photo, SampleNote, container, h2, initials, quiet } from "./parts";
 import styles from "./freshpair.module.css";
 
 export type Person = { id: string; name: string; role: string; bio: string; photo: string; does: string[] };
 
 /** The team. Each person gets a heel-counter shape in one of the page's panels: their photo, or their initials stitched on. */
-export function Team({ heading, intro, people }: { heading: string; intro: string; people: Person[] }) {
+export function Team({ heading, intro, people, sample }: { heading: string; intro: string; people: Person[]; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className="py-20 md:py-28">
       <div className={container}>
@@ -12,6 +12,7 @@ export function Team({ heading, intro, people }: { heading: string; intro: strin
           {heading}
         </h2>
         {intro ? <p className={`mt-5 max-w-[50ch] text-[1.125rem] leading-relaxed ${quiet}`}>{intro}</p> : null}
+        <SampleNote show={sample} className="mt-4">Sample team and photos, shown for this demo.</SampleNote>
         <ul className={`${styles.team} mt-12 md:mt-16`} data-count={Math.min(people.length, 4)}>
           {people.map((person) => (
             <li key={person.id}>

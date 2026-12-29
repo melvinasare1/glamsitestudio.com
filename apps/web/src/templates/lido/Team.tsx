@@ -1,4 +1,4 @@
-import { Photo, TextLink, container, h2, quiet } from "./parts";
+import { Photo, SampleNote, TextLink, container, h2, quiet } from "./parts";
 import styles from "./lido.module.css";
 
 export type Person = {
@@ -14,7 +14,7 @@ export type Person = {
  * The stylists: natural portraits, unframed, in an even row with the words
  * underneath. Phones swipe through them sideways, the next one peeking in.
  */
-export function Team({ heading, intro, people, bookHref }: { heading: string; intro: string; people: Person[]; bookHref: string }) {
+export function Team({ heading, intro, people, bookHref, sample }: { heading: string; intro: string; people: Person[]; bookHref: string; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className="pb-20 md:pb-32">
       <div className={`${container} grid gap-5 border-t border-[color-mix(in_srgb,var(--lido-ink)_14%,transparent)] pt-20 md:grid-cols-12 md:items-end md:gap-x-10 md:pt-28`}>
@@ -22,6 +22,7 @@ export function Team({ heading, intro, people, bookHref }: { heading: string; in
           {heading}
         </h2>
         {intro ? <p className={`max-w-[42ch] text-[1.0625rem] leading-relaxed md:col-span-5 ${quiet}`}>{intro}</p> : null}
+        <SampleNote demo={sample} className="md:col-span-12">Sample team and photos, shown for this demo.</SampleNote>
       </div>
 
       <ul

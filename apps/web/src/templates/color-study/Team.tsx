@@ -1,4 +1,4 @@
-import { Photo, TextLink, container, h2, initials, quiet } from "./parts";
+import { Photo, SampleNote, TextLink, container, h2, initials, quiet } from "./parts";
 import type { Pigment } from "./pigment";
 import styles from "./study.module.css";
 
@@ -6,10 +6,9 @@ export type Person = { id: string; name: string; role: string; bio: string; phot
 
 /**
  * The people, one per line. Each has a swatch-ring tag: their portrait, or,
- * without a photo, their initials beside their own mix of two pigments, so
- * no stock face ever stands in for a real colorist.
+ * without a photo, their initials beside their own mix of two pigments.
  */
-export function Team({ heading, intro, people, pigments }: { heading: string; intro: string; people: Person[]; pigments: Pigment[] }) {
+export function Team({ heading, intro, people, pigments, sample }: { heading: string; intro: string; people: Person[]; pigments: Pigment[]; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className="py-20 lg:py-32">
       <div className={container}>
@@ -19,6 +18,7 @@ export function Team({ heading, intro, people, pigments }: { heading: string; in
           </h2>
           {intro ? <p className={`max-w-[44ch] text-[1.125rem] leading-[1.55] lg:col-span-5 ${quiet}`}>{intro}</p> : null}
         </div>
+        <SampleNote demo={sample} className="mt-4">Sample team and photos, shown for this demo.</SampleNote>
 
         <ul className="mt-10 lg:mt-16">
           {people.map((person, index) => {

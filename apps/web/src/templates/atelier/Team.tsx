@@ -1,4 +1,4 @@
-import { Photo, TextLink, container, h2, label } from "./parts";
+import { Photo, SampleNote, TextLink, container, h2, label } from "./parts";
 import styles from "./atelier.module.css";
 import { capPhoneDensity } from "../media";
 
@@ -20,11 +20,13 @@ export function Team({
   intro,
   people,
   bookHref,
+  sample,
 }: {
   heading: string;
   intro: string;
   people: Stylist[];
   bookHref: string;
+  sample: boolean;
 }) {
   const columns = people.length % 3 === 0 && people.length <= 6 ? "lg:grid-cols-3" : "lg:grid-cols-4";
   return (
@@ -40,6 +42,7 @@ export function Team({
           </h2>
           {intro ? <p className="max-w-[44ch] leading-relaxed opacity-80 md:col-span-5">{intro}</p> : null}
         </div>
+        <SampleNote demo={sample}>Sample team and photos, shown for this demo.</SampleNote>
 
         <ul
           className={`${styles.teamRail} -mx-4 mt-10 flex gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 md:mx-0 md:mt-14 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-12 md:overflow-visible md:px-0 ${columns}`}

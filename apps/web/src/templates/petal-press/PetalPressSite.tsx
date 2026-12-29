@@ -215,7 +215,7 @@ export function PetalPressSite({ data, demo = false }: { data: SiteData; demo?: 
           />
         ) : null}
 
-        {showTeam ? <Makers heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} inks={inks} /> : null}
+        {showTeam ? <Makers heading={text("team", "heading", "Meet the team")} intro={text("team", "intro")} people={people} sample={demo} inks={inks} /> : null}
 
         {showReviews ? <Reviews heading={text("reviews", "heading", "Kind words")} reviews={reviews} sample={sample("reviews")} /> : null}
 

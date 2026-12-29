@@ -274,7 +274,7 @@ export function SundownClubSite({ data, demo = false }: { data: SiteData; demo?:
 
         {showGallery ? <Postcards heading={text("gallery", "heading", "Greetings from the club")} items={work} instagram={text("contact", "instagram")} /> : null}
 
-        {showTeam ? <Crew heading={text("team", "heading", "The crew")} intro={text("team", "intro")} people={people} bookHref={book} /> : null}
+        {showTeam ? <Crew heading={text("team", "heading", "The crew")} intro={text("team", "intro")} people={people} sample={demo} bookHref={book} /> : null}
 
         {showReviews ? <Notes heading={text("reviews", "heading", "Postcards from guests")} reviews={reviews} demo={sample("reviews")} /> : null}
 

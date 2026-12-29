@@ -1,4 +1,4 @@
-import { Photo, container, h2, quiet, rule } from "./parts";
+import { Photo, SampleNote, container, h2, quiet, rule } from "./parts";
 import styles from "./sideb.module.css";
 
 export type Person = { id: string; name: string; role: string; bio: string; photo: string; specialities: string[] };
@@ -6,9 +6,9 @@ export type Person = { id: string; name: string; role: string; bio: string; phot
 /**
  * The team as the names on the bill. The name carries each entry, so a salon
  * with no portraits looks finished; a photo, when there is one, sits beside
- * it. No stand-in faces.
+ * it.
  */
-export function Lineup({ heading, intro, people }: { heading: string; intro: string; people: Person[] }) {
+export function Lineup({ heading, intro, people, sample }: { heading: string; intro: string; people: Person[]; sample: boolean }) {
   return (
     <section id="team" aria-labelledby="team-title" className={`${styles.room} pb-20 pt-4 md:pb-32`}>
       <div className={container}>
@@ -18,6 +18,7 @@ export function Lineup({ heading, intro, people }: { heading: string; intro: str
           </h2>
           {intro ? <p className={`max-w-[34rem] text-[1.125rem] leading-[1.6] lg:col-span-5 ${quiet}`}>{intro}</p> : null}
         </div>
+        <SampleNote show={sample} className="mt-4">Sample team and photos, shown for this demo.</SampleNote>
         <ul className={`mt-10 border-t md:mt-16 ${rule}`}>
           {people.map((person, index) => (
             <li key={person.id} className={`grid gap-x-12 gap-y-4 border-b py-8 md:py-10 lg:grid-cols-12 lg:items-center ${rule}`}>
