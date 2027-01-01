@@ -1,4 +1,4 @@
-## Not applied yet · `20261229120000_order_delivery_details`
+## Staging and production · `20261229120000_order_delivery_details`
 
 **What:** additive, for the shared product checkout. `products` gains
 `delivery_fee_cents` (one fee per product, 0 = free). `orders` gains
@@ -13,8 +13,15 @@ working through defaults; existing grants and RLS cover the new columns.
 Revert the application code first. It deletes every order's delivery address
 and every product's delivery fee.
 
-**Order matters:** apply to staging, then production, *before* the code that
-uses it is deployed there. Without it, checkout and saving a product fail.
+The code that uses it (#98) was deployed on 29 Dec 2026, before this was
+applied, so product checkout and saving a product could not work in between.
+Production had no products or orders at the time.
+
+| | Staging `idlqgpervgglazzozhkb` | Production `ufrfhimjmvltpdtcoord` |
+| --- | --- | --- |
+| Before | Columns absent; 0 products, 0 orders; history ended at `fresh_pair_template` | Same |
+| Applied | 1 Jan 2027 20:02 UTC, history version `20270101200240` (`order_delivery_details`), by Claude through the Supabase connection at the owner's request, from the repo file as-is | 1 Jan 2027 20:02 UTC, history version `20270101200254` (`order_delivery_details`), same way, after staging verified |
+| Verified | All 10 columns, 3 checks and the partial unique index present; RLS still on for both tables; anon can't read orders; owners can set the fee | Same checks |
 
 ## Staging and production · `20261223231500_fresh_pair_template`
 
